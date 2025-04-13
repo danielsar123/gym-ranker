@@ -1,0 +1,41 @@
+﻿@model GymRanker.Presentation.Models.LifterProfileDto
+
+@{
+    ViewData["Title"] = "Submit Your Lifts";
+}
+@{
+    Layout = null;
+}
+<h2>Submit Your Lifts</h2>
+
+<form asp-controller="LiftStats" asp-action="Create" method="post">
+    <div class="form-group">
+        <label>Sex</label>
+        <select asp-for="Sex" class="form-control">
+            <option value="M">Male</option>
+            <option value="F">Female</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Bodyweight (kg)</label>
+        <input asp-for="BodyweightKg" type="number" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Squat (kg)</label>
+        <input asp-for="SquatKg" type="number" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Bench (kg)</label>
+        <input asp-for="BenchKg" type="number" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Deadlift (kg)</label>
+        <input asp-for="DeadliftKg" type="number" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Submit</button>
+</form>

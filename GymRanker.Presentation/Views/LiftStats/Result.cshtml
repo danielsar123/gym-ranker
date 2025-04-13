@@ -1,0 +1,9 @@
+﻿@{
+    ViewData["Title"] = "Your Result";
+}
+
+<h2>Result</h2>
+
+<p>Your total lift ranks in the <strong>@ViewBag.Percentile.ToString("F2")%</strong> percentile among all lifters in our database.</p>
+
+<a href="/LiftStats/Create" class="btn btn-secondary">Try Again</a>

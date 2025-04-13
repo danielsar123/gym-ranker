@@ -1,0 +1,13 @@
+﻿@model IEnumerable<GymRanker.Domain.Entities.LiftStat>
+
+@foreach (var lift in Model)
+{
+    <div class="lift-record">
+        <p>ID: @lift.Id</p>
+        <p>Sex: @lift.Sex</p>
+        <p>Age: @lift.Age</p>
+        <p>Bodyweight: @lift.BodyweightKg</p>
+        <p>Squat: @lift.SquatKg, Bench: @lift.BenchKg, Deadlift: @lift.DeadliftKg</p>
+        <p>Total: @lift.TotalKg</p>
+    </div>
+}
