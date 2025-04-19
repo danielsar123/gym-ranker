@@ -11,4 +11,5 @@ public interface ILiftStatsRepository
     Task AddAsync(LiftStat stat);
     Task UpdateAsync(LiftStat stat);
     Task DeleteAsync(int id);
+    IQueryable<LiftStat> Query();
 }

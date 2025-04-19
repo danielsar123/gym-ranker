@@ -41,4 +41,7 @@ public class LiftStatsRepository : ILiftStatsRepository
             await _context.SaveChangesAsync();
         }
     }
+
+    public IQueryable<LiftStat> Query() =>
+       _context.LiftStats.AsQueryable();
 }

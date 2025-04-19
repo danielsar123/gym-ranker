@@ -1,4 +1,5 @@
 ﻿using GymRanker.BLL.Services;
+using GymRanker.BLL.Utils;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -45,7 +46,8 @@ namespace GymRanker.Presentation.Controllers
         public async Task<IActionResult> Percentile([FromForm] LifterProfileDto dto)
         {
             Console.WriteLine($"Squat: {dto.SquatKg}, Bench: {dto.BenchKg}, Deadlift: {dto.DeadliftKg}, Total: {dto.TotalKg}");
-            var percentile = await _service.GetUserPercentileAsync((decimal)dto.TotalKg);
+            var weightClass = WeightClassHelper.Bucket((decimal)dto.BodyweightKg);
+            var percentile = await _service.GetUserPercentileAsync((decimal)dto.TotalKg, dto.Sex, weightClass);
             ViewBag.Percentile = percentile;
             return View("Result");
         }
@@ -54,7 +56,8 @@ namespace GymRanker.Presentation.Controllers
         public async Task<IActionResult> PercentileFromQuery([FromQuery] LifterProfileDto dto)
         {
             Console.WriteLine($"Squat: {dto.SquatKg}, Bench: {dto.BenchKg}, Deadlift: {dto.DeadliftKg}, Total: {dto.TotalKg}");
-            var percentile = await _service.GetUserPercentileAsync((decimal)dto.TotalKg);
+            var weightClass = WeightClassHelper.Bucket((decimal)dto.BodyweightKg);
+            var percentile = await _service.GetUserPercentileAsync((decimal)dto.TotalKg, dto.Sex, weightClass);
             ViewBag.Percentile = percentile;
             return View("Result");
         }
@@ -67,11 +70,6 @@ namespace GymRanker.Presentation.Controllers
         [HttpPost]
         public IActionResult Create([FromForm] LifterProfileDto dto)
         {
-            // Optional: Dump ModelState to see submitted values
-            foreach (var key in ModelState.Keys)
-            {
-                Console.WriteLine($"{key} = {ModelState[key]?.AttemptedValue}");
-            }
 
             return RedirectToAction("PercentileFromQuery", new
             {
