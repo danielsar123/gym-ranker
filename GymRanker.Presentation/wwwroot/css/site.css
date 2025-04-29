@@ -1,21 +1,186 @@
-﻿.spinner {
-    border: 4px solid #f3f3f3; /* Light grey background */
-    border-top: 4px solid #3498db; /* Blue color for the spinner top */
-    border-radius: 50%;
-    width: 20px;
-    height: 20px;
-    animation: spin 1s linear infinite;
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 8px;
+﻿/* 1) Background image + pattern tile */
+body.lift-background {
+    background: url('/images/pattern.png') repeat, url('/images/gympic.jpg') no-repeat center center fixed;
+    background-size: auto, cover;
+    position: relative;
+    color: #f1f1f1;
+    min-height: 100vh;
 }
 
-@keyframes spin {
-    0% {
-        transform: rotate(0deg);
+    /* 2) Photo behind everything */
+    body.lift-background::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('/images/gympic.jpg') no-repeat center center fixed;
+        background-size: cover;
+        z-index: -2;
     }
 
-    100% {
-        transform: rotate(360deg);
+    /* 3) Semi-dark overlay */
+    body.lift-background::after {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.6);
+        z-index: -1;
     }
+
+/* 4) Bootstrap cards semi-transparent */
+.card {
+    background: rgba(255,255,255,0.60) !important;
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 1.5rem rgba(0,0,0,0.4);
+}
+
+.result-card {
+    background: #ffffff !important;
+}
+
+.result-card .card-body {
+    padding: 1rem 1.5rem;
+}
+
+/* utility: only this wrapper will center full-screen */
+.full-screen-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* account for navbar + a bit of padding */
+    min-height: calc(100vh - 4rem);
+}
+
+/* Gritty title font (Staatliches from Google Fonts) */
+.title-gritty {
+    font-family: 'Staatliches', cursive;
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #222;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+/* Page heading style */
+h1.page-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 2rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+/* Sub-heading under title */
+.form-section p.subhead {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+/* Navbar link styling */
+.navbar .nav-link {
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: color 0.2s ease;
+}
+
+/* Form labels & inputs */
+.form-group label {
+    font-size: 1.1rem;
+    margin-bottom: .5rem;
+    display: block;
+}
+
+.form-control {
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
+}
+
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25);
+    }
+
+/* Accent colors */
+:root {
+    --accent: #e63946;
+    --accent-dark: #c5283d;
+}
+
+/* Primary button tweaks */
+.btn-primary {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    transition: transform 0.05s ease, box-shadow 0.2s ease;
+}
+
+    .btn-primary:hover {
+        background-color: var(--accent-dark);
+        border-color: var(--accent-dark);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary:active {
+        transform: translateY(1px);
+        box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+a.nav-link:hover {
+    color: var(--accent) !important;
+}
+
+footer {
+    font-size: 0.9rem;
+    opacity: 0.7;
+}
+
+/* Responsive tweaks */
+@media (max-width: 576px) {
+    .card {
+        margin: 1rem;
+        padding: 1rem;
+    }
+
+    h1.page-title {
+        font-size: 1.5rem;
+        letter-spacing: 0.05em;
+    }
+
+    .form-group label {
+        font-size: 1rem;
+    }
+
+    .form-control {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Fade-in keyframes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Utility class*/
+.fade-in-up {
+    opacity: 0; /* start hidden */
+    animation: fadeInUp 0.6s /* name + duration */
+    ease-out 0s 1 /* easing, delay, count */
+    forwards; /* keep final state */
 }

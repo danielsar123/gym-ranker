@@ -78,4 +78,58 @@ public class LiftAnalysisService
         var percentilePortion = (below + (equal / 2.0m)) / total;
         return (double)(percentilePortion * 100m);
     }
+
+    public async Task<Dictionary<string, decimal>> GetAverageTotalByClassAsync(string sex = null)
+    {
+        var weightClasses = new[]
+        {
+        "59kg","66kg","74kg","83kg","93kg","105kg","120kg","120+kg"
+        };
+
+        var result = new Dictionary<string, decimal>(weightClasses.Length);
+        foreach (var wc in weightClasses)
+        {
+            var q = _repository.Query();
+            if (!string.IsNullOrEmpty(sex))
+                q = q.Where(l => l.Sex == sex);
+
+            switch (wc)
+            {
+                case "59kg":
+                    q = q.Where(l => l.BodyweightKg <= 59m);
+                    break;
+                case "66kg":
+                    q = q.Where(l => l.BodyweightKg > 59m && l.BodyweightKg <= 66m);
+                    break;
+                case "74kg":
+                    q = q.Where(l => l.BodyweightKg > 66m && l.BodyweightKg <= 74m);
+                    break;
+                case "83kg":
+                    q = q.Where(l => l.BodyweightKg > 74m && l.BodyweightKg <= 83m);
+                    break;
+                case "93kg":
+                    q = q.Where(l => l.BodyweightKg > 83m && l.BodyweightKg <= 93m);
+                    break;
+                case "105kg":
+                    q = q.Where(l => l.BodyweightKg > 93m && l.BodyweightKg <= 105m);
+                    break;
+                case "120kg":
+                    q = q.Where(l => l.BodyweightKg > 105m && l.BodyweightKg <= 120m);
+                    break;
+                case "120+kg":
+                    q = q.Where(l => l.BodyweightKg > 120m);
+                    break;
+            }
+
+            // compute the average total
+            var avg = await q
+              .Where(l => l.TotalKg.HasValue)
+              .AverageAsync(l => l.TotalKg.Value);
+
+            result[wc] = avg;
+        }
+
+        return result;
+    }
+
 }

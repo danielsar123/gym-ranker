@@ -2,8 +2,83 @@
     ViewData["Title"] = "Your Result";
 }
 
-<h2>Result</h2>
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card shadow-sm result-card fade-in-up">
+            <div class="card-body text-center">
+                <h3 class="card-title mb-2">Your Results</h3>
 
-<p>Your total lift ranks in the <strong>@ViewBag.Percentile.ToString("F2")%</strong> percentile among all lifters in our database.</p>
+                <!-- Display percentile -->
+                <p class="lead">
+                    You rank in the
+                    <strong>@(((double)ViewBag.Percentile).ToString("F2"))%</strong>
+                    percentile in the <strong>@ViewBag.WeightClass</strong> class.
+                </p>
 
-<a href="/LiftStats/Create" class="btn btn-secondary">Try Again</a>
+                <!-- Chart canvas -->
+                <div class="mt-4 mb-4">
+                    <canvas id="distributionChart" height="200"></canvas>
+                </div>
+
+                <a asp-controller="LiftStats"
+                   asp-action="Create"
+                   class="btn btn-secondary mt-3">
+                    Try Again
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Deserialize the data passed from the controller
+        const labels      = @Html.Raw(ViewBag.WeightClasses);
+        const avgData     = @Html.Raw(ViewBag.AvgData);
+        const userPoint   = @Html.Raw(ViewBag.UserPoint);
+        const percentile  = '@(((double)ViewBag.Percentile).ToString("F2"))';
+
+        const avgLabel    = '@ViewBag.AvgLabel';          // e.g. "Male Avg" or "All Lifters Avg"
+        const userLabel   = `You (${percentile}%)`;       // annotate with percentile
+
+        const ctx = document.getElementById('distributionChart').getContext('2d');
+
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: avgLabel,
+                data: avgData,
+                borderColor: 'rgba(54, 162, 235, 1)',
+                fill: false
+              },
+              {
+                label: userLabel,
+                data: userPoint,
+                borderColor: 'rgba(255, 205, 86, 1)',
+                pointStyle: 'star',
+                pointRadius: 10,
+                showLine: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                title: { display: true, text: 'Total Lifted (kg)' }
+              },
+              x: {
+                title: { display: true, text: 'Weight Class' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom' }
+            }
+          }
+        });
+    </script>
+}
