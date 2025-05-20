@@ -79,14 +79,14 @@ public class LiftAnalysisService
         return (double)(percentilePortion * 100m);
     }
 
-    public async Task<Dictionary<string, decimal>> GetAverageTotalByClassAsync(string sex = null)
+    public async Task<Dictionary<string, double>> GetAverageTotalByClassAsync(string sex = null)
     {
         var weightClasses = new[]
         {
         "59kg","66kg","74kg","83kg","93kg","105kg","120kg","120+kg"
         };
 
-        var result = new Dictionary<string, decimal>(weightClasses.Length);
+        var result = new Dictionary<string, double>(weightClasses.Length);
         foreach (var wc in weightClasses)
         {
             var q = _repository.Query();
@@ -124,7 +124,7 @@ public class LiftAnalysisService
             // compute the average total
             var avg = await q
               .Where(l => l.TotalKg.HasValue)
-              .AverageAsync(l => l.TotalKg.Value);
+              .AverageAsync(l => (double)l.TotalKg.Value);
 
             result[wc] = avg;
         }

@@ -12,7 +12,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"), x => x.MigrationsAssembly("GymRanker.DAL")));
 builder.Services.AddScoped<ILiftStatsRepository, LiftStatsRepository>();
 builder.Services.AddScoped<LiftAnalysisService>();
 
