@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Your Result";
+    ViewData["Title"] = "Your Results";
 }
 
 <div class="row justify-content-center mt-5">
@@ -7,15 +7,14 @@
         <div class="card shadow-sm result-card fade-in-up">
             <div class="card-body text-center">
                 <h3 class="card-title mb-2">Your Results</h3>
-
-                <!-- Display percentile -->
                 <p class="lead">
                     You rank in the
                     <strong>@(((double)ViewBag.Percentile).ToString("F2"))%</strong>
-                    percentile in the <strong>@ViewBag.WeightClass</strong> class.
+                    percentile in the
+                    <strong>@ViewBag.WeightClass</strong> class
+                    (@ViewBag.Unit).
                 </p>
 
-                <!-- Chart canvas -->
                 <div class="mt-4 mb-4">
                     <canvas id="distributionChart" height="200"></canvas>
                 </div>
@@ -33,17 +32,16 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        // Deserialize the data passed from the controller
-        const labels      = @Html.Raw(ViewBag.WeightClasses);
-        const avgData     = @Html.Raw(ViewBag.AvgData);
-        const userPoint   = @Html.Raw(ViewBag.UserPoint);
-        const percentile  = '@(((double)ViewBag.Percentile).ToString("F2"))';
-
-        const avgLabel    = '@ViewBag.AvgLabel';          // e.g. "Male Avg" or "All Lifters Avg"
-        const userLabel   = `You (${percentile}%)`;       // annotate with percentile
+        const labels     = @Html.Raw(ViewBag.WeightClasses);
+        const avgData    = @Html.Raw(ViewBag.AvgData);
+        const userPoint  = @Html.Raw(ViewBag.UserPoint);
+        const unit       = '@ViewBag.Unit';
+        // Razor now evaluates the ToString("F2") before rendering
+        const percentile = '@(((double)ViewBag.Percentile).ToString("F2"))';
+        const avgLabel   = '@ViewBag.AvgLabel';
+        const userLabel  = `You (${percentile}%)`;
 
         const ctx = document.getElementById('distributionChart').getContext('2d');
-
         new Chart(ctx, {
           type: 'line',
           data: {
@@ -69,10 +67,16 @@
             responsive: true,
             scales: {
               y: {
-                title: { display: true, text: 'Total Lifted (kg)' }
+                title: {
+                  display: true,
+                  text: `Total Lifted (${unit})`
+                }
               },
               x: {
-                title: { display: true, text: 'Weight Class' }
+                title: {
+                  display: true,
+                  text: 'Weight Class'
+                }
               }
             },
             plugins: {

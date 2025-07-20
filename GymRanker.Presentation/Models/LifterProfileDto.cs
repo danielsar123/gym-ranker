@@ -8,5 +8,6 @@ public class LifterProfileDto
     public decimal? DeadliftKg { get; set; }
     public string? Sex { get; set; }
     public decimal? BodyweightKg { get; set; }
+    public string Unit { get; set; } = "kg";
     public decimal? TotalKg => SquatKg + BenchKg + DeadliftKg;
 }

@@ -26,39 +26,69 @@
 
                     <!-- Bodyweight -->
                     <div class="mb-3">
-                        <label asp-for="BodyweightKg" class="form-label">Bodyweight (kg)</label>
+                        <label asp-for="BodyweightKg" class="form-label">
+                            Bodyweight <span class="unit-label">(@Model.Unit)</span>
+                        </label>
                         <input asp-for="BodyweightKg" class="form-control" />
                         <span asp-validation-for="BodyweightKg" class="text-danger"></span>
                     </div>
 
                     <!-- Squat -->
                     <div class="mb-3">
-                        <label asp-for="SquatKg" class="form-label">Squat (kg)</label>
+                        <label asp-for="SquatKg" class="form-label">
+                            Squat <span class="unit-label">(@Model.Unit)</span>
+                        </label>
                         <input asp-for="SquatKg" class="form-control" />
                         <span asp-validation-for="SquatKg" class="text-danger"></span>
                     </div>
 
                     <!-- Bench -->
                     <div class="mb-3">
-                        <label asp-for="BenchKg" class="form-label">Bench (kg)</label>
+                        <label asp-for="BenchKg" class="form-label">
+                            Bench <span class="unit-label">(@Model.Unit)</span>
+                        </label>
                         <input asp-for="BenchKg" class="form-control" />
                         <span asp-validation-for="BenchKg" class="text-danger"></span>
                     </div>
 
                     <!-- Deadlift -->
                     <div class="mb-3">
-                        <label asp-for="DeadliftKg" class="form-label">Deadlift (kg)</label>
+                        <label asp-for="DeadliftKg" class="form-label">
+                            Deadlift <span class="unit-label">(@Model.Unit)</span>
+                        </label>
                         <input asp-for="DeadliftKg" class="form-control" />
                         <span asp-validation-for="DeadliftKg" class="text-danger"></span>
                     </div>
 
+                    <!-- Unit Toggle -->
+                    <div class="mb-3">
+                        <label class="form-label">Units</label>
+                        <div>
+                            <label>
+                                <input type="radio" asp-for="Unit" value="kg" checked /> kg
+                            </label>
+                            <label class="ms-3">
+                                <input type="radio" asp-for="Unit" value="lb" /> lb
+                            </label>
+                        </div>
+                    </div>
+
                     <button type="submit" class="btn btn-primary w-100">Calculate Percentile</button>
                 </form>
-
             </div>
         </div>
     </div>
 </div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('input[name="Unit"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                const unit = radio.value;
+                document.querySelectorAll('.unit-label')
+                        .forEach(span => span.textContent = `(${unit})`);
+            });
+        });
+    </script>
 }

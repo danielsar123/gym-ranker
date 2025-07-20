@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\GymRanker.DAL\GymRanker.DAL.csproj" />
     <ProjectReference Include="..\GymRanker.Domain\GymRanker.Domain.csproj" />
   </ItemGroup>
 
