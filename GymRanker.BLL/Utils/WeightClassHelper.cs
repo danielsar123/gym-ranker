@@ -1,30 +1,72 @@
-﻿namespace GymRanker.BLL.Utils
+﻿using System;
+using System.Linq;
+
+namespace GymRanker.BLL.Utils
 {
     public static class WeightClassHelper
     {
-        // IPF-style raw weight classes
         private static readonly decimal[] MaleLimits = { 59, 66, 74, 83, 93, 105, 120 };
-        private static readonly decimal[] FemaleLimits = { 47, 52, 57, 63, 72, 84 };
+        private static readonly decimal[] FemaleLimits = { 47, 52, 57, 63, 69, 76, 84 };
+        private const decimal LbPerKg = 2.20462m;
 
-        /// <summary>
-        /// Buckets a bodyweight into the correct class string.
-        /// If sex == "F" (case-insensitive), uses women's classes; otherwise uses men's.
-        /// </summary>
-        public static string Bucket(decimal bodyweightKg, string? sex = null)
+        // Existing (unchanged) — still returns "93kg" / "120+kg" for lookups
+        public static string Bucket(decimal bodyweightKg, string? sex = null, string unit = "kg")
         {
             var isFemale = string.Equals(sex, "F", StringComparison.OrdinalIgnoreCase);
             var limits = isFemale ? FemaleLimits : MaleLimits;
 
             foreach (var limit in limits)
-            {
-                if (bodyweightKg <= limit)
-                    return $"{limit}kg";
-            }
+                if (bodyweightKg <= limit) return Format(limit, unit);
 
-            // Above highest limit → the “+” class
-            return isFemale
-                ? $"{FemaleLimits.Last()}+kg"
-                : $"{MaleLimits.Last()}+kg";
+            return Format(limits.Last(), unit, plus: true);
+        }
+
+        // NEW: friendly range label for UI, e.g. "66–74 kg", "≤59 kg", "≥120 kg" (or lb)
+        public static string RangeLabel(decimal bodyweightKg, string? sex = null, string unit = "kg")
+        {
+            var isFemale = string.Equals(sex, "F", StringComparison.OrdinalIgnoreCase);
+            var limits = isFemale ? FemaleLimits : MaleLimits;
+
+            // Find class index
+            int idx = 0;
+            while (idx < limits.Length && bodyweightKg > limits[idx]) idx++;
+
+            // First class: ≤ first
+            if (idx == 0)
+                return unit.Equals("lb", StringComparison.OrdinalIgnoreCase)
+                    ? $"≤{Math.Round(limits[0] * LbPerKg)} lb"
+                    : $"≤{limits[0]} kg";
+
+            // Plus class: ≥ last
+            if (idx >= limits.Length)
+                return unit.Equals("lb", StringComparison.OrdinalIgnoreCase)
+                    ? $"≥{Math.Round(limits[^1] * LbPerKg)} lb"
+                    : $"≥{limits[^1]} kg";
+
+            // Middle classes: previous → current (closed on upper bound)
+            var lowKg = limits[idx - 1];
+            var highKg = limits[idx];
+
+            if (unit.Equals("lb", StringComparison.OrdinalIgnoreCase))
+            {
+                var lowLb = Math.Round(lowKg * LbPerKg);
+                var highLb = Math.Round(highKg * LbPerKg);
+                return $"{lowLb}–{highLb} lb";
+            }
+            else
+            {
+                return $"{lowKg}–{highKg} kg";
+            }
+        }
+
+        private static string Format(decimal limitKg, string unit, bool plus = false)
+        {
+            if (unit.Equals("lb", StringComparison.OrdinalIgnoreCase))
+            {
+                var limitLb = Math.Round(limitKg * LbPerKg);
+                return plus ? $"{limitLb}+lb" : $"{limitLb}lb";
+            }
+            return plus ? $"{limitKg}+kg" : $"{limitKg}kg";
         }
     }
 }

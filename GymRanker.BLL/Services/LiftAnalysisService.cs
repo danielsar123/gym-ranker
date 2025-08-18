@@ -1,37 +1,39 @@
-﻿using GymRanker.BLL.Services;
+﻿// GymCalculator.BLL/Services/LiftAnalysisService.cs
+using GymRanker.Presentation.Models;
 
-public class LiftAnalysisService
+namespace GymCalculator.BLL.Services
 {
-    private readonly PrecomputedStats _stats;
-
-    public LiftAnalysisService(PrecomputedStats stats)
+    public class LiftAnalysisService
     {
-        _stats = stats;
-    }
+        private readonly PrecomputedStats _stats;
+        public LiftAnalysisService(PrecomputedStats stats) => _stats = stats;
 
-    public Task<double> GetUserPercentileAsync(
-        decimal userTotalKg, string sex = null, string weightClass = null)
-    {
-        string s = string.IsNullOrEmpty(sex) ? "All" : sex;
-        double ut = (double)userTotalKg;
-        return Task.FromResult(
-            _stats.GetPercentile(s, weightClass, ut)
-        );
-    }
+        public Task<double> GetGlobalPercentileAsync(
+            string ageClass, string sex, string metric /* "Wilks" | "Dots" */, decimal value)
+        {
+            var pct = _stats.GetGlobalPercentile(ageClass, sex, metric, (double)value);
+            return Task.FromResult(pct);
+        }
 
-    public Task<Dictionary<string, double>> GetAverageTotalByClassAsync(string sex = null)
-    {
-        // choose the correct bucket list
-        var classes = sex == "F"
-            ? new[] { "47kg", "52kg", "57kg", "63kg", "72kg", "84kg", "84+kg" }
-            : new[] { "59kg", "66kg", "74kg", "83kg", "93kg", "105kg", "120kg", "120+kg" };
+        public Task<double> GetLiftPercentileAsync(
+            string ageClass, string sex, string weightClassDisplay, string tested /* Tested|Untested|Any */,
+            string equipment /* all|raw|single-ply|multi-ply|Any */, string lift /* Bench|Squat|Deadlift */, decimal value)
+        {
+            var pct = _stats.GetLiftPercentile(ageClass, sex, weightClassDisplay, tested, equipment, lift, (double)value);
+            return Task.FromResult(pct);
+        }
+        public PercentileSeriesResult ComputeGlobal(string ageClass, string sex, string metric, double value)
+    => _stats.ComputeGlobal(ageClass, sex, metric, value);
 
-        // build the result from the precomputed averages
-        var dict = classes.ToDictionary(
-            wc => wc,
-            wc => _stats.GetAverage(string.IsNullOrEmpty(sex) ? "All" : sex, wc)
-        );
+        public PercentileSeriesResult ComputeLift(string ageClass, string sex, string wcDisplayKg,
+            string tested, string equipment, string lift, double value)
+            => _stats.ComputeLift(ageClass, sex, wcDisplayKg, tested, equipment, lift, value);
+        public (double[] values, double[] pcts)? GetGlobalSeries(string ageClass, string sex, string metric)
+    => _stats.GetGlobalSeries(ageClass, sex, metric);
 
-        return Task.FromResult(dict);
+        public (double[] values, double[] pcts)? GetLiftSeries(
+            string ageClass, string sex, string weightClassDisplay, string tested, string equipment, string lift)
+            => _stats.GetLiftSeries(ageClass, sex, weightClassDisplay, tested, equipment, lift);
+
     }
 }

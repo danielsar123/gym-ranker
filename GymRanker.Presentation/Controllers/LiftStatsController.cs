@@ -1,13 +1,11 @@
-﻿using GymRanker.BLL.Services;
-using GymRanker.BLL.Utils;
-using GymRanker.Presentation.Models;
-using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Linq;
-using System.Text.Json;
+﻿// GymCalculator.Presentation/Controllers/LiftStatsController.cs
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using GymCalculator.BLL.Services;
+using GymRanker.BLL.Utils;                 // AgeClassHelper, WeightClassHelper
+using GymRanker.Presentation.Models;       // LifterProfileDto
 
-namespace GymRanker.Presentation.Controllers
+namespace GymCalculator.Presentation.Controllers
 {
     public class LiftStatsController : Controller
     {
@@ -18,101 +16,84 @@ namespace GymRanker.Presentation.Controllers
             _service = service;
         }
 
-        // GET: show the form
         [HttpGet]
-        public IActionResult Create()
-            => View(new LifterProfileDto());
+        public IActionResult Create() => View(new LifterProfileDto());
 
-        // POST: calculate and render the results
         [HttpPost]
         public async Task<IActionResult> Percentile([FromForm] LifterProfileDto dto)
         {
-            // 1) Normalize inputs into kilograms
-            if (dto.Unit == "lb")
-            {
-                const decimal factor = 2.20462m;
-                dto.BodyweightKg /= factor;
-                dto.SquatKg /= factor;
-                dto.BenchKg /= factor;
-                dto.DeadliftKg /= factor;
-            }
+            // 1) Age class
+            var ageClass = dto.Age.HasValue ? AgeClassHelper.ToAgeClass(dto.Age.Value) : "23-34";
 
-            // 2) Compute the raw  bucket in kg
-            var rawClassKg = WeightClassHelper.Bucket(dto.BodyweightKg!.Value, dto.Sex);
+            // 2) Unit handling (local conversions; do NOT mutate dto)
+            const decimal LbPerKg = 2.20462m;
+            bool inLb = string.Equals(dto.Unit, "lb", System.StringComparison.OrdinalIgnoreCase);
 
-            // 3) Turn that into a display label (kg or lb)
-            string displayClass;
-            if (dto.Unit == "lb")
+            if (string.Equals(dto.Mode, "Global", System.StringComparison.OrdinalIgnoreCase))
             {
-                bool isPlus = rawClassKg.EndsWith("+kg");
-                var numberPart = rawClassKg.Replace("kg", "").Replace("+", "");
-                var kgValue = decimal.Parse(numberPart);
-                var lbInt = (int)Math.Round(kgValue * 2.20462m);
-                displayClass = isPlus ? $"{lbInt}+lb" : $"{lbInt}lb";
+                // -------- Global mode (Wilks/Dots) --------
+                if (!dto.GlobalValue.HasValue)
+                    return BadRequest("Provide a Wilks/Dots value.");
+
+                var result = _service.ComputeGlobal(
+                    ageClass, dto.Sex ?? "M", dto.GlobalMetric, (double)dto.GlobalValue!.Value);
+
+                // Sentence data
+                ViewBag.Percentile = result.Percentile;
+                ViewBag.AgeClass = ageClass;
+                ViewBag.Sex = dto.Sex;
+                ViewBag.GlobalMetric = dto.GlobalMetric;
+                ViewBag.SampleCount = result.SampleCount;
+
+                // Chart data (Wilks/Dots units as-is; no kg/lb conversion)
+                if (result.Values is { Length: > 0 } && result.Pcts is { Length: > 0 })
+                {
+                    ViewBag.SeriesValues = System.Text.Json.JsonSerializer.Serialize(result.Values);
+                    ViewBag.SeriesPcts = System.Text.Json.JsonSerializer.Serialize(result.Pcts);
+                    ViewBag.UserX = (double)dto.GlobalValue!.Value;
+                    ViewBag.XLabel = dto.GlobalMetric;
+                }
             }
             else
             {
-                displayClass = rawClassKg;
+                // -------- Specific mode (Bench/Squat/Deadlift) --------
+                // Require only Bodyweight and LiftValue
+                if (!dto.BodyweightKg.HasValue || !dto.LiftValueKg.HasValue)
+                    return BadRequest("Provide bodyweight and the lift value.");
+
+                // Convert to kg (locally)
+                var bwKg = inLb ? dto.BodyweightKg!.Value / LbPerKg : dto.BodyweightKg!.Value;
+                var liftKg = inLb ? dto.LiftValueKg!.Value / LbPerKg : dto.LiftValueKg!.Value;
+
+                // Weight class labels
+                var wcDisplayKg = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");          // for lookups
+                var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);  // for UI
+
+                var result = _service.ComputeLift(
+                    ageClass, dto.Sex ?? "M", wcDisplayKg, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
+
+                // Sentence data
+                ViewBag.Percentile = result.Percentile;
+                ViewBag.Lift = dto.Lift;               // "Bench" | "Squat" | "Deadlift"
+                ViewBag.WcDisplayLabel = wcRangeLabel;           // e.g., "66–74 kg" / "145–163 lb"
+                ViewBag.AgeClass = ageClass;
+                ViewBag.Sex = dto.Sex;
+                ViewBag.Tested = dto.Tested;
+                ViewBag.Equipment = dto.Equipment;
+                ViewBag.SampleCount = result.SampleCount;     // category Count from JSON
+
+                // Chart data (pass KG; view converts to lb if needed)
+                if (result.Values is { Length: > 0 } && result.Pcts is { Length: > 0 })
+                {
+                    ViewBag.SeriesValues = System.Text.Json.JsonSerializer.Serialize(result.Values);
+                    ViewBag.SeriesPcts = System.Text.Json.JsonSerializer.Serialize(result.Pcts);
+                    ViewBag.UserX = (double)liftKg;
+                    ViewBag.XUnit = dto.Unit;                     // "kg" or "lb" for X-axis conversion
+                    ViewBag.XLabel = $"{dto.Lift} ({dto.Unit})";
+                }
             }
 
-            // 4) Run analysis in kg
-            var percentile = await _service.GetUserPercentileAsync(
-                dto.TotalKg!.Value, dto.Sex, rawClassKg);
-            var avgDict = await _service.GetAverageTotalByClassAsync(dto.Sex);
-
-            // 5) Select the correct bucket list for this sex
-            var maleClasses = new[] { "59kg", "66kg", "74kg", "83kg", "93kg", "105kg", "120kg", "120+kg" };
-            var femaleClasses = new[] { "47kg", "52kg", "57kg", "63kg", "72kg", "84kg", "84+kg" };
-            var bucketClasses = dto.Sex == "F" ? femaleClasses : maleClasses;
-
-            // 6) Build display labels in the chosen unit
-            var displayClasses = bucketClasses
-                .Select(c => dto.Unit == "lb"
-                    ? ConvertBucketToLbLabel(c)
-                    : c)
-                .ToArray();
-
-            // 7) Build avgData in the same order
-            var avgData = bucketClasses
-                .Select(c =>
-                    dto.Unit == "lb"
-                        ? (avgDict[c] * (double)2.20462m)
-                        : (double)avgDict[c]
-                )
-                .ToList();
-
-            // 8) Build userPoint in the same order
-            var userPoint = bucketClasses
-                .Select(c => c == rawClassKg
-                    ? (double?)(dto.Unit == "lb"
-                        ? dto.TotalKg * 2.20462m
-                        : dto.TotalKg)
-                    : null)
-                .ToList();
-
-            // 9) Pass everything into ViewBag
-            ViewBag.WeightClass = displayClass;
-            ViewBag.Unit = dto.Unit;
-            ViewBag.Percentile = percentile;
-            ViewBag.WeightClasses = JsonSerializer.Serialize(displayClasses);
-            ViewBag.AvgData = JsonSerializer.Serialize(avgData);
-            ViewBag.UserPoint = JsonSerializer.Serialize(userPoint);
-            ViewBag.AvgLabel = string.IsNullOrEmpty(dto.Sex)
-                                        ? "All Lifters Avg"
-                                        : dto.Sex == "M"
-                                            ? "Male Avg"
-                                            : "Female Avg";
-
             return View("Result");
-        }
-
-        // Helper to turn "93kg" → "205lb", or "84+kg" → "185+lb"
-        private static string ConvertBucketToLbLabel(string kgClass)
-        {
-            bool isPlus = kgClass.EndsWith("+kg");
-            var num = decimal.Parse(kgClass.Replace("kg", "").Replace("+", ""));
-            var lbInt = (int)Math.Round(num * 2.20462m);
-            return isPlus ? $"{lbInt}+lb" : $"{lbInt}lb";
         }
     }
 }

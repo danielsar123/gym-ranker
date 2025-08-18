@@ -1,79 +1,138 @@
 ﻿@model GymRanker.Presentation.Models.LifterProfileDto
 @{
-    ViewData["Title"] = "Submit Your Lifts";
+    ViewData["Title"] = "Submit Your Performance";
 }
 
 <div class="row justify-content-center full-screen-center">
-    <div class="col-md-6">
+    <div class="col-md-7">
         <div class="card shadow-sm fade-in-up">
             <div class="card-body">
-                <h3 class="title-gritty">Know Where You Stand</h3>
-                <p class="subhead">Please enter your best lifts below</p>
+                <h3 class="title-gritty mb-2">Know Where You Stand</h3>
+                <p class="subhead mb-4">Choose Global (Wilks/Dots) or a Specific Lift percentile.</p>
 
                 <form asp-action="Percentile" method="post" novalidate>
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                    <!-- Sex -->
+                    <!-- Mode -->
                     <div class="mb-3">
-                        <label asp-for="Sex" class="form-label"></label>
-                        <select asp-for="Sex" class="form-select">
-                            <option value="">-- Select --</option>
-                            <option value="M">Male</option>
-                            <option value="F">Female</option>
-                        </select>
-                        <span asp-validation-for="Sex" class="text-danger"></span>
-                    </div>
-
-                    <!-- Bodyweight -->
-                    <div class="mb-3">
-                        <label asp-for="BodyweightKg" class="form-label">
-                            Bodyweight <span class="unit-label">(@Model.Unit)</span>
-                        </label>
-                        <input asp-for="BodyweightKg" class="form-control" />
-                        <span asp-validation-for="BodyweightKg" class="text-danger"></span>
-                    </div>
-
-                    <!-- Squat -->
-                    <div class="mb-3">
-                        <label asp-for="SquatKg" class="form-label">
-                            Squat <span class="unit-label">(@Model.Unit)</span>
-                        </label>
-                        <input asp-for="SquatKg" class="form-control" />
-                        <span asp-validation-for="SquatKg" class="text-danger"></span>
-                    </div>
-
-                    <!-- Bench -->
-                    <div class="mb-3">
-                        <label asp-for="BenchKg" class="form-label">
-                            Bench <span class="unit-label">(@Model.Unit)</span>
-                        </label>
-                        <input asp-for="BenchKg" class="form-control" />
-                        <span asp-validation-for="BenchKg" class="text-danger"></span>
-                    </div>
-
-                    <!-- Deadlift -->
-                    <div class="mb-3">
-                        <label asp-for="DeadliftKg" class="form-label">
-                            Deadlift <span class="unit-label">(@Model.Unit)</span>
-                        </label>
-                        <input asp-for="DeadliftKg" class="form-control" />
-                        <span asp-validation-for="DeadliftKg" class="text-danger"></span>
-                    </div>
-
-                    <!-- Unit Toggle -->
-                    <div class="mb-3">
-                        <label class="form-label">Units</label>
+                        <label class="form-label">Mode</label>
                         <div>
-                            <label>
-                                <input type="radio" asp-for="Unit" value="kg" checked /> kg
+                            <label class="me-3">
+                                <input type="radio" asp-for="Mode" value="Global" checked /> Global (Wilks / Dots)
                             </label>
-                            <label class="ms-3">
-                                <input type="radio" asp-for="Unit" value="lb" /> lb
+                            <label>
+                                <input type="radio" asp-for="Mode" value="Specific" /> Specific (Bench / Squat / Deadlift)
                             </label>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary w-100">Calculate Percentile</button>
+                    <!-- Common: Sex + Age -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Sex" class="form-label">Sex</label>
+                            <select asp-for="Sex" class="form-select">
+                                <option value="">-- Select --</option>
+                                <option value="M">Male</option>
+                                <option value="F">Female</option>
+                            </select>
+                            <span asp-validation-for="Sex" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Age" class="form-label">Age</label>
+                            <input asp-for="Age" class="form-control" />
+                            <span asp-validation-for="Age" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <!-- GLOBAL SECTION -->
+                    <fieldset id="global-fields">
+                        <legend class="fs-6 fw-semibold mt-2">Global Metric</legend>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="GlobalMetric" class="form-label">Metric</label>
+                                <select asp-for="GlobalMetric" class="form-select">
+                                    <option value="Wilks">Wilks</option>
+                                    <option value="Dots">Dots</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="GlobalValue" class="form-label">Your Score</label>
+                                <input asp-for="GlobalValue" class="form-control" />
+                                <span asp-validation-for="GlobalValue" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- SPECIFIC SECTION -->
+                    <fieldset id="specific-fields" class="d-none">
+                        <legend class="fs-6 fw-semibold mt-3">Specific Lift</legend>
+
+                        <!-- Unit Toggle -->
+                        <div class="mb-3">
+                            <label class="form-label">Units</label>
+                            <div>
+                                <label class="me-3">
+                                    <input type="radio" asp-for="Unit" value="kg" checked /> kg
+                                </label>
+                                <label>
+                                    <input type="radio" asp-for="Unit" value="lb" /> lb
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Bodyweight -->
+                        <div class="mb-3">
+                            <label asp-for="BodyweightKg" class="form-label">
+                                Bodyweight <span class="unit-label">(@Model.Unit)</span>
+                            </label>
+                            <input asp-for="BodyweightKg" class="form-control" />
+                            <span asp-validation-for="BodyweightKg" class="text-danger"></span>
+                        </div>
+
+                        <!-- Lift + value -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Lift" class="form-label">Lift</label>
+                                <select asp-for="Lift" class="form-select">
+                                    <option value="Bench">Bench</option>
+                                    <option value="Squat">Squat</option>
+                                    <option value="Deadlift">Deadlift</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="LiftValueKg" class="form-label">
+                                    Lift Value <span class="unit-label">(@Model.Unit)</span>
+                                </label>
+                                <input asp-for="LiftValueKg" class="form-control" />
+                                <span asp-validation-for="LiftValueKg" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Tested / Equipment -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Tested" class="form-label">Tested</label>
+                                <select asp-for="Tested" class="form-select">
+                                    <option>Any</option>
+                                    <option>Tested</option>
+                                    <option>Untested</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Equipment" class="form-label">Equipment</label>
+                                <select asp-for="Equipment" class="form-select">
+                                    <option>Any</option>
+                                    <option>all</option>
+                                    <option>raw</option>
+                                    <option>single-ply</option>
+                                    <option>multi-ply</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2">Calculate Percentile</button>
                 </form>
             </div>
         </div>
@@ -83,12 +142,31 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
+        // Toggle sections based on Mode
+        const modeRadios = document.querySelectorAll('input[name="Mode"]');
+        const globalBox  = document.getElementById('global-fields');
+        const specBox    = document.getElementById('specific-fields');
+
+        function refreshMode() {
+          const mode = Array.from(modeRadios).find(r => r.checked)?.value;
+          if (mode === 'Specific') {
+            specBox.classList.remove('d-none');
+            globalBox.classList.add('d-none');
+          } else {
+            globalBox.classList.remove('d-none');
+            specBox.classList.add('d-none');
+          }
+        }
+        modeRadios.forEach(r => r.addEventListener('change', refreshMode));
+        refreshMode();
+
+        // Update unit labels
         document.querySelectorAll('input[name="Unit"]').forEach(radio => {
-            radio.addEventListener('change', () => {
-                const unit = radio.value;
-                document.querySelectorAll('.unit-label')
-                        .forEach(span => span.textContent = `(${unit})`);
-            });
+          radio.addEventListener('change', () => {
+            const unit = radio.value;
+            document.querySelectorAll('.unit-label')
+              .forEach(span => span.textContent = `(${unit})`);
+          });
         });
     </script>
 }

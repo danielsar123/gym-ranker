@@ -1,28 +1,124 @@
 ﻿@{
     ViewData["Title"] = "Your Results";
+
+    var pct = (double)(ViewBag.Percentile ?? 0.0);
+    var pctText = pct.ToString("F2");
+
+    // Specific-mode items (null in Global mode)
+    string? lift = ViewBag.Lift as string;              // "Bench" | "Squat" | "Deadlift"
+    string? wcDisplayLabel = ViewBag.WcDisplayLabel as string;    // e.g., "183–205 lb" / "66–74 kg"
+
+    // Global-mode item
+    string? globalMetric = ViewBag.GlobalMetric as string;      // "Wilks" | "Dots"
+
+    // Common
+    string? ageClass = ViewBag.AgeClass as string;
+    string? sex = ViewBag.Sex as string;
+    string? tested = ViewBag.Tested as string;
+    string? equipment = ViewBag.Equipment as string;
+    int sampleCount = ViewBag.SampleCount is int c ? c : 0;
+
+    // Chart data
+    var valuesJson = (string?)ViewBag.SeriesValues ?? "[]";
+    var pctsJson = (string?)ViewBag.SeriesPcts ?? "[]";
+    var userX = (double?)(ViewBag.UserX ?? null);
+    var xLabel = (string?)ViewBag.XLabel ?? "Value";
+    var xUnit = (string?)ViewBag.XUnit ?? ""; // "kg"/"lb" only for Specific
+    var yLabel = "Percentile (%)";
+
+    // Meta chips
+    var metaParts = new List<string>();
+    if (!string.IsNullOrWhiteSpace(lift) && !string.IsNullOrWhiteSpace(wcDisplayLabel))
+    {
+        metaParts.Add($"{lift}");
+        metaParts.Add($"{wcDisplayLabel}");
+        if (!string.IsNullOrWhiteSpace(ageClass)) metaParts.Add($"Age {ageClass}");
+        if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
+        if (!string.IsNullOrWhiteSpace(tested)) metaParts.Add(tested);
+        if (!string.IsNullOrWhiteSpace(equipment)) metaParts.Add(equipment);
+    }
+    else
+    {
+        if (!string.IsNullOrWhiteSpace(globalMetric)) metaParts.Add(globalMetric);
+        if (!string.IsNullOrWhiteSpace(ageClass)) metaParts.Add($"Age {ageClass}");
+        if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
+    }
 }
 
+<style>
+    .result-card {
+        border-radius: 16px;
+    }
+
+    .headline {
+        font-size: clamp(1.4rem, 2.3vw, 2.3rem);
+        font-weight: 800;
+        letter-spacing: .2px;
+    }
+
+    .subtle {
+        color: #6c757d;
+        font-size: 1rem;
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .5rem;
+        justify-content: center;
+    }
+
+    .chip {
+        padding: .25rem .65rem;
+        font-size: .9rem;
+        border-radius: 999px;
+        background: #f1f3f5;
+        color: #495057;
+        border: 1px solid #e9ecef;
+    }
+
+    /* Chart sizing: fixed-height container; let Chart.js manage the canvas */
+    .chart-wrap {
+        width: min(100%, 920px);
+        height: 500px; /* concrete height -> reliable hit testing */
+        margin: 0 auto;
+        position: relative;
+    }
+
+        .chart-wrap canvas {
+            display: block; /* no forced width/height here */
+        }
+</style>
+
 <div class="row justify-content-center mt-5">
-    <div class="col-md-8">
+    <div class="col-md-12">
         <div class="card shadow-sm result-card fade-in-up">
             <div class="card-body text-center">
-                <h3 class="card-title mb-2">Your Results</h3>
-                <p class="lead">
-                    You rank in the
-                    <strong>@(((double)ViewBag.Percentile).ToString("F2"))%</strong>
-                    percentile in the
-                    <strong>@ViewBag.WeightClass</strong> class
-                    (@ViewBag.Unit).
-                </p>
 
-                <div class="mt-4 mb-4">
-                    <canvas id="distributionChart" height="200"></canvas>
+                <!-- Headline -->
+                <div class="headline mb-1">
+                    You are stronger than or equal to <strong>@pctText%</strong> of lifters
+                </div>
+                <div class="subtle mb-3">
+                    Compared to <strong>@sampleCount</strong> @(sampleCount == 1 ? "lifter" : "lifters")
                 </div>
 
-                <a asp-controller="LiftStats"
-                   asp-action="Create"
-                   class="btn btn-secondary mt-3">
-                    Try Again
+                <!-- Chart -->
+                <div class="chart-wrap mt-2 mb-4">
+                    <canvas id="ecdfChart"></canvas>
+                    <canvas id="percentileDonut" class="d-none"></canvas>
+                </div>
+
+                <!-- Meta chips -->
+                <div class="chips mb-3">
+                    @foreach (var part in metaParts)
+                    {
+                        <span class="chip">@part</span>
+                    }
+                </div>
+
+                <a asp-controller="LiftStats" asp-action="Create" class="btn btn-secondary">
+                    Try Another
                 </a>
             </div>
         </div>
@@ -32,57 +128,237 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const labels     = @Html.Raw(ViewBag.WeightClasses);
-        const avgData    = @Html.Raw(ViewBag.AvgData);
-        const userPoint  = @Html.Raw(ViewBag.UserPoint);
-        const unit       = '@ViewBag.Unit';
-        // Razor now evaluates the ToString("F2") before rendering
-        const percentile = '@(((double)ViewBag.Percentile).ToString("F2"))';
-        const avgLabel   = '@ViewBag.AvgLabel';
-        const userLabel  = `You (${percentile}%)`;
+        const pct    = @pct.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
+        const values = @Html.Raw(valuesJson); // numeric array
+        const pcts   = @Html.Raw(pctsJson);   // numeric array
+        const userX  = @(userX.HasValue
+                                                  ? userX.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)
+                                              : "null");
 
-        const ctx = document.getElementById('distributionChart').getContext('2d');
-        new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: labels,
-            datasets: [
-              {
-                label: avgLabel,
-                data: avgData,
-                borderColor: 'rgba(54, 162, 235, 1)',
-                fill: false
-              },
-              {
-                label: userLabel,
-                data: userPoint,
-                borderColor: 'rgba(255, 205, 86, 1)',
-                pointStyle: 'star',
-                pointRadius: 10,
-                showLine: false
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            scales: {
-              y: {
-                title: {
-                  display: true,
-                  text: `Total Lifted (${unit})`
-                }
-              },
-              x: {
-                title: {
-                  display: true,
-                  text: 'Weight Class'
-                }
-              }
-            },
-            plugins: {
-              legend: { position: 'bottom' }
+    const xUnitRaw = '@xUnit'; // "kg" | "lb" | "" (global)
+    const rawXLabel = '@xLabel';
+    const yLabel = '@yLabel';
+
+        const ecdfCanvas  = document.getElementById('ecdfChart');
+        const donutCanvas = document.getElementById('percentileDonut');
+
+        // lbs conversion only if Specific mode provided XUnit="lb"
+        const toLb = xUnitRaw.toLowerCase() === 'lb';
+        const KG_TO_LB = 2.20462;
+
+        const plotValuesFull = (Array.isArray(values) ? values.slice() : [])
+            .map(v => toLb ? +(v * KG_TO_LB).toFixed(2) : v);
+        const plotUserX = (userX === null ? null : (toLb ? +(userX * KG_TO_LB).toFixed(6) : +userX));
+
+        let xLabelFinal = rawXLabel || 'Value';
+        if (toLb) {
+            if (/\(kg\)/i.test(xLabelFinal)) {
+                xLabelFinal = xLabelFinal.replace(/\(kg\)/i, "(lb)");
+            } else if (!/\((lb|kg)\)/i.test(xLabelFinal)) {
+                xLabelFinal = `${xLabelFinal} (lb)`;
             }
-          }
-        });
+        }
+
+        // --- Downsample DOTS to 5% increments to reduce render load ---
+        function downsampleDots(xArr, yArr, stepPct = 5) {
+            if (!Array.isArray(xArr) || !Array.isArray(yArr) || xArr.length !== yArr.length) return [];
+            const out = [];
+            let nextThreshold = 0; // inclusive threshold
+            for (let i = 0; i < xArr.length; i++) {
+                const y = yArr[i];
+                if (y >= nextThreshold || i === 0 || i === xArr.length - 1) {
+                    out.push({ x: xArr[i], y: y });
+                    nextThreshold = Math.floor(y / stepPct) * stepPct + stepPct;
+                    if (nextThreshold > 100) nextThreshold = 100;
+                }
+            }
+            return out;
+        }
+
+        const pointsFull = plotValuesFull.map((x, i) => ({ x: x, y: pcts[i] }));   // full-res for line
+        const pointsDots = downsampleDots(plotValuesFull, pcts, 5);                 // reduced points for samples
+
+        function renderECDF() {
+            if (!Array.isArray(plotValuesFull) || !Array.isArray(pcts) || plotValuesFull.length === 0 || pcts.length === 0) {
+                // Fallback to donut
+                ecdfCanvas.classList.add('d-none');
+                donutCanvas.classList.remove('d-none');
+                renderDonut();
+                return;
+            }
+
+            // 1) ECDF line ONLY (no visible points) and NO tooltip on the line
+            const dsLine = {
+                label: 'Percentile Curve',
+                data: pointsFull,
+                parsing: false,
+                showLine: true,
+                stepped: true,
+                pointRadius: 0,
+                pointHoverRadius: 0,
+                pointHitRadius: 0,     // <- no hover targets on the line
+                borderWidth: 2,
+                fill: false,
+                tooltip: { enabled: false } // <- disable tooltips for the line dataset
+            };
+
+            // 2) Samples (visible pink dots) — downsampled to every ~5 percentile
+            const dsDots = {
+                label: 'Samples',
+                data: pointsDots,
+                parsing: false,
+                showLine: false,
+                pointRadius: 3,
+                pointHoverRadius: 3,  // tight hover ring
+                hitRadius: 2,         // small hit area -> precise hover
+                borderWidth: 0
+            };
+
+            // 3) User marker — larger circle, but precise hover
+            const dsUser = (plotUserX !== null)
+                ? [{
+                    label: 'You',
+                    data: [{ x: plotUserX, y: pct }],
+                    parsing: false,
+                    showLine: false,
+                    pointRadius: 10,
+                    pointHoverRadius: 9, // slightly smaller hover ring than radius
+                    hitRadius: 3,        // require near-exact cursor
+                    pointStyle: 'circle',
+                    borderWidth: 2
+                }]
+                : [];
+
+            // Vertical guideline at user's x
+            const pluginGuide = {
+                id: 'userLine',
+                afterDatasetsDraw(chart) {
+                    if (plotUserX === null) return;
+                    const { ctx, scales: { x, y } } = chart;
+                    const xPos = x.getPixelForValue(plotUserX);
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, y.getPixelForValue(y.min));
+                    ctx.lineTo(xPos, y.getPixelForValue(y.max));
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            };
+
+            // Arrow pointing to the user's point
+            const pluginArrow = {
+                id: 'userArrow',
+                afterDatasetsDraw(chart) {
+                    if (plotUserX === null) return;
+                    const { ctx, scales: { x, y } } = chart;
+                    const px = x.getPixelForValue(plotUserX);
+                    const py = y.getPixelForValue(pct);
+                    const fromX = px - 70;
+                    const fromY = py - 45;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(fromX, fromY);
+                    ctx.lineTo(px - 10, py - 8);
+                    ctx.lineWidth = 2;
+                    ctx.strokeStyle = 'rgba(255,140,0,0.9)';
+                    ctx.stroke();
+
+                    const angle = Math.atan2((py - 8) - fromY, (px - 10) - fromX);
+                    const headLen = 10;
+                    ctx.beginPath();
+                    ctx.moveTo(px - 10, py - 8);
+                    ctx.lineTo(px - 10 - headLen * Math.cos(angle - Math.PI / 6),
+                               py - 8 - headLen * Math.sin(angle - Math.PI / 6));
+                    ctx.lineTo(px - 10 - headLen * Math.cos(angle + Math.PI / 6),
+                               py - 8 - headLen * Math.sin(angle + Math.PI / 6));
+                    ctx.closePath();
+                    ctx.fillStyle = 'rgba(255,140,0,0.9)';
+                    ctx.fill();
+
+                    ctx.font = '600 12px system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif';
+                    ctx.fillStyle = 'rgba(33,37,41,0.9)';
+                    ctx.fillText('You', fromX - 6, fromY - 6);
+                    ctx.restore();
+                }
+            };
+
+            // Choose a clear x tick step (lb ~100, kg ~50; Wilks/Dots fall back to 50)
+            const xTickStep = (xUnitRaw.toLowerCase() === 'lb') ? 100
+                              : (xUnitRaw.toLowerCase() === 'kg') ? 50
+                              : 50;
+
+            new Chart(ecdfCanvas.getContext('2d'), {
+                type: 'scatter',
+                data: { datasets: [dsLine, dsDots, ...dsUser] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // let canvas fill the fixed-height wrapper
+                    layout: { padding: 10 },
+                    // HOVER: only when the cursor intersects a point; small distance => precise
+                    interaction: { mode: 'nearest', axis: 'xy', intersect: true, distance: 6 },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                boxWidth: 12,
+                                boxHeight: 12,
+                                font: { size: 13, weight: '600' }
+                            }
+                        },
+                        tooltip: {
+                            enabled: true,
+                            titleFont: { size: 13, weight: '700' },
+                            bodyFont: { size: 12 }
+                            // fires only on points
+                        },
+                        decimation: {
+                            enabled: true,
+                            algorithm: 'lttb',
+                            samples: 500
+                        }
+                    },
+                    elements: {
+                        // Keep defaults; line has no hit targets; points control hover strictly
+                        point: { radius: 0, hoverRadius: 0 }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            title: { display: true, text: xLabelFinal, font: { size: 16, weight: '700' } },
+                            grid: { color: 'rgba(0,0,0,0.06)' },
+                            ticks: { stepSize: xTickStep, font: { size: 13 } }
+                        },
+                        y: {
+                            min: 0, max: 100,
+                            title: { display: true, text: yLabel, font: { size: 16, weight: '700' } },
+                            grid: { color: 'rgba(0,0,0,0.06)' },
+                            ticks: { stepSize: 5, font: { size: 13 } } // granular Y (5%)
+                        }
+                    }
+                },
+                plugins: [pluginGuide, pluginArrow]
+            });
+        }
+
+        function renderDonut() {
+            new Chart(donutCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['You', 'Remainder'],
+                    datasets: [{ data: [pct, Math.max(0, 100 - pct)], borderWidth: 0 }]
+                },
+                options: {
+                    cutout: '70%',
+                    plugins: { legend: { display: false }, tooltip: { enabled: false } }
+                }
+            });
+        }
+
+        renderECDF();
     </script>
 }

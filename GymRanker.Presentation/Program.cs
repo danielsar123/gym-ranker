@@ -1,45 +1,44 @@
-using GymRanker.BLL.Services;
-using GymRanker.DAL.Data;
-using GymRanker.DAL.Repositories;
-using GymRanker.Domain.Interfaces;
-using Microsoft.EntityFrameworkCore;
-
-
+using GymCalculator.BLL.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
+// MVC
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"), x => x.MigrationsAssembly("GymRanker.DAL")));
-builder.Services.AddScoped<ILiftStatsRepository, LiftStatsRepository>();
-builder.Services.AddScoped<LiftAnalysisService>();
-builder.Services.AddSingleton<PrecomputedStats>(sp =>
-{
-    // create a scope just to resolve AppDbContext
-    using var scope = sp.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    return new PrecomputedStats(db);
-});
 
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// Precomputed config
+var pre = builder.Configuration.GetSection("Precomputed");
+var baseDir = pre["BaseDir"] ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "precomputed");
+var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
+
+// DI
+builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
+// If you use a service layer:
+builder.Services.AddScoped<LiftAnalysisService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Error handling
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
 app.UseRouting();
+
 app.UseAuthorization();
 
-app.MapDefaultControllerRoute();
+// MVC default route (adjust if your controller/action differ)
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=LiftStats}/{action=Create}/{id?}");
 
+// IMPORTANT: keeps the process running and starts Kestrel
 app.Run();
