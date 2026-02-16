@@ -8,7 +8,7 @@
         <div class="card shadow-sm fade-in-up">
             <div class="card-body">
                 <h3 class="title-gritty mb-2">Know Where You Stand</h3>
-                <p class="subhead mb-4">Choose Global (Wilks/Dots) or a Specific Lift percentile.</p>
+                <p class="subhead mb-4">Compare your strength across weight classes or rank your lifts within your weight class.</p>
 
                 <form asp-action="Percentile" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
@@ -18,10 +18,10 @@
                         <label class="form-label">Mode</label>
                         <div>
                             <label class="me-3">
-                                <input type="radio" asp-for="Mode" value="Global" checked /> Global (Wilks / Dots)
+                                <input type="radio" asp-for="Mode" value="Global" checked /> Cross-Weight Ranking
                             </label>
                             <label>
-                                <input type="radio" asp-for="Mode" value="Specific" /> Specific (Bench / Squat / Deadlift)
+                                <input type="radio" asp-for="Mode" value="Specific" /> Weight Class Ranking
                             </label>
                         </div>
                     </div>
@@ -51,22 +51,42 @@
 
                     <!-- GLOBAL SECTION -->
                     <fieldset id="global-fields">
-                        <legend class="fs-6 fw-semibold mt-2">Global Metric</legend>
+
                         <div class="row">
+
                             <div class="col-md-6 mb-3">
-                                <label asp-for="GlobalMetric" class="form-label">Metric</label>
-                                <select asp-for="GlobalMetric" class="form-select">
+                                <label asp-for="GlobalMetric"
+                                       class="form-label">
+                                    Metric
+                                </label>
+
+                                <select asp-for="GlobalMetric"
+                                        class="form-select">
                                     <option value="Wilks">Wilks</option>
-                                    <option value="Dots">Dots</option>
+                                    <option value="Dots">DOTS</option>
                                 </select>
                             </div>
+
                             <div class="col-md-6 mb-3">
-                                <label asp-for="GlobalValue" class="form-label">Your Score</label>
-                                <input asp-for="GlobalValue" class="form-control" />
-                                <span asp-validation-for="GlobalValue" class="text-danger"></span>
+                                <label asp-for="GlobalValue"
+                                       class="form-label">
+                                    Your Score
+                                </label>
+
+                                <input asp-for="GlobalValue"
+                                       class="form-control" />
+
+                                <span asp-validation-for="GlobalValue"
+                                      class="text-danger">
+                                </span>
                             </div>
+
                         </div>
+
                     </fieldset>
+
+
+
 
                     <!-- SPECIFIC SECTION -->
                     <fieldset id="specific-fields" class="d-none">
@@ -136,10 +156,10 @@
                             <div class="col-md-6 mb-3">
                                 <label asp-for="Equipment" class="form-label">Equipment</label>
                                 <select asp-for="Equipment" class="form-select">
-                                    <option>all</option>
-                                    <option>raw</option>
-                                    <option>single-ply</option>
-                                    <option>multi-ply</option>
+                                    <option>All</option>
+                                    <option>Raw</option>
+                                    <option>Single-ply</option>
+                                    <option>Multi-ply</option>
                                 </select>
                             </div>
                         </div>

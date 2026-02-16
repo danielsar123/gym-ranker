@@ -25,6 +25,7 @@ namespace GymCalculator.Presentation.Controllers
         }
 
 
+
         [HttpPost]
         public async Task<IActionResult> Percentile([FromForm] LifterProfileDto dto)
         {
@@ -47,7 +48,10 @@ namespace GymCalculator.Presentation.Controllers
                     return BadRequest("Provide a Wilks/Dots value.");
 
                 var result = _service.ComputeGlobal(
-                    ageClass, dto.Sex ?? "M", dto.GlobalMetric, (double)dto.GlobalValue.Value);
+                    ageClass,
+                    dto.Sex ?? "M",
+                    dto.GlobalMetric,
+                    (double)dto.GlobalValue.Value);
 
                 vm.Percentile = result.Percentile;
                 vm.SampleCount = result.SampleCount;
@@ -69,8 +73,13 @@ namespace GymCalculator.Presentation.Controllers
                 var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
 
                 var result = _service.ComputeLift(
-                    ageClass, dto.Sex ?? "M", wcDisplayKg,
-                    dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
+                    ageClass,
+                    dto.Sex ?? "M",
+                    wcDisplayKg,
+                    dto.Tested,
+                    dto.Equipment,
+                    dto.Lift,
+                    (double)liftKg);
 
                 vm.Percentile = result.Percentile;
                 vm.SampleCount = result.SampleCount;
@@ -85,19 +94,8 @@ namespace GymCalculator.Presentation.Controllers
                 vm.XLabel = $"{dto.Lift} ({dto.Unit})";
             }
 
-            TempData["ResultModel"] = JsonSerializer.Serialize(vm);
-            return RedirectToAction("Result");
-
-        }
-
-        [HttpGet]
-        public IActionResult Result()
-        {
-            if (TempData["ResultModel"] is not string json)
-                return RedirectToAction("Create");
-
-            var model = JsonSerializer.Deserialize<PercentileResultViewModel>(json);
-            return View(model);
+            // 🔥 IMPORTANT CHANGE
+            return View("Result", vm);
         }
 
     }
