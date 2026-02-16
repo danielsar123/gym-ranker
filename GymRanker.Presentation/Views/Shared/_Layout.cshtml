@@ -26,22 +26,13 @@
           asp-append-version="true" />
 </head>
 <body class="lift-background">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top custom-navbar">
         <div class="container">
-            <a class="navbar-brand" asp-controller="LiftStats" asp-action="Index">
+            <a class="navbar-brand"
+               asp-controller="LiftStats"
+               asp-action="Create">
                 GymRanker
             </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav">
-                    <li class="nav-item">
-                        <a class="nav-link"
-                           asp-controller="LiftStats"
-                           asp-action="Create">
-                            Submit Lifts
-                        </a>
-                    </li>
-                </ul>
-            </div>
         </div>
     </nav>
 
