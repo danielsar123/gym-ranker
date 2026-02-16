@@ -3,7 +3,7 @@
     public class LifterProfileDto
     {
         public string? Sex { get; set; }          // "M" | "F"
-        public decimal? Age { get; set; }         // used to compute AgeClass
+        public int? Age { get; set; }         // used to compute AgeClass
         public string Unit { get; set; } = "kg";  // still useful for UI labels
 
         // Choice: "Global" or "Specific"
@@ -15,8 +15,8 @@
 
         // Specific path
         public decimal? BodyweightKg { get; set; }          // to pick weight class
-        public string Tested { get; set; } = "Any";         // "Tested" | "Untested" | "Any"
-        public string Equipment { get; set; } = "Any";      // "all" | "raw" | "single-ply" | "multi-ply" | "Any"
+        public string Tested { get; set; } = "Tested";         // "Tested" | "Untested" | "Any"
+        public string Equipment { get; set; } = "all";      // "all" | "raw" | "single-ply" | "multi-ply" | "Any"
         public string Lift { get; set; } = "Bench";         // "Bench" | "Squat" | "Deadlift"
         public decimal? LiftValueKg { get; set; }           // actual bench/squat/dead value
 

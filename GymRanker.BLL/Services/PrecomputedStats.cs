@@ -133,7 +133,7 @@ namespace GymCalculator.BLL.Services
                             : tg.Equals("Untested", StringComparison.OrdinalIgnoreCase) ? wcNode.Untested
                             : null;
                 if (testNode?.Equipment == null) continue;
-
+                if (equipment == "Any") equipment = "all";
                 // If your Equipment dict is case-insensitive, this is a straight lookup:
                 if (!testNode.Equipment.TryGetValue(equipment, out var equipNode) || equipNode == null) continue;
 

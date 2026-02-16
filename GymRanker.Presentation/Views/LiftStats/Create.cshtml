@@ -10,7 +10,7 @@
                 <h3 class="title-gritty mb-2">Know Where You Stand</h3>
                 <p class="subhead mb-4">Choose Global (Wilks/Dots) or a Specific Lift percentile.</p>
 
-                <form asp-action="Percentile" method="post" novalidate>
+                <form asp-action="Percentile" method="post">
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                     <!-- Mode -->
@@ -31,7 +31,6 @@
                         <div class="col-md-6 mb-3">
                             <label asp-for="Sex" class="form-label">Sex</label>
                             <select asp-for="Sex" class="form-select">
-                                <option value="">-- Select --</option>
                                 <option value="M">Male</option>
                                 <option value="F">Female</option>
                             </select>
@@ -40,7 +39,12 @@
 
                         <div class="col-md-6 mb-3">
                             <label asp-for="Age" class="form-label">Age</label>
-                            <input asp-for="Age" class="form-control" />
+                            <input asp-for="Age"
+                                   type="number"
+                                   min="5"
+                                   max="100"
+                                   step="1"
+                                   class="form-control" />
                             <span asp-validation-for="Age" class="text-danger"></span>
                         </div>
                     </div>
@@ -86,9 +90,15 @@
                             <label asp-for="BodyweightKg" class="form-label">
                                 Bodyweight <span class="unit-label">(@Model.Unit)</span>
                             </label>
-                            <input asp-for="BodyweightKg" class="form-control" />
+                            <input asp-for="BodyweightKg"
+                                   class="form-control"
+                                   type="number"
+                                   step="0.1"
+                                   min="0"
+                                   max="1000" />
                             <span asp-validation-for="BodyweightKg" class="text-danger"></span>
                         </div>
+
 
                         <!-- Lift + value -->
                         <div class="row">
@@ -104,7 +114,12 @@
                                 <label asp-for="LiftValueKg" class="form-label">
                                     Lift Value <span class="unit-label">(@Model.Unit)</span>
                                 </label>
-                                <input asp-for="LiftValueKg" class="form-control" />
+                                <input asp-for="LiftValueKg"
+                                       class="form-control"
+                                       type="number"
+                                       step="0.1"
+                                       min="0"
+                                       max="1000" />
                                 <span asp-validation-for="LiftValueKg" class="text-danger"></span>
                             </div>
                         </div>
@@ -114,7 +129,6 @@
                             <div class="col-md-6 mb-3">
                                 <label asp-for="Tested" class="form-label">Tested</label>
                                 <select asp-for="Tested" class="form-select">
-                                    <option>Any</option>
                                     <option>Tested</option>
                                     <option>Untested</option>
                                 </select>
@@ -122,7 +136,6 @@
                             <div class="col-md-6 mb-3">
                                 <label asp-for="Equipment" class="form-label">Equipment</label>
                                 <select asp-for="Equipment" class="form-select">
-                                    <option>Any</option>
                                     <option>all</option>
                                     <option>raw</option>
                                     <option>single-ply</option>

@@ -1,24 +1,28 @@
-﻿// Keep the same namespace your code already uses.
+﻿using System.Globalization;
+
 namespace GymRanker.BLL.Utils
 {
     public static class AgeClassHelper
     {
+
         /// <summary>
-        /// Maps a numeric age to your precomputed JSON bands:
-        /// 5-12, 13-15, 16-17, 18-19, 20-23, 23-34, 35-39, 40-44, 45-49,
-        /// 50-54, 55-59, 60-64, 65-69, 70-74, 75-79, 80-999
+        /// Maps numeric age to canonical GymCalculator age buckets.
         /// </summary>
-        public static string ToAgeClass(decimal age)
+        public static string ToAgeClass(int age)
         {
-            // Clamp below/above to the edge buckets
-            if (age < 5) return "5-12";
-            if (age <= 12) return "5-12";
-            if (age <= 15) return "13-15";
-            if (age <= 17) return "16-17";
-            if (age <= 19) return "18-19";
-            if (age <= 23) return "20-23";
-            if (age <= 34) return "23-34";
-            if (age <= 39) return "35-39";
+            // Youth/Sub-Junior (Standardized)
+            if (age <= 13) return "5-13";
+            if (age <= 18) return "14-18"; // Official Sub-Junior range
+
+            // Juniors (Standardized)
+            if (age <= 23) return "19-23"; // Official Junior range
+
+            // The "Prime" Years (Granular for better UX)
+            if (age <= 29) return "24-29";
+            if (age <= 34) return "30-34";
+            if (age <= 39) return "35-39"; // Sub-Masters
+
+            // Masters (Granular 5-year splits - keep these!)
             if (age <= 44) return "40-44";
             if (age <= 49) return "45-49";
             if (age <= 54) return "50-54";
