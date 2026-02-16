@@ -1,32 +1,27 @@
-﻿@{
+﻿@model GymRanker.Presentation.Models.PercentileResultViewModel
+@{
     ViewData["Title"] = "Your Results";
 
-    var pct = (double)(ViewBag.Percentile ?? 0.0);
+    var pct = Model.Percentile;
     var pctText = pct.ToString("F2");
 
-    // Specific-mode items (null in Global mode)
-    string? lift = ViewBag.Lift as string;              // "Bench" | "Squat" | "Deadlift"
-    string? wcDisplayLabel = ViewBag.WcDisplayLabel as string;    // e.g., "183–205 lb" / "66–74 kg"
+    string? lift = Model.Lift;
+    string? wcDisplayLabel = Model.WeightClassLabel;
+    string? globalMetric = Model.GlobalMetric;
 
-    // Global-mode item
-    string? globalMetric = ViewBag.GlobalMetric as string;      // "Wilks" | "Dots"
+    string? ageClass = Model.AgeClass;
+    string? sex = Model.Sex;
+    string? tested = Model.Tested;
+    string? equipment = Model.Equipment;
+    int sampleCount = Model.SampleCount;
 
-    // Common
-    string? ageClass = ViewBag.AgeClass as string;
-    string? sex = ViewBag.Sex as string;
-    string? tested = ViewBag.Tested as string;
-    string? equipment = ViewBag.Equipment as string;
-    int sampleCount = ViewBag.SampleCount is int c ? c : 0;
-
-    // Chart data
-    var valuesJson = (string?)ViewBag.SeriesValues ?? "[]";
-    var pctsJson = (string?)ViewBag.SeriesPcts ?? "[]";
-    var userX = (double?)(ViewBag.UserX ?? null);
-    var xLabel = (string?)ViewBag.XLabel ?? "Value";
-    var xUnit = (string?)ViewBag.XUnit ?? ""; // "kg"/"lb" only for Specific
+    var valuesJson = System.Text.Json.JsonSerializer.Serialize(Model.SeriesValues ?? Array.Empty<double>());
+    var pctsJson = System.Text.Json.JsonSerializer.Serialize(Model.SeriesPcts ?? Array.Empty<double>());
+    var userX = Model.UserX;
+    var xLabel = Model.XLabel ?? "Value";
+    var xUnit = Model.XUnit ?? "";
     var yLabel = "Percentile (%)";
 
-    // Meta chips
     var metaParts = new List<string>();
     if (!string.IsNullOrWhiteSpace(lift) && !string.IsNullOrWhiteSpace(wcDisplayLabel))
     {
@@ -44,6 +39,7 @@
         if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
     }
 }
+
 
 <style>
     .result-card {
@@ -120,6 +116,7 @@
                 <a asp-controller="LiftStats" asp-action="Create" class="btn btn-secondary">
                     Try Another
                 </a>
+
             </div>
         </div>
     </div>
@@ -128,15 +125,15 @@
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const pct    = @pct.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
+        const pct    = @Model.Percentile.ToString("F6", System.Globalization.CultureInfo.InvariantCulture);
         const values = @Html.Raw(valuesJson); // numeric array
         const pcts   = @Html.Raw(pctsJson);   // numeric array
-        const userX  = @(userX.HasValue
-                                                  ? userX.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)
+        const userX  = @(Model.UserX.HasValue
+                                                  ? Model.UserX.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)
                                               : "null");
 
-    const xUnitRaw = '@xUnit'; // "kg" | "lb" | "" (global)
-    const rawXLabel = '@xLabel';
+    const xUnitRaw = '@Model.XUnit'; // "kg" | "lb" | "" (global)
+    const rawXLabel = '@Model.XLabel';
     const yLabel = '@yLabel';
 
         const ecdfCanvas  = document.getElementById('ecdfChart');

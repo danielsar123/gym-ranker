@@ -183,3 +183,42 @@
         });
     </script>
 }
+<script>
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+</script>
+<script>
+    window.addEventListener("pageshow", function (event) {
+
+        const nav = performance.getEntriesByType("navigation");
+        const isBackForward =
+            nav.length > 0 && nav[0].type === "back_forward";
+
+        if (event.persisted || isBackForward) {
+
+            const form = document.querySelector("form");
+
+            if (form) {
+                form.reset();
+            }
+
+            // Force Global mode as default
+            const globalRadio = document.querySelector('input[name="Mode"][value="Global"]');
+            if (globalRadio) {
+                globalRadio.checked = true;
+            }
+
+            // Hide Specific section
+            const specBox = document.getElementById("specific-fields");
+            const globalBox = document.getElementById("global-fields");
+
+            if (specBox && globalBox) {
+                specBox.classList.add("d-none");
+                globalBox.classList.remove("d-none");
+            }
+        }
+    });
+</script>
