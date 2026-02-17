@@ -106,7 +106,7 @@ namespace GymCalculator.BLL.Services
                 Percentile = pct,
                 Values = series?.Values,
                 Pcts = series?.Pcts,
-                SampleCount = g.Count // authoritative count at Global level
+                SampleCount = series?.Count ?? 0
             };
             return result;
         }
