@@ -135,7 +135,9 @@ namespace GymCalculator.BLL.Services
                 if (testNode?.Equipment == null) continue;
                 if (equipment == "Any") equipment = "all";
                 // If your Equipment dict is case-insensitive, this is a straight lookup:
-                if (!testNode.Equipment.TryGetValue(equipment, out var equipNode) || equipNode == null) continue;
+                var ek = ResolveEquipmentKey(testNode?.Equipment, equipment);
+                if (ek == null) continue;
+                if (!testNode.Equipment.TryGetValue(ek, out var equipNode) || equipNode == null) continue;
 
                 var series = lift switch
                 {
@@ -151,7 +153,7 @@ namespace GymCalculator.BLL.Services
                     Percentile = pct,
                     Values = series?.Values,
                     Pcts = series?.Pcts,
-                    SampleCount = equipNode.Count // authoritative Count under the equipment category
+                    SampleCount = series?.Count ?? 0
                 };
             }
 
@@ -178,7 +180,7 @@ namespace GymCalculator.BLL.Services
         }
 
         public (double[] values, double[] pcts)? GetLiftSeries(
-     string ageClass, string sex, string weightClassDisplay, string tested, string equipment, string lift)
+                string ageClass, string sex, string weightClassDisplay, string tested, string equipment, string lift)
         {
             var model = Load(ageClass);
             var s = NormalizeSex(sex);
@@ -254,22 +256,22 @@ namespace GymCalculator.BLL.Services
         {
             if (string.Equals(tested, "Tested", StringComparison.OrdinalIgnoreCase)) return new[] { "Tested" };
             if (string.Equals(tested, "Untested", StringComparison.OrdinalIgnoreCase)) return new[] { "Untested" };
-            // Any: prefer Tested first, then Untested
-            return new[] { "Tested", "Untested" };
+            return Array.Empty<string>();
         }
 
-        private static string? ResolveEquipmentKey(Dictionary<string, EquipmentMetrics> eqMap, string equipmentChoice)
+        private static string? ResolveEquipmentKey(
+           Dictionary<string, EquipmentMetrics> eqMap,
+           string equipmentChoice)
         {
-            if (!string.IsNullOrWhiteSpace(equipmentChoice) && !equipmentChoice.Equals("Any", StringComparison.OrdinalIgnoreCase))
-                return eqMap.ContainsKey(equipmentChoice) ? equipmentChoice : null;
+            if (string.IsNullOrWhiteSpace(equipmentChoice))
+                return null;
 
-            // “Any”: prefer "all", then sensible fallbacks
-            if (eqMap.ContainsKey("all")) return "all";
-            if (eqMap.ContainsKey("raw")) return "raw";
-            if (eqMap.ContainsKey("single-ply")) return "single-ply";
-            if (eqMap.ContainsKey("multi-ply")) return "multi-ply";
-            return eqMap.Keys.FirstOrDefault();
+            var normalized = equipmentChoice.ToLowerInvariant();
+
+            return eqMap.Keys
+                .FirstOrDefault(k => k.Equals(normalized, StringComparison.OrdinalIgnoreCase));
         }
+
 
         private static bool HasPoints(MetricCurve? s)
             => s?.Values is { Length: > 0 } && s.Pcts is { Length: > 0 };

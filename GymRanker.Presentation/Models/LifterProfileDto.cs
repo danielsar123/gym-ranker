@@ -16,7 +16,7 @@
         // Specific path
         public decimal? BodyweightKg { get; set; }          // to pick weight class
         public string Tested { get; set; } = "Tested";         // "Tested" | "Untested" | "Any"
-        public string Equipment { get; set; } = "all";      // "all" | "raw" | "single-ply" | "multi-ply" | "Any"
+        public string Equipment { get; set; } = "All";      // "all" | "raw" | "single-ply" | "multi-ply" | "Any"
         public string Lift { get; set; } = "Bench";         // "Bench" | "Squat" | "Deadlift"
         public decimal? LiftValueKg { get; set; }           // actual bench/squat/dead value
 
