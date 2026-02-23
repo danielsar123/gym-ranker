@@ -1,0 +1,20 @@
+﻿public class PercentileFormViewModel
+{
+    public string Mode { get; set; } = "Global";
+
+    // Common
+    public string? Sex { get; set; }
+    public int? Age { get; set; }
+
+    // Global
+    public string? GlobalMetric { get; set; }
+    public decimal? GlobalValue { get; set; }
+
+    // Specific
+    public string? Unit { get; set; } = "kg";
+    public decimal? BodyweightKg { get; set; }
+    public string? Lift { get; set; }
+    public decimal? LiftValueKg { get; set; }
+    public string? Tested { get; set; }
+    public string? Equipment { get; set; }
+}

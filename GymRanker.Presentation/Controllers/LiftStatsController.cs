@@ -1,10 +1,7 @@
-﻿// GymCalculator.Presentation/Controllers/LiftStatsController.cs
-using GymCalculator.BLL.Services;
-using GymRanker.BLL.Utils;                 // AgeClassHelper, WeightClassHelper
-using GymRanker.Presentation.Models;       // LifterProfileDto
+﻿using GymCalculator.BLL.Services;
+using GymRanker.BLL.Utils;
+using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Text.Json;
-using System.Threading.Tasks;
 
 namespace GymCalculator.Presentation.Controllers
 {
@@ -20,83 +17,114 @@ namespace GymCalculator.Presentation.Controllers
         [HttpGet]
         public IActionResult Create()
         {
-            Response.Headers["Cache-Control"] = "no-store";
-            return View(new LifterProfileDto { Mode = "Global" });
+            return View(new PercentileFormViewModel
+            {
+                Mode = "Global",
+                Unit = "kg",
+                Tested = "Tested",
+                Equipment = "All",
+                GlobalMetric = "Wilks"
+            });
         }
 
-
-
+        // -----------------------------
+        // GLOBAL
+        // -----------------------------
         [HttpPost]
-        public async Task<IActionResult> Percentile([FromForm] LifterProfileDto dto)
+        public IActionResult GlobalPercentile(GlobalProfileDto dto)
         {
-            var ageClass = dto.Age.HasValue
-                ? AgeClassHelper.ToAgeClass(dto.Age.Value)
-                : "23-34";
+            if (!ModelState.IsValid)
+            {
+                return View("Create", new PercentileFormViewModel
+                {
+                    Mode = "Global"
+                });
+            }
 
-            const decimal LbPerKg = 2.20462m;
-            bool inLb = string.Equals(dto.Unit, "lb", System.StringComparison.OrdinalIgnoreCase);
+            var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
+
+            var result = _service.ComputeGlobal(
+                ageClass,
+                dto.Sex,
+                dto.GlobalMetric,
+                (double)dto.GlobalValue!.Value);
 
             var vm = new PercentileResultViewModel
             {
                 AgeClass = ageClass,
-                Sex = dto.Sex
+                Sex = dto.Sex,
+                Percentile = result.Percentile,
+                SampleCount = result.SampleCount,
+                GlobalMetric = dto.GlobalMetric,
+                SeriesValues = result.Values,
+                SeriesPcts = result.Pcts,
+                UserX = (double)dto.GlobalValue.Value,
+                XLabel = dto.GlobalMetric
             };
 
-            if (string.Equals(dto.Mode, "Global", System.StringComparison.OrdinalIgnoreCase))
-            {
-                if (!dto.GlobalValue.HasValue)
-                    return BadRequest("Provide a Wilks/Dots value.");
-
-                var result = _service.ComputeGlobal(
-                    ageClass,
-                    dto.Sex ?? "M",
-                    dto.GlobalMetric,
-                    (double)dto.GlobalValue.Value);
-
-                vm.Percentile = result.Percentile;
-                vm.SampleCount = result.SampleCount;
-                vm.GlobalMetric = dto.GlobalMetric;
-                vm.SeriesValues = result.Values;
-                vm.SeriesPcts = result.Pcts;
-                vm.UserX = (double)dto.GlobalValue.Value;
-                vm.XLabel = dto.GlobalMetric;
-            }
-            else
-            {
-                if (!dto.BodyweightKg.HasValue || !dto.LiftValueKg.HasValue)
-                    return BadRequest("Provide bodyweight and the lift value.");
-
-                var bwKg = inLb ? dto.BodyweightKg.Value / LbPerKg : dto.BodyweightKg.Value;
-                var liftKg = inLb ? dto.LiftValueKg.Value / LbPerKg : dto.LiftValueKg.Value;
-
-                var wcDisplayKg = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
-                var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
-
-                var result = _service.ComputeLift(
-                    ageClass,
-                    dto.Sex ?? "M",
-                    wcDisplayKg,
-                    dto.Tested,
-                    dto.Equipment,
-                    dto.Lift,
-                    (double)liftKg);
-
-                vm.Percentile = result.Percentile;
-                vm.SampleCount = result.SampleCount;
-                vm.Lift = dto.Lift;
-                vm.WeightClassLabel = wcRangeLabel;
-                vm.Tested = dto.Tested;
-                vm.Equipment = dto.Equipment;
-                vm.SeriesValues = result.Values;
-                vm.SeriesPcts = result.Pcts;
-                vm.UserX = (double)liftKg;
-                vm.XUnit = dto.Unit;
-                vm.XLabel = $"{dto.Lift} ({dto.Unit})";
-            }
-
-            // 🔥 IMPORTANT CHANGE
             return View("Result", vm);
         }
 
+        // -----------------------------
+        // SPECIFIC
+        // -----------------------------
+        [HttpPost]
+        public IActionResult SpecificPercentile(SpecificProfileDto dto)
+        {
+            if (!ModelState.IsValid)
+            {
+            return View("Create", new PercentileFormViewModel
+            {
+                Mode = "Specific",
+                Sex = dto.Sex,
+                Age = dto.Age,
+                Unit = dto.Unit,
+                BodyweightKg = dto.BodyweightKg,
+                Lift = dto.Lift,
+                LiftValueKg = dto.LiftValueKg,
+                Tested = dto.Tested,
+                Equipment = dto.Equipment
+            });
+        }
+
+        const decimal LbPerKg = 2.20462m;
+
+            var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
+            bool inLb = dto.Unit.Equals("lb", StringComparison.OrdinalIgnoreCase);
+
+            var bwKg = inLb ? dto.BodyweightKg!.Value / LbPerKg : dto.BodyweightKg!.Value;
+            var liftKg = inLb ? dto.LiftValueKg!.Value / LbPerKg : dto.LiftValueKg!.Value;
+
+            var wcDisplayKg = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
+            var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
+
+            var result = _service.ComputeLift(
+                ageClass,
+                dto.Sex,
+                wcDisplayKg,
+                dto.Tested,
+                dto.Equipment,
+                dto.Lift,
+                (double)liftKg);
+
+            var vm = new PercentileResultViewModel
+            {
+                AgeClass = ageClass,
+                Sex = dto.Sex,
+                Percentile = result.Percentile,
+                SampleCount = result.SampleCount,
+                Lift = dto.Lift,
+                WeightClassLabel = wcRangeLabel,
+                Tested = dto.Tested,
+                Equipment = dto.Equipment,
+                SeriesValues = result.Values,
+                SeriesPcts = result.Pcts,
+                UserX = (double)liftKg,
+                XUnit = dto.Unit,
+                XLabel = $"{dto.Lift} ({dto.Unit})"
+            };
+
+            return View("Result", vm);
+        }
     }
 }

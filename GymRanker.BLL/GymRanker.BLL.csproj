@@ -1,11 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <Compile Include="..\GymRanker.Presentation\Models\Bucket.cs" Link="Bucket.cs" />
     <Compile Include="..\GymRanker.Presentation\Models\EquipmentMetrics.cs" Link="EquipmentMetrics.cs" />
     <Compile Include="..\GymRanker.Presentation\Models\GlobalMetrics.cs" Link="GlobalMetrics.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\LifterData.cs" Link="LifterData.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\LifterProfileDto.cs" Link="LifterProfileDto.cs" />
     <Compile Include="..\GymRanker.Presentation\Models\MetricCurve.cs" Link="MetricCurve.cs" />
     <Compile Include="..\GymRanker.Presentation\Models\PercentileSeriesResult.cs" Link="PercentileSeriesResult.cs" />
     <Compile Include="..\GymRanker.Presentation\Models\PrecomputedAgeClass.cs" Link="PrecomputedAgeClass.cs" />

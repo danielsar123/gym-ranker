@@ -1,7 +1,4 @@
-﻿@model GymRanker.Presentation.Models.LifterProfileDto
-@{
-    ViewData["Title"] = "Submit Your Performance";
-}
+﻿@model PercentileFormViewModel
 
 <div class="row justify-content-center full-screen-center">
     <div class="col-md-7">
@@ -10,7 +7,8 @@
                 <h3 class="title-gritty mb-2">Know Where You Stand</h3>
                 <p class="subhead mb-4">Compare your strength across weight classes or rank your lifts within your weight class.</p>
 
-                <form asp-action="Percentile" method="post">
+                <form method="post">
+
                     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
                     <!-- Mode -->
@@ -18,7 +16,7 @@
                         <label class="form-label">Mode</label>
                         <div>
                             <label class="me-3">
-                                <input type="radio" asp-for="Mode" value="Global" checked /> Cross-Weight Ranking
+                                <input type="radio" asp-for="Mode" value="Global"/> Cross-Weight Ranking
                             </label>
                             <label>
                                 <input type="radio" asp-for="Mode" value="Specific" /> Weight Class Ranking
@@ -39,13 +37,7 @@
 
                         <div class="col-md-6 mb-3">
                             <label asp-for="Age" class="form-label">Age</label>
-                            <input asp-for="Age"
-                                   type="number"
-                                   min="5"
-                                   max="100"
-                                   step="1"
-                                   class="form-control" />
-                            <span asp-validation-for="Age" class="text-danger"></span>
+                            <input asp-for="Age" type="number" step="1" class="form-control" />
                         </div>
                     </div>
 
@@ -97,7 +89,7 @@
                             <label class="form-label">Units</label>
                             <div>
                                 <label class="me-3">
-                                    <input type="radio" asp-for="Unit" value="kg" checked /> kg
+                                    <input type="radio" asp-for="Unit" value="kg"/> kg
                                 </label>
                                 <label>
                                     <input type="radio" asp-for="Unit" value="lb" /> lb
@@ -110,13 +102,7 @@
                             <label asp-for="BodyweightKg" class="form-label">
                                 Bodyweight <span class="unit-label">(@Model.Unit)</span>
                             </label>
-                            <input asp-for="BodyweightKg"
-                                   class="form-control"
-                                   type="number"
-                                   step="0.1"
-                                   min="0"
-                                   max="1000" />
-                            <span asp-validation-for="BodyweightKg" class="text-danger"></span>
+                            <input asp-for="BodyweightKg" type="number" step="0.1" class="form-control" />
                         </div>
 
 
@@ -165,7 +151,21 @@
                         </div>
                     </fieldset>
 
-                    <button type="submit" class="btn btn-primary w-100 mt-2">Calculate Percentile</button>
+                    <!--SUBMIT BUTTONS -->
+                    <button type="submit"
+                            id="btnGlobal"
+                            formaction="@Url.Action("GlobalPercentile", "LiftStats")"
+                            class="btn btn-primary w-100 mt-2">
+                        Calculate Percentile
+                    </button>
+
+                    <button type="submit"
+                            id="btnSpecific"
+                            formaction="@Url.Action("SpecificPercentile", "LiftStats")"
+                            class="btn btn-primary w-100 mt-2 d-none">
+                        Calculate Percentile
+                    </button>
+
                 </form>
             </div>
         </div>
@@ -174,71 +174,43 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/percentile-form.js" asp-append-version="true"></script>
     <script>
-        // Toggle sections based on Mode
         const modeRadios = document.querySelectorAll('input[name="Mode"]');
-        const globalBox  = document.getElementById('global-fields');
-        const specBox    = document.getElementById('specific-fields');
+        const globalBox = document.getElementById('global-fields');
+        const specBox = document.getElementById('specific-fields');
+        const btnGlobal = document.getElementById('btnGlobal');
+        const btnSpecific = document.getElementById('btnSpecific');
 
         function refreshMode() {
-          const mode = Array.from(modeRadios).find(r => r.checked)?.value;
-          if (mode === 'Specific') {
-            specBox.classList.remove('d-none');
-            globalBox.classList.add('d-none');
-          } else {
-            globalBox.classList.remove('d-none');
-            specBox.classList.add('d-none');
-          }
+            const mode = Array.from(modeRadios).find(r => r.checked)?.value;
+
+            if (mode === "Specific") {
+                specBox.classList.remove('d-none');
+                globalBox.classList.add('d-none');
+
+                btnSpecific.classList.remove('d-none');
+                btnGlobal.classList.add('d-none');
+            } else {
+                globalBox.classList.remove('d-none');
+                specBox.classList.add('d-none');
+
+                btnGlobal.classList.remove('d-none');
+                btnSpecific.classList.add('d-none');
+            }
         }
+
         modeRadios.forEach(r => r.addEventListener('change', refreshMode));
         refreshMode();
 
-        // Update unit labels
         document.querySelectorAll('input[name="Unit"]').forEach(radio => {
-          radio.addEventListener('change', () => {
-            const unit = radio.value;
-            document.querySelectorAll('.unit-label')
-              .forEach(span => span.textContent = `(${unit})`);
-          });
+            radio.addEventListener('change', () => {
+                const unit = radio.value;
+                document.querySelectorAll('.unit-label')
+                    .forEach(span => span.textContent = `(${unit})`);
+            });
         });
     </script>
 }
-<script>
-    window.addEventListener("pageshow", function (event) {
-        if (event.persisted) {
-            window.location.reload();
-        }
-    });
-</script>
-<script>
-    window.addEventListener("pageshow", function (event) {
 
-        const nav = performance.getEntriesByType("navigation");
-        const isBackForward =
-            nav.length > 0 && nav[0].type === "back_forward";
 
-        if (event.persisted || isBackForward) {
-
-            const form = document.querySelector("form");
-
-            if (form) {
-                form.reset();
-            }
-
-            // Force Global mode as default
-            const globalRadio = document.querySelector('input[name="Mode"][value="Global"]');
-            if (globalRadio) {
-                globalRadio.checked = true;
-            }
-
-            // Hide Specific section
-            const specBox = document.getElementById("specific-fields");
-            const globalBox = document.getElementById("global-fields");
-
-            if (specBox && globalBox) {
-                specBox.classList.add("d-none");
-                globalBox.classList.remove("d-none");
-            }
-        }
-    });
-</script>
