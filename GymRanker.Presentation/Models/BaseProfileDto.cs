@@ -11,7 +11,7 @@ namespace GymRanker.Presentation.Models
 
         [Display(Name = "Age")]
         [Required]
-        [Range(8, 100)]
+        [Range(8, 100, ErrorMessage = "Please enter an age between 8 and 100.")]
         public int? Age { get; set; }
     }
 

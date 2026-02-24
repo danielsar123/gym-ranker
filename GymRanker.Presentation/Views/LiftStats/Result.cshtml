@@ -3,7 +3,8 @@
     ViewData["Title"] = "Your Results";
 
     var pct = Model.Percentile;
-    var pctText = pct.ToString("F2");
+    var roundedPct = (int)Math.Round(pct, MidpointRounding.AwayFromZero);
+    var pctText = roundedPct.ToString();
 
     var topPct = 100 - pct;
     var topPctText = topPct.ToString("F1");
@@ -21,13 +22,24 @@
     var valuesJson = System.Text.Json.JsonSerializer.Serialize(Model.SeriesValues ?? Array.Empty<double>());
     var pctsJson = System.Text.Json.JsonSerializer.Serialize(Model.SeriesPcts ?? Array.Empty<double>());
 
+    string subMessage = $"Based on {sampleCountText} competition results.";
+    var suffix = GetOrdinalSuffix(roundedPct);
+    string headline = $"{pctText}{suffix} Percentile";
+
     var metaParts = new List<string>();
 
     if (!string.IsNullOrWhiteSpace(lift) && !string.IsNullOrWhiteSpace(wcDisplayLabel))
     {
         metaParts.Add(lift);
         metaParts.Add(wcDisplayLabel);
-        if (!string.IsNullOrWhiteSpace(ageClass)) metaParts.Add($"Age {ageClass}");
+        if (!string.IsNullOrWhiteSpace(ageClass))
+        {
+            var displayAgeClass = ageClass == "80-999"
+                ? "80+"
+                : ageClass;
+
+            metaParts.Add($"Age {displayAgeClass}");
+        }
         if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
         if (!string.IsNullOrWhiteSpace(tested)) metaParts.Add(tested);
         if (!string.IsNullOrWhiteSpace(equipment)) metaParts.Add(equipment);
@@ -35,25 +47,69 @@
     else
     {
         if (!string.IsNullOrWhiteSpace(globalMetric)) metaParts.Add(globalMetric);
-        if (!string.IsNullOrWhiteSpace(ageClass)) metaParts.Add($"Age {ageClass}");
+        if (!string.IsNullOrWhiteSpace(ageClass))
+        {
+            var displayAgeClass = ageClass == "80-999"
+                ? "80+"
+                : ageClass;
+
+            metaParts.Add($"Age {displayAgeClass}");
+        }
         if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
+    }
+
+    string GetOrdinalSuffix(int intVal)
+    {
+        int lastTwo = intVal % 100;
+        if (lastTwo is 11 or 12 or 13)
+            return "th";
+
+        return (intVal % 10) switch
+        {
+            1 => "st",
+            2 => "nd",
+            3 => "rd",
+            _ => "th"
+        };
     }
 }
 
 <style>
-    .result-card {
-        border-radius: 16px;
+
+    .percentile-headline {
+    font-size: clamp(2rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    margin-bottom: 0.35rem;
     }
 
-    .headline {
-        font-size: clamp(1.4rem, 2.3vw, 2.3rem);
+    .percentile-value {
         font-weight: 800;
-        letter-spacing: .2px;
     }
 
-    .subtle {
-        color: #6c757d;
-        font-size: 1rem;
+    .percentile-suffix {
+        font-size: 0.6em;
+        vertical-align: super;
+        margin-left: 1px;
+    }
+
+    .percentile-word {
+    font-weight: 600;
+    color: #343a40;
+    margin-left: 2px;
+    }
+
+
+    .accent {
+        color: var(--accent);
+    }
+
+    .result-subtext {
+        font-size: 1.05rem;
+        font-weight: 500;
+        color: #495057;
+        letter-spacing: 0.02em;
+        margin-top: 0,
     }
 
     .chips {
@@ -64,17 +120,17 @@
     }
 
     .chip {
-        padding: .25rem .65rem;
-        font-size: .9rem;
+        padding: .3rem .75rem;
+        font-size: .85rem;
         border-radius: 999px;
-        background: #f1f3f5;
-        color: #495057;
-        border: 1px solid #e9ecef;
+        background: #f8f9fa;
+        color: #333;
+        border: 1px solid #dee2e6;
     }
 
     .chart-wrap {
         width: min(100%, 920px);
-        height: 500px;
+        height: 380px;
         margin: 0 auto;
         position: relative;
     }
@@ -82,24 +138,40 @@
     .chart-wrap canvas {
         display: block;
     }
+
+    .btn-custom {
+    border: 1.5px solid #343a40;
+    color: #343a40;
+    background-color: transparent;
+    padding: 0.4rem 1rem;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-custom:hover {
+    background-color: #f1f3f5;
+    border-color: #212529;
+    color: #212529;
+}
+    
+
+
 </style>
 
 <div class="row justify-content-center mt-5">
-    <div class="col-md-12">
+    <div class="col-lg-10 col-xl-9">
         <div class="card shadow-sm result-card fade-in-up">
             <div class="card-body text-center">
 
-                <!-- Headline -->
-                <div class="headline mb-1">
-                    You rank in the <strong>Top @topPctText%</strong> of lifters
-               </div>
+                <div class="percentile-headline">
+                    <span class="percentile-value">@pctText</span><span class="percentile-suffix">@suffix</span>
+                    <span class="percentile-word">percentile</span>
+                </div>
 
-
-               <div class="subtle mb-3">
-                   @pctText% percentile • Compared to 
-                   <strong>@sampleCountText</strong> 
-                   lifters
-              </div>
+                <div class="result-subtext">
+                    @subMessage
+                </div>
 
                 <!-- Chart -->
                 <div class="chart-wrap mt-2 mb-4">
@@ -117,7 +189,7 @@
 
                 <a asp-controller="LiftStats"
                    asp-action="Create"
-                   class="btn btn-secondary">
+                   class="btn btn-custom">
                     Try Another
                 </a>
 
@@ -146,8 +218,5 @@ window.ecdfConfig = {
 };
 </script>
 
-    
-
-    <!-- Your separated JS logic -->
     <script src="~/js/ecdf-chart.js"></script>
 }

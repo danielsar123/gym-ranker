@@ -12,9 +12,9 @@
 
     // Specific
     public string? Unit { get; set; } = "kg";
-    public decimal? BodyweightKg { get; set; }
+    public decimal? Bodyweight { get; set; }
     public string? Lift { get; set; }
-    public decimal? LiftValueKg { get; set; }
+    public decimal? LiftValue { get; set; }
     public string? Tested { get; set; }
     public string? Equipment { get; set; }
 }

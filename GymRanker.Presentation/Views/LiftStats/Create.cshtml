@@ -4,7 +4,7 @@
     <div class="col-md-7">
         <div class="card shadow-sm fade-in-up">
             <div class="card-body">
-                <h3 class="title-gritty mb-2">Know Where You Stand</h3>
+                <h3 class="title-gritty mb-2">Powerlifting Percentile Calculator</h3>
                 <p class="subhead mb-4">Compare your strength across weight classes or rank your lifts within your weight class.</p>
 
                 <form method="post">
@@ -37,7 +37,8 @@
 
                         <div class="col-md-6 mb-3">
                             <label asp-for="Age" class="form-label">Age</label>
-                            <input asp-for="Age" type="number" step="1" class="form-control" />
+                            <input asp-for="Age" type="number" class="form-control" />
+                            <span asp-validation-for="Age" class="text-danger"></span>
                         </div>
                     </div>
 
@@ -65,9 +66,7 @@
                                     Your Score
                                 </label>
 
-                                <input asp-for="GlobalValue"
-                                       class="form-control" />
-
+                                <input asp-for="GlobalValue" type="number" class="form-control" />
                                 <span asp-validation-for="GlobalValue"
                                       class="text-danger">
                                 </span>
@@ -82,7 +81,6 @@
 
                     <!-- SPECIFIC SECTION -->
                     <fieldset id="specific-fields" class="d-none">
-                        <legend class="fs-6 fw-semibold mt-3">Specific Lift</legend>
 
                         <!-- Unit Toggle -->
                         <div class="mb-3">
@@ -99,10 +97,13 @@
 
                         <!-- Bodyweight -->
                         <div class="mb-3">
-                            <label asp-for="BodyweightKg" class="form-label">
+                            <label asp-for="Bodyweight" class="form-label">
                                 Bodyweight <span class="unit-label">(@Model.Unit)</span>
                             </label>
-                            <input asp-for="BodyweightKg" type="number" step="0.1" class="form-control" />
+                            <input asp-for="Bodyweight" type="number" class="form-control" />
+                            <span asp-validation-for="Bodyweight"
+                                  class="text-danger">
+                            </span>
                         </div>
 
 
@@ -117,16 +118,11 @@
                                 </select>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label asp-for="LiftValueKg" class="form-label">
+                                <label asp-for="LiftValue" class="form-label">
                                     Lift Value <span class="unit-label">(@Model.Unit)</span>
                                 </label>
-                                <input asp-for="LiftValueKg"
-                                       class="form-control"
-                                       type="number"
-                                       step="0.1"
-                                       min="0"
-                                       max="1000" />
-                                <span asp-validation-for="LiftValueKg" class="text-danger"></span>
+                                <input asp-for="LiftValue" type="number" class="form-control" />
+                                <span asp-validation-for="LiftValue" class="text-danger"></span>
                             </div>
                         </div>
 

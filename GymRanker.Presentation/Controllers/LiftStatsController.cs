@@ -79,9 +79,9 @@ namespace GymCalculator.Presentation.Controllers
                 Sex = dto.Sex,
                 Age = dto.Age,
                 Unit = dto.Unit,
-                BodyweightKg = dto.BodyweightKg,
+                Bodyweight = dto.Bodyweight,
                 Lift = dto.Lift,
-                LiftValueKg = dto.LiftValueKg,
+                LiftValue = dto.LiftValue,
                 Tested = dto.Tested,
                 Equipment = dto.Equipment
             });
@@ -92,8 +92,8 @@ namespace GymCalculator.Presentation.Controllers
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
             bool inLb = dto.Unit.Equals("lb", StringComparison.OrdinalIgnoreCase);
 
-            var bwKg = inLb ? dto.BodyweightKg!.Value / LbPerKg : dto.BodyweightKg!.Value;
-            var liftKg = inLb ? dto.LiftValueKg!.Value / LbPerKg : dto.LiftValueKg!.Value;
+            var bwKg = inLb ? dto.Bodyweight!.Value / LbPerKg : dto.Bodyweight!.Value;
+            var liftKg = inLb ? dto.LiftValue!.Value / LbPerKg : dto.LiftValue!.Value;
 
             var wcDisplayKg = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
             var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);

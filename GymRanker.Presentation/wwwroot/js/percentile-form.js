@@ -23,6 +23,8 @@
     }
 
     modeRadios.forEach(r => r.addEventListener('change', refreshMode));
+
+    // Initial load
     refreshMode();
 
     // BFCache fix
@@ -32,6 +34,7 @@
             nav.length > 0 && nav[0].type === "back_forward";
 
         if (event.persisted || isBackForward) {
+
             const form = document.querySelector("form");
             if (form) form.reset();
 
@@ -39,6 +42,7 @@
                 document.querySelector('input[name="Mode"][value="Global"]');
             if (globalRadio) globalRadio.checked = true;
 
+            // IMPORTANT: force mode AFTER reset
             refreshMode();
         }
     });

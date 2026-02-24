@@ -96,95 +96,30 @@
                 borderWidth: 2
             }]
             : [];
-        const pluginArrow = {
-            id: 'userArrow',
-            afterDatasetsDraw(chart) {
+
+        const pluginUserLine = {
+            id: 'userVerticalLine',
+            afterDraw(chart) {
                 if (plotUserX === null) return;
 
-                const { ctx, chartArea, scales: { x, y } } = chart;
+                const { ctx, chartArea, scales: { x } } = chart;
 
                 const px = x.getPixelForValue(plotUserX);
-                const py = y.getPixelForValue(pct);
-
-                const margin = 14;
-                const offset = 80;
-
-                let fromX = px - offset;
-                let fromY = py - offset;
-
-                // --- EDGE AWARE POSITIONING ---
-
-                // If near top → move arrow below point
-                if (py < chartArea.top + offset) {
-                    fromY = py + offset;
-                }
-
-                // If near bottom → move arrow above
-                if (py > chartArea.bottom - offset) {
-                    fromY = py - offset;
-                }
-
-                // If near right → move arrow left
-                if (px > chartArea.right - offset) {
-                    fromX = px - offset;
-                }
-
-                // If near left → move arrow right
-                if (px < chartArea.left + offset) {
-                    fromX = px + offset;
-                }
-
-                // Clamp inside chart bounds
-                fromX = Math.max(chartArea.left + margin,
-                    Math.min(fromX, chartArea.right - margin));
-
-                fromY = Math.max(chartArea.top + margin,
-                    Math.min(fromY, chartArea.bottom - margin));
-
-                // --- DRAW ARROW ---
-                const markerRadius = 10;
-                const angle = Math.atan2(py - fromY, px - fromX);
-
-                const tipX = px - markerRadius * Math.cos(angle);
-                const tipY = py - markerRadius * Math.sin(angle);
 
                 ctx.save();
-
-                // Line
                 ctx.beginPath();
-                ctx.moveTo(fromX, fromY);
-                ctx.lineTo(tipX, tipY);
+                ctx.setLineDash([1,1]);
+                ctx.moveTo(px, chartArea.top);
+                ctx.lineTo(px, chartArea.bottom);
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = 'rgba(255,140,0,0.95)';
+                ctx.strokeStyle = 'rgba(255, 140, 0, 0.75)';
                 ctx.stroke();
-
-                // Arrow head
-                const headLen = 10;
-
-                ctx.beginPath();
-                ctx.moveTo(tipX, tipY);
-                ctx.lineTo(
-                    tipX - headLen * Math.cos(angle - Math.PI / 6),
-                    tipY - headLen * Math.sin(angle - Math.PI / 6)
-                );
-                ctx.lineTo(
-                    tipX - headLen * Math.cos(angle + Math.PI / 6),
-                    tipY - headLen * Math.sin(angle + Math.PI / 6)
-                );
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(255,140,0,0.95)';
-                ctx.fill();
-
-                // Label
-                ctx.font = '600 13px system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial';
-                ctx.fillStyle = 'rgba(33,37,41,0.95)';
-                ctx.fillText('You', fromX - 6, fromY - 6);
-
                 ctx.restore();
+
+
             }
         };
-
-
+        
         new Chart(ecdfCanvas.getContext('2d'), {
             type: 'scatter',
             data: { datasets: [dsLine, dsDots, ...dsUser] },
@@ -194,7 +129,43 @@
                 interaction: { mode: 'nearest', intersect: true },
                 plugins: {
                     legend: { position: 'bottom' },
-                    tooltip: { enabled: true }
+                    tooltip: {
+                        enabled: true,
+                        callbacks: {
+                            label: function (context) {
+
+                                const x = context.raw.x.toFixed(2);
+                                const y = context.raw.y.toFixed(2);
+
+                                let xAxisLabel =
+                                    context.chart.options.scales.x.title.text || "Value";
+
+                                // Extract unit if present (e.g., "Squat (lb)")
+                                const unitMatch = xAxisLabel.match(/\((.*?)\)/);
+                                const unit = unitMatch ? unitMatch[1] : null;
+
+                                // Remove unit from label
+                                const metricName = xAxisLabel.replace(/\(.*?\)/, "").trim();
+
+                                if (context.dataset.label === "You") {
+                                    return [
+                                        "You",
+                                        unit
+                                            ? `${metricName}: ${x} ${unit}`
+                                            : `${metricName}: ${x}`,
+                                        `Percentile: ${y}%`
+                                    ];
+                                }
+
+                                return [
+                                    unit
+                                        ? `${metricName}: ${x} ${unit}`
+                                        : `${metricName}: ${x}`,
+                                    `Percentile: ${y}%`
+                                ];
+                            }
+                        }
+                    }
                 },
                 scales: {
                     x: {
@@ -214,7 +185,7 @@
                     }
                 }
             },
-            plugins: [pluginArrow]
+            plugins: [pluginUserLine]
         });
     }
 
