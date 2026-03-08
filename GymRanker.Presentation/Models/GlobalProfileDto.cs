@@ -11,7 +11,7 @@ namespace GymRanker.Presentation.Models
 
         [Display(Name = "Your Score")]
         [Required]
-        [Range(40, 900, ErrorMessage = "Please enter a score between 40 and 900.")]
+        [Range(typeof(decimal), "40", "900", ErrorMessage = "Please enter a score between 40 and 900.")]
         public decimal? GlobalValue { get; set; }
     }
 }

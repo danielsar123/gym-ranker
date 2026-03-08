@@ -1,50 +1,43 @@
-﻿(function () {
+﻿@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const modeRadios = document.querySelectorAll('input[name="Mode"]');
+            const globalBox = document.getElementById('global-fields');
+            const specBox = document.getElementById('specific-fields');
+            const btnGlobal = document.getElementById('btnGlobal');
+            const btnSpecific = document.getElementById('btnSpecific');
 
-    const modeRadios = document.querySelectorAll('input[name="Mode"]');
-    const globalBox = document.getElementById('global-fields');
-    const specBox = document.getElementById('specific-fields');
-    const btnGlobal = document.getElementById('btnGlobal');
-    const btnSpecific = document.getElementById('btnSpecific');
+            // 1. Logic to show/hide sections based on selected Mode
+            function refreshMode() {
+                const mode = Array.from(modeRadios).find(r => r.checked)?.value;
+                const isSpec = mode === "Specific";
 
-    function refreshMode() {
-        const mode = Array.from(modeRadios).find(r => r.checked)?.value;
+                specBox.classList.toggle('d-none', !isSpec);
+                btnSpecific.classList.toggle('d-none', !isSpec);
+                
+                globalBox.classList.toggle('d-none', isSpec);
+                btnGlobal.classList.toggle('d-none', isSpec);
+            }
 
-        if (mode === "Specific") {
-            specBox.classList.remove('d-none');
-            globalBox.classList.add('d-none');
-            btnSpecific.classList.remove('d-none');
-            btnGlobal.classList.add('d-none');
-        } else {
-            globalBox.classList.remove('d-none');
-            specBox.classList.add('d-none');
-            btnGlobal.classList.remove('d-none');
-            btnSpecific.classList.add('d-none');
-        }
-    }
+            // 2. Logic to update (kg)/(lb) labels dynamically
+            function updateUnitLabels() {
+                const unit = document.querySelector('input[name="Unit"]:checked')?.value || "kg";
+                document.querySelectorAll('.unit-label').forEach(span => span.textContent = `(${unit})`);
+            }
 
-    modeRadios.forEach(r => r.addEventListener('change', refreshMode));
+            // Attach listeners
+            modeRadios.forEach(r => r.addEventListener('change', refreshMode));
+            document.querySelectorAll('input[name="Unit"]').forEach(r => r.addEventListener('change', updateUnitLabels));
 
-    // Initial load
-    refreshMode();
-
-    // BFCache fix
-    window.addEventListener("pageshow", function (event) {
-        const nav = performance.getEntriesByType("navigation");
-        const isBackForward =
-            nav.length > 0 && nav[0].type === "back_forward";
-
-        if (event.persisted || isBackForward) {
-
-            const form = document.querySelector("form");
-            if (form) form.reset();
-
-            const globalRadio =
-                document.querySelector('input[name="Mode"][value="Global"]');
-            if (globalRadio) globalRadio.checked = true;
-
-            // IMPORTANT: force mode AFTER reset
+            // Run on load to sync UI with Model state (Crucial for GET/Validation reloads)
             refreshMode();
-        }
-    });
+            updateUnitLabels();
+        });
 
-})();
+        // BFCache Fix: Ensures UI is correct when clicking "Back"
+        window.onpageshow = function(event) {
+            if (event.persisted) { window.location.reload(); }
+        };
+    </script>
+}

@@ -10,7 +10,7 @@ public class SpecificProfileDto : BaseProfileDto
 
     [Display(Name = "Bodyweight")]
     [Required]
-    [Range(30, 300, ErrorMessage = "Please enter a bodyweight between 30 and 300.")]
+    [Range(typeof(decimal), "30", "300", ErrorMessage = "Please enter a bodyweight between 30 and 300.")]
     public decimal? Bodyweight { get; set; }
 
     [Display(Name = "Lift")]
@@ -20,7 +20,7 @@ public class SpecificProfileDto : BaseProfileDto
 
     [Display(Name = "Lift Value")]
     [Required]
-    [Range(20, 1000, ErrorMessage = "Please enter a lift between 20 and 1000.")]
+    [Range(typeof(decimal), "20", "1000", ErrorMessage = "Please enter a lift between 20 and 1000.")]
     public decimal? LiftValue { get; set; }
 
     [Display(Name = "Tested Status")]

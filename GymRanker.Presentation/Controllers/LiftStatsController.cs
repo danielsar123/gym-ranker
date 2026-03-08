@@ -1,4 +1,5 @@
-﻿using GymCalculator.BLL.Services;
+﻿using System;
+using GymCalculator.BLL.Services;
 using GymRanker.BLL.Utils;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -8,12 +9,16 @@ namespace GymCalculator.Presentation.Controllers
     public class LiftStatsController : Controller
     {
         private readonly LiftAnalysisService _service;
+        private const decimal LbPerKg = 2.20462m;
 
         public LiftStatsController(LiftAnalysisService service)
         {
             _service = service;
         }
 
+        // -----------------------------
+        // 1. INITIAL FORM LOAD
+        // -----------------------------
         [HttpGet]
         public IActionResult Create()
         {
@@ -28,26 +33,18 @@ namespace GymCalculator.Presentation.Controllers
         }
 
         // -----------------------------
-        // GLOBAL
+        // 2. GLOBAL CALCULATION
         // -----------------------------
-        [HttpPost]
-        public IActionResult GlobalPercentile(GlobalProfileDto dto)
+        [HttpGet]
+        public IActionResult GlobalPercentile([FromQuery] GlobalProfileDto dto)
         {
             if (!ModelState.IsValid)
             {
-                return View("Create", new PercentileFormViewModel
-                {
-                    Mode = "Global"
-                });
+                return View("Create", BuildGlobalFormVm(dto));
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-
-            var result = _service.ComputeGlobal(
-                ageClass,
-                dto.Sex,
-                dto.GlobalMetric,
-                (double)dto.GlobalValue!.Value);
+            var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
 
             var vm = new PercentileResultViewModel
             {
@@ -66,46 +63,27 @@ namespace GymCalculator.Presentation.Controllers
         }
 
         // -----------------------------
-        // SPECIFIC
+        // 3. SPECIFIC CALCULATION
         // -----------------------------
-        [HttpPost]
-        public IActionResult SpecificPercentile(SpecificProfileDto dto)
+        [HttpGet]
+        public IActionResult SpecificPercentile([FromQuery] SpecificProfileDto dto)
         {
             if (!ModelState.IsValid)
             {
-            return View("Create", new PercentileFormViewModel
-            {
-                Mode = "Specific",
-                Sex = dto.Sex,
-                Age = dto.Age,
-                Unit = dto.Unit,
-                Bodyweight = dto.Bodyweight,
-                Lift = dto.Lift,
-                LiftValue = dto.LiftValue,
-                Tested = dto.Tested,
-                Equipment = dto.Equipment
-            });
-        }
-
-        const decimal LbPerKg = 2.20462m;
+                return View("Create", BuildSpecificFormVm(dto));
+            }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            bool inLb = dto.Unit.Equals("lb", StringComparison.OrdinalIgnoreCase);
+            var inLb = dto.Unit.Equals("lb", StringComparison.OrdinalIgnoreCase);
 
             var bwKg = inLb ? dto.Bodyweight!.Value / LbPerKg : dto.Bodyweight!.Value;
             var liftKg = inLb ? dto.LiftValue!.Value / LbPerKg : dto.LiftValue!.Value;
 
-            var wcDisplayKg = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
-            var wcRangeLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
+            var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
+            var weightClassLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
 
             var result = _service.ComputeLift(
-                ageClass,
-                dto.Sex,
-                wcDisplayKg,
-                dto.Tested,
-                dto.Equipment,
-                dto.Lift,
-                (double)liftKg);
+                ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
 
             var vm = new PercentileResultViewModel
             {
@@ -114,7 +92,7 @@ namespace GymCalculator.Presentation.Controllers
                 Percentile = result.Percentile,
                 SampleCount = result.SampleCount,
                 Lift = dto.Lift,
-                WeightClassLabel = wcRangeLabel,
+                WeightClassLabel = weightClassLabel,
                 Tested = dto.Tested,
                 Equipment = dto.Equipment,
                 SeriesValues = result.Values,
@@ -126,5 +104,35 @@ namespace GymCalculator.Presentation.Controllers
 
             return View("Result", vm);
         }
+
+        // -----------------------------
+        // PRIVATE HELPERS (For state preservation on failure)
+        // -----------------------------
+
+        private static PercentileFormViewModel BuildGlobalFormVm(GlobalProfileDto dto) => new()
+        {
+            Mode = "Global",
+            Sex = dto.Sex,
+            Age = dto.Age,
+            GlobalMetric = dto.GlobalMetric,
+            GlobalValue = dto.GlobalValue,
+            Unit = "kg",          // Preserved defaults for hidden section
+            Tested = "Tested",
+            Equipment = "All"
+        };
+
+        private static PercentileFormViewModel BuildSpecificFormVm(SpecificProfileDto dto) => new()
+        {
+            Mode = "Specific",
+            Sex = dto.Sex,
+            Age = dto.Age,
+            Unit = dto.Unit,
+            Bodyweight = dto.Bodyweight,
+            Lift = dto.Lift,
+            LiftValue = dto.LiftValue,
+            Tested = dto.Tested,
+            Equipment = dto.Equipment,
+            GlobalMetric = "Wilks" // Preserved default for hidden section
+        };
     }
 }
