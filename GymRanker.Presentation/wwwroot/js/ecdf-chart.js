@@ -37,27 +37,7 @@
         }
     }
 
-    function downsampleDots(xArr, yArr, stepPct = 5) {
-        if (!Array.isArray(xArr) || !Array.isArray(yArr) || xArr.length !== yArr.length)
-            return [];
-
-        const out = [];
-        let nextThreshold = 0;
-
-        for (let i = 0; i < xArr.length; i++) {
-            const y = yArr[i];
-            if (y >= nextThreshold || i === 0 || i === xArr.length - 1) {
-                out.push({ x: xArr[i], y });
-                nextThreshold = Math.floor(y / stepPct) * stepPct + stepPct;
-                if (nextThreshold > 100) nextThreshold = 100;
-            }
-        }
-
-        return out;
-    }
-
     const pointsFull = plotValuesFull.map((x, i) => ({ x, y: pcts[i] }));
-    const pointsDots = downsampleDots(plotValuesFull, pcts, 5);
 
     function renderECDF() {
 
@@ -73,16 +53,8 @@
             showLine: true,
             stepped: true,
             pointRadius: 0,
-            borderWidth: 2
-        };
-
-        const dsDots = {
-            label: 'Samples',
-            data: pointsDots,
-            parsing: false,
-            showLine: false,
-            pointRadius: 3,
-            hitRadius: 2
+            pointHitRadius: 20,
+            borderWidth: 1.25
         };
 
         const dsUser = (plotUserX !== null)
@@ -122,7 +94,7 @@
         
         new Chart(ecdfCanvas.getContext('2d'), {
             type: 'scatter',
-            data: { datasets: [dsLine, dsDots, ...dsUser] },
+            data: { datasets: [dsLine, ...dsUser] },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
