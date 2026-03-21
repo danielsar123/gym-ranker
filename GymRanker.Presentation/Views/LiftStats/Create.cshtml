@@ -169,44 +169,7 @@
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/percentile-form.js" asp-append-version="true"></script>
-    <script>
-        const modeRadios = document.querySelectorAll('input[name="Mode"]');
-        const globalBox = document.getElementById('global-fields');
-        const specBox = document.getElementById('specific-fields');
-        const btnGlobal = document.getElementById('btnGlobal');
-        const btnSpecific = document.getElementById('btnSpecific');
-
-        function refreshMode() {
-            const mode = Array.from(modeRadios).find(r => r.checked)?.value;
-
-            if (mode === "Specific") {
-                specBox.classList.remove('d-none');
-                globalBox.classList.add('d-none');
-
-                btnSpecific.classList.remove('d-none');
-                btnGlobal.classList.add('d-none');
-            } else {
-                globalBox.classList.remove('d-none');
-                specBox.classList.add('d-none');
-
-                btnGlobal.classList.remove('d-none');
-                btnSpecific.classList.add('d-none');
-            }
-        }
-
-        modeRadios.forEach(r => r.addEventListener('change', refreshMode));
-        refreshMode();
-
-        document.querySelectorAll('input[name="Unit"]').forEach(radio => {
-            radio.addEventListener('change', () => {
-                const unit = radio.value;
-                document.querySelectorAll('.unit-label')
-                    .forEach(span => span.textContent = `(${unit})`);
-            });
-        });
-    </script>
 }
 
 
