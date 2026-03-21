@@ -13,7 +13,6 @@
     } = window.ecdfConfig;
 
     const ecdfCanvas = document.getElementById('ecdfChart');
-    const donutCanvas = document.getElementById('percentileDonut');
 
     if (!ecdfCanvas) return;
 
