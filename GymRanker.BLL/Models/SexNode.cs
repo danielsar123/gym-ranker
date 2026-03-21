@@ -1,4 +1,4 @@
-﻿namespace GymRanker.Presentation.Models
+﻿namespace GymRanker.BLL.Models
 {
     public class SexNode
     {

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Text.Json;
-using GymRanker.Presentation.Models;
+using GymRanker.BLL.Models;
 
 namespace GymCalculator.BLL.Services
 {

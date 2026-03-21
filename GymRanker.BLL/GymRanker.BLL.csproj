@@ -1,17 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <Compile Include="..\GymRanker.Presentation\Models\EquipmentMetrics.cs" Link="EquipmentMetrics.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\GlobalMetrics.cs" Link="GlobalMetrics.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\MetricCurve.cs" Link="MetricCurve.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\PercentileSeriesResult.cs" Link="PercentileSeriesResult.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\PrecomputedAgeClass.cs" Link="PrecomputedAgeClass.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\SexNode.cs" Link="SexNode.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\TestGroupMetrics.cs" Link="TestGroupMetrics.cs" />
-    <Compile Include="..\GymRanker.Presentation\Models\WeightClassMetrics.cs" Link="WeightClassMetrics.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.5" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="10.0.3" />
   </ItemGroup>

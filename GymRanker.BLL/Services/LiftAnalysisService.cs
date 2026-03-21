@@ -1,5 +1,5 @@
-﻿// GymCalculator.BLL/Services/LiftAnalysisService.cs
-using GymRanker.Presentation.Models;
+﻿using GymRanker.BLL.Models;
+
 
 namespace GymCalculator.BLL.Services
 {

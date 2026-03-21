@@ -45,12 +45,8 @@ namespace GymCalculator.Presentation.Controllers
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
             var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
-            bool hasReliableData =
-                result.Values != null &&
-                result.Pcts != null &&
-                result.Values.Any() &&
-                result.Pcts.Any() &&
-                result.SampleCount >= 30;
+
+            bool hasReliableData = HasReliableData(result);
             var vm = new PercentileResultViewModel
             {
                 HasReliablePercentileData = hasReliableData,
@@ -94,12 +90,8 @@ namespace GymCalculator.Presentation.Controllers
             var result = _service.ComputeLift(
                 ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
 
-            bool hasReliableData =
-                result.Values != null &&
-                result.Pcts != null &&
-                result.Values.Any() &&
-                result.Pcts.Any() &&
-                result.SampleCount >= 30;
+            bool hasReliableData = HasReliableData(result);
+
             var vm = new PercentileResultViewModel
             {
                 HasReliablePercentileData = hasReliableData,
@@ -153,5 +145,14 @@ namespace GymCalculator.Presentation.Controllers
             Equipment = dto.Equipment,
             GlobalMetric = "Wilks" // Preserved default for hidden section
         };
+
+        private static bool HasReliableData(GymRanker.BLL.Models.PercentileSeriesResult result)
+        {
+            return result.Values != null &&
+                   result.Pcts != null &&
+                   result.Values.Any() &&
+                   result.Pcts.Any() &&
+                   result.SampleCount >= 30;
+        }
     }
 }

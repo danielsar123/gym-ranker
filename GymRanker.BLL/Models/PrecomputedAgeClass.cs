@@ -1,6 +1,4 @@
-﻿using System.Xml.Linq;
-
-namespace GymRanker.Presentation.Models
+﻿namespace GymRanker.BLL.Models
 {
     public class PrecomputedAgeClass
     {
