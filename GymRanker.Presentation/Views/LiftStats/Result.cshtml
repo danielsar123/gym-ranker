@@ -163,7 +163,8 @@
     <div class="col-lg-10 col-xl-9">
         <div class="card shadow-sm result-card fade-in-up">
             <div class="card-body text-center">
-
+              @if (Model.HasReliablePercentileData)
+               {
                 <div class="percentile-headline">
                     <span class="percentile-value">@pctText</span><span class="percentile-suffix">@suffix</span>
                     <span class="percentile-word">percentile</span>
@@ -178,7 +179,16 @@
                     <canvas id="ecdfChart"></canvas>
                     <canvas id="percentileDonut" class="d-none"></canvas>
                 </div>
-
+                }
+                else
+                {
+                    <div class="my-5">
+                    <h2 class="fw-semibold">Not Enough Data for This Category</h2>
+                    <p class="text-muted">
+                       @(Model.NoDataMessage ?? "Try adjusting your filters to see results based on a larger dataset.")
+                    </p>
+                    </div>
+                }
                 <!-- Meta Chips -->
                 <div class="chips mb-3">
                     @foreach (var part in metaParts)
@@ -202,21 +212,25 @@
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Pass data to JS file -->
-    <script>
-window.ecdfConfig = {
-    pct: @Model.Percentile.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
-    values: @Html.Raw(valuesJson),
-    pcts: @Html.Raw(pctsJson),
-    userX: @(Model.UserX.HasValue
+@if (Model.HasReliablePercentileData)
+    {
+        <!-- Pass data to JS file -->
+        <script>
+            window.ecdfConfig = {
+            pct: @Model.Percentile.ToString("F6", System.Globalization.CultureInfo.InvariantCulture),
+            values: @Html.Raw(valuesJson),
+            pcts: @Html.Raw(pctsJson),
+            userX: @(
+    Model.UserX.HasValue
         ? Model.UserX.Value.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)
-        : "null"),
-    xUnit: '@(Model.XUnit ?? "")',
-    xLabel: '@(Model.XLabel ?? "")',
-    yLabel: 'Percentile (%)'
-};
-</script>
+        : "null"
+            ),
+            xUnit: '@(Model.XUnit ?? "")',
+            xLabel: '@(Model.XLabel ?? "")',
+            yLabel: 'Percentile (%)'
+            };
+        </script>
 
-    <script src="~/js/ecdf-chart.js"></script>
+        <script src="~/js/ecdf-chart.js"></script>
+    }
 }

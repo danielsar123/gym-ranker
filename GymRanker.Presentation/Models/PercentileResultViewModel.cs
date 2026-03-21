@@ -2,6 +2,9 @@
 {
     public class PercentileResultViewModel
     {
+        public bool HasReliablePercentileData { get; set; }
+        public string? NoDataMessage { get; set; }
+
         public double Percentile { get; set; }
         public int SampleCount { get; set; }
 
@@ -24,5 +27,6 @@
         public double? UserX { get; set; }
         public string? XLabel { get; set; }
         public string? XUnit { get; set; }
+
     }
 }

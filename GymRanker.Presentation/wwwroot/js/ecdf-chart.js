@@ -41,11 +41,6 @@
 
     function renderECDF() {
 
-        if (!pointsFull.length) {
-            renderDonut();
-            return;
-        }
-
         const dsLine = {
             label: 'Percentile Curve',
             data: pointsFull,
@@ -158,21 +153,6 @@
                 }
             },
             plugins: [pluginUserLine]
-        });
-    }
-
-    function renderDonut() {
-        if (!donutCanvas) return;
-
-        new Chart(donutCanvas.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['You', 'Remainder'],
-                datasets: [{
-                    data: [pct, Math.max(0, 100 - pct)],
-                    borderWidth: 0
-                }]
-            }
         });
     }
 

@@ -45,9 +45,18 @@ namespace GymCalculator.Presentation.Controllers
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
             var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
-
+            bool hasReliableData =
+                result.Values != null &&
+                result.Pcts != null &&
+                result.Values.Any() &&
+                result.Pcts.Any() &&
+                result.SampleCount >= 30;
             var vm = new PercentileResultViewModel
             {
+                HasReliablePercentileData = hasReliableData,
+                NoDataMessage = hasReliableData
+                     ? null
+                     : "We don’t currently have enough data in this category to calculate an accurate percentile.",
                 AgeClass = ageClass,
                 Sex = dto.Sex,
                 Percentile = result.Percentile,
