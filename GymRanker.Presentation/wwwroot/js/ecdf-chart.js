@@ -47,7 +47,7 @@
             showLine: true,
             stepped: true,
             pointRadius: 0,
-            pointHitRadius: 20,
+            pointHitRadius: 10,
             borderWidth: 1.25
         };
 
@@ -58,7 +58,7 @@
                 parsing: false,
                 showLine: false,
                 pointRadius: 10,
-                hitRadius: 3,
+                hitRadius: 30,
                 borderWidth: 2
             }]
             : [];

@@ -5,7 +5,9 @@
         <div class="card shadow-sm fade-in-up">
             <div class="card-body">
                 <h3 class="title-gritty mb-2">Powerlifting Percentile Calculator</h3>
-                <p class="subhead mb-4">Compare your strength across weight classes or rank your lifts within your weight class.</p>
+                <p class="subhead mb-4">
+                    Compare your strength across weight classes or rank your lifts within your weight class.
+                </p>
 
                 <form method="get">
 
@@ -14,11 +16,11 @@
                     <!-- Mode -->
                     <div class="mb-3">
                         <label class="form-label">Mode</label>
-                        <div>
-                            <label class="me-3">
-                                <input type="radio" asp-for="Mode" value="Global"/> Cross-Weight Ranking
+                        <div class="d-flex gap-3 flex-wrap">
+                            <label class="mb-0">
+                                <input type="radio" asp-for="Mode" value="Global" /> Cross-Weight Ranking
                             </label>
-                            <label>
+                            <label class="mb-0">
                                 <input type="radio" asp-for="Mode" value="Specific" /> Weight Class Ranking
                             </label>
                         </div>
@@ -26,7 +28,7 @@
 
                     <!-- Common: Sex + Age -->
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        <div class="col-6 col-md-6 mb-3">
                             <label asp-for="Sex" class="form-label">Sex</label>
                             <select asp-for="Sex" class="form-select">
                                 <option value="M">Male</option>
@@ -35,7 +37,7 @@
                             <span asp-validation-for="Sex" class="text-danger"></span>
                         </div>
 
-                        <div class="col-md-6 mb-3">
+                        <div class="col-6 col-md-6 mb-3">
                             <label asp-for="Age" class="form-label">Age</label>
                             <input asp-for="Age" type="number" class="form-control" />
                             <span asp-validation-for="Age" class="text-danger"></span>
@@ -44,40 +46,22 @@
 
                     <!-- GLOBAL SECTION -->
                     <fieldset id="global-fields">
-
                         <div class="row">
-
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="GlobalMetric"
-                                       class="form-label">
-                                    Metric
-                                </label>
-
-                                <select asp-for="GlobalMetric"
-                                        class="form-select">
+                            <div class="col-6 col-md-6 mb-3">
+                                <label asp-for="GlobalMetric" class="form-label">Metric</label>
+                                <select asp-for="GlobalMetric" class="form-select">
                                     <option value="Wilks">Wilks</option>
                                     <option value="Dots">DOTS</option>
                                 </select>
                             </div>
 
-                            <div class="col-md-6 mb-3">
-                                <label asp-for="GlobalValue"
-                                       class="form-label">
-                                    Your Score
-                                </label>
-
+                            <div class="col-6 col-md-6 mb-3">
+                                <label asp-for="GlobalValue" class="form-label">Your Score</label>
                                 <input asp-for="GlobalValue" type="number" class="form-control" />
-                                <span asp-validation-for="GlobalValue"
-                                      class="text-danger">
-                                </span>
+                                <span asp-validation-for="GlobalValue" class="text-danger"></span>
                             </div>
-
                         </div>
-
                     </fieldset>
-
-
-
 
                     <!-- SPECIFIC SECTION -->
                     <fieldset id="specific-fields" class="d-none">
@@ -85,11 +69,11 @@
                         <!-- Unit Toggle -->
                         <div class="mb-3">
                             <label class="form-label">Units</label>
-                            <div>
-                                <label class="me-3">
-                                    <input type="radio" asp-for="Unit" value="kg"/> kg
+                            <div class="d-flex gap-3 flex-wrap">
+                                <label class="mb-0">
+                                    <input type="radio" asp-for="Unit" value="kg" /> kg
                                 </label>
-                                <label>
+                                <label class="mb-0">
                                     <input type="radio" asp-for="Unit" value="lb" /> lb
                                 </label>
                             </div>
@@ -101,15 +85,12 @@
                                 Bodyweight <span class="unit-label">(@Model.Unit)</span>
                             </label>
                             <input asp-for="Bodyweight" type="number" class="form-control" />
-                            <span asp-validation-for="Bodyweight"
-                                  class="text-danger">
-                            </span>
+                            <span asp-validation-for="Bodyweight" class="text-danger"></span>
                         </div>
-
 
                         <!-- Lift + value -->
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-6 col-md-6 mb-3">
                                 <label asp-for="Lift" class="form-label">Lift</label>
                                 <select asp-for="Lift" class="form-select">
                                     <option value="Bench">Bench</option>
@@ -117,7 +98,8 @@
                                     <option value="Deadlift">Deadlift</option>
                                 </select>
                             </div>
-                            <div class="col-md-6 mb-3">
+
+                            <div class="col-6 col-md-6 mb-3">
                                 <label asp-for="LiftValue" class="form-label">
                                     Lift Value <span class="unit-label">(@Model.Unit)</span>
                                 </label>
@@ -128,14 +110,15 @@
 
                         <!-- Tested / Equipment -->
                         <div class="row">
-                            <div class="col-md-6 mb-3">
+                            <div class="col-6 col-md-6 mb-3">
                                 <label asp-for="Tested" class="form-label">Tested</label>
                                 <select asp-for="Tested" class="form-select">
                                     <option>Tested</option>
                                     <option>Untested</option>
                                 </select>
                             </div>
-                            <div class="col-md-6 mb-3">
+
+                            <div class="col-6 col-md-6 mb-3">
                                 <label asp-for="Equipment" class="form-label">Equipment</label>
                                 <select asp-for="Equipment" class="form-select">
                                     <option>All</option>
@@ -147,7 +130,7 @@
                         </div>
                     </fieldset>
 
-                    <!--SUBMIT BUTTONS -->
+                    <!-- SUBMIT BUTTONS -->
                     <button type="submit"
                             id="btnGlobal"
                             formaction="@Url.Action("GlobalPercentile", "LiftStats")"
@@ -171,5 +154,3 @@
 @section Scripts {
     <script src="~/js/percentile-form.js" asp-append-version="true"></script>
 }
-
-
