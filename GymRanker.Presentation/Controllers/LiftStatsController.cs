@@ -1,19 +1,22 @@
-﻿using System;
-using GymCalculator.BLL.Services;
+﻿using GymCalculator.BLL.Services;
 using GymRanker.BLL.Utils;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace GymCalculator.Presentation.Controllers
 {
     public class LiftStatsController : Controller
     {
         private readonly LiftAnalysisService _service;
+        private readonly ILogger<LiftStatsController> _logger;
         private const decimal LbPerKg = 2.20462m;
 
-        public LiftStatsController(LiftAnalysisService service)
+        public LiftStatsController(LiftAnalysisService service, ILogger<LiftStatsController> logger )
         {
             _service = service;
+            _logger = logger;
         }
 
         // -----------------------------
@@ -38,6 +41,12 @@ namespace GymCalculator.Presentation.Controllers
         [HttpGet]
         public IActionResult GlobalPercentile([FromQuery] GlobalProfileDto dto)
         {
+            _logger.LogInformation("Global percentile requested. Sex={Sex}, Age={Age}, Metric={Metric}, Value={Value}",
+                dto.Sex,
+                dto.Age,
+                dto.GlobalMetric,
+                dto.GlobalValue); 
+
             if (!ModelState.IsValid)
             {
                 return View("Create", BuildGlobalFormVm(dto));
@@ -73,6 +82,16 @@ namespace GymCalculator.Presentation.Controllers
         [HttpGet]
         public IActionResult SpecificPercentile([FromQuery] SpecificProfileDto dto)
         {
+            _logger.LogInformation("Specific percentile requested. Sex={Sex}, Age={Age}, Bodyweight={BW}, LiftValue={Value}, Unit={Unit}, Equipment={Equipment}, Lift={Lift}, Tested={Tested}",
+                dto.Sex,
+                dto.Age,
+                dto.Bodyweight,
+                dto.LiftValue,
+                dto.Unit,
+                dto.Equipment,
+                dto.Lift,
+                dto.Tested); 
+
             if (!ModelState.IsValid)
             {
                 return View("Create", BuildSpecificFormVm(dto));

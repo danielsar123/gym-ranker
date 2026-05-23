@@ -2,6 +2,11 @@ using GymCalculator.BLL.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Logging
+builder.Logging.ClearProviders();
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
+
 // MVC
 builder.Services.AddControllersWithViews();
 
@@ -34,6 +39,25 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
+
+// Basic request logging
+app.Use(async (context, next) =>
+{
+    var requestLogger = context.RequestServices.GetRequiredService<ILogger<Program>>();
+
+    requestLogger.LogInformation(
+        "Request started: {Method} {Path}",
+        context.Request.Method,
+        context.Request.Path);
+
+    await next();
+
+    requestLogger.LogInformation(
+        "Request completed: {Method} {Path} responded {StatusCode}",
+        context.Request.Method,
+        context.Request.Path,
+        context.Response.StatusCode);
+});
 
 // MVC default route (adjust if your controller/action differ)
 app.MapControllerRoute(
