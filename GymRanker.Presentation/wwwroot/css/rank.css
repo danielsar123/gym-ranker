@@ -427,3 +427,70 @@ select:focus, input[type="number"]:focus {
     select { appearance: auto; }
     .primary, .switch input:checked + span { border: 2px solid ButtonText; }
 }
+
+/* Shared footer and privacy notice */
+.foot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem 1rem;
+}
+.footer-privacy {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    font-size: .8125rem;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.footer-privacy:hover, .footer-privacy[aria-current] { color: #fff; }
+.privacy-stage {
+    flex: 1;
+    background: #0d0e10;
+    border-bottom: 1px solid #ffffff18;
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+.privacy-notice {
+    max-width: 48rem;
+    color: #e3e4e7;
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+.privacy-heading {
+    padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
+    border-bottom: 1px solid #ffffff29;
+}
+.privacy-back {
+    display: inline-block;
+    margin-bottom: 1.125rem;
+    font-size: .875rem;
+    color: #ff9b94;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.privacy-heading h1 {
+    font: italic 700 clamp(2.75rem, 6vw, 4.25rem)/1 var(--display);
+    text-transform: uppercase;
+    letter-spacing: -.015em;
+    color: #fff;
+}
+.privacy-notice .privacy-date {
+    margin-block: .65rem 1.25rem;
+    color: #b0b2ba;
+    font-size: .875rem;
+}
+.privacy-notice section { margin-top: 2rem; }
+.privacy-notice h2 {
+    margin-bottom: .45rem;
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: #fff;
+}
+.privacy-notice p + p, .privacy-providers + p { margin-top: .8rem; }
+.privacy-providers { margin: .55rem 0 0; padding-inline-start: 1.3rem; }
+.privacy-providers li + li { margin-top: .8rem; }
+.privacy-notice a { color: #ff9b94; text-decoration: underline; text-underline-offset: .2em; }
+.privacy-notice a:hover { color: white; }
+.privacy-notice a:focus-visible { outline-color: #ff766f; }
+.privacy-notice code { color: #fff; font-size: .95em; }

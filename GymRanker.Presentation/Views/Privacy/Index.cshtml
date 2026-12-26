@@ -1,0 +1,51 @@
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Privacy Notice | RankMyLift";
+    ViewData["Description"] = "Learn how RankMyLift handles calculator inputs, diagnostic logs, cookies and third-party services.";
+    ViewData["CanonicalUrl"] = "https://rankmylift.com/privacy";
+    ViewData["Privacy"] = true;
+}
+
+<div class="privacy-stage">
+    <article class="wrap privacy-notice">
+        <header class="privacy-heading">
+            <a class="privacy-back" href="@Url.Content("~/")">← Back to calculator</a>
+            <h1>Privacy Notice</h1>
+            <p class="privacy-date">Last updated <time datetime="2026-12-26">December 26, 2026</time></p>
+            <p>RankMyLift is a free, noncommercial personal project that calculates strength percentiles using publicly available powerlifting competition data.</p>
+        </header>
+
+        <section>
+            <h2>Information we collect</h2>
+            <p>The calculator does not require an account or ask for your name or email address. It processes inputs such as age, sex, bodyweight, lift weights, Wilks or DOTS scores, and competition preferences to calculate your percentile.</p>
+            <p>Calculator inputs may appear in diagnostic logs, including request URLs and application logs. Technical information such as IP addresses, browser information, request timestamps, response times and error details may also be processed.</p>
+        </section>
+
+        <section>
+            <h2>How information is used</h2>
+            <p>Information is used to provide calculations, monitor performance, troubleshoot issues, improve reliability and protect the website against abuse. RankMyLift does not display advertisements or sell user information.</p>
+            <p>Diagnostic logs are kept according to the configured retention periods for our monitoring services. Infrastructure providers may also retain operational and security data according to their own practices.</p>
+        </section>
+
+        <section>
+            <h2>Cookies</h2>
+            <p>RankMyLift does not use advertising cookies or browser analytics cookies. Application Insights browser monitoring is disabled, while server-side diagnostic monitoring remains enabled.</p>
+            <p>Cloudflare may set security cookies, including <code>cf_clearance</code>, to remember security verification and help protect the website against malicious traffic. You can manage cookies in your browser settings, although blocking security cookies may affect access to the site.</p>
+        </section>
+
+        <section>
+            <h2>Third-party services</h2>
+            <ul class="privacy-providers">
+                <li><strong>Microsoft Azure and Application Insights.</strong> Provide website hosting and server-side monitoring. Diagnostic telemetry can include request URLs, calculator inputs, performance metrics and error information. <a href="https://www.microsoft.com/en-us/privacy/privacystatement" rel="noopener noreferrer" target="_blank">Microsoft Privacy Statement</a>.</li>
+                <li><strong>Cloudflare.</strong> Provides content delivery and website security. Cloudflare may process IP addresses, request information and security cookies. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Cloudflare Privacy Policy</a>.</li>
+                <li><strong>jsDelivr.</strong> Delivers the Chart.js library used to display charts on result pages. Loading this resource may disclose technical request information to its provider.</li>
+            </ul>
+            <p>These services may process information outside your country of residence. External websites linked from RankMyLift have their own privacy practices.</p>
+        </section>
+
+        <section>
+            <h2>Changes to this notice</h2>
+            <p>This notice may be updated as the project or its data-handling practices change. The date at the top of this page reflects the latest revision.</p>
+        </section>
+    </article>
+</div>
