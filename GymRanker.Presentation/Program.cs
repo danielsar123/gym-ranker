@@ -17,7 +17,7 @@ var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
 
 // DI
 builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
-// If you use a service layer:
+
 builder.Services.AddScoped<LiftAnalysisService>();
 
 var app = builder.Build();
@@ -59,7 +59,7 @@ app.Use(async (context, next) =>
         context.Response.StatusCode);
 });
 
-// MVC default route (adjust if your controller/action differ)
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LiftStats}/{action=Create}/{id?}");
