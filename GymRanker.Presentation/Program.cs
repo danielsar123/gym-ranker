@@ -12,13 +12,20 @@ builder.Services.AddControllersWithViews();
 
 // Precomputed config
 var pre = builder.Configuration.GetSection("Precomputed");
-var baseDir = pre["BaseDir"] ?? Path.Combine(builder.Environment.ContentRootPath, "wwwroot", "precomputed");
+
+var baseDir = pre["BaseDir"] ?? Path.Combine(
+    builder.Environment.ContentRootPath,
+    "Data",
+    "Percentiles");
+
 var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
 
 // DI
 builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
 
 builder.Services.AddScoped<LiftAnalysisService>();
+
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -63,6 +70,8 @@ app.Use(async (context, next) =>
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LiftStats}/{action=Create}/{id?}");
+
+app.MapHealthChecks("/health");
 
 // IMPORTANT: keeps the process running and starts Kestrel
 app.Run();
