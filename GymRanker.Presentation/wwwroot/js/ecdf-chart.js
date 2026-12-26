@@ -1,6 +1,13 @@
-﻿(function () {
+(function () {
 
-    if (!window.ecdfConfig) return;
+    "use strict";
+    const config = document.getElementById("ecdf-data");
+    const ecdfCanvas = document.getElementById("ecdfChart");
+    if (!config || !ecdfCanvas) return;
+    if (typeof Chart === "undefined") {
+        ecdfCanvas.parentElement.hidden = true;
+        return;
+    }
 
     const {
         pct,
@@ -10,11 +17,7 @@
         xUnit,
         xLabel,
         yLabel
-    } = window.ecdfConfig;
-
-    const ecdfCanvas = document.getElementById('ecdfChart');
-
-    if (!ecdfCanvas) return;
+    } = JSON.parse(config.textContent);
 
     const toLb = (xUnit || '').toLowerCase() === 'lb';
     const KG_TO_LB = 2.20462;
@@ -41,14 +44,16 @@
     function renderECDF() {
 
         const dsLine = {
-            label: 'Percentile Curve',
+            label: 'Comparison group',
             data: pointsFull,
             parsing: false,
             showLine: true,
             stepped: true,
             pointRadius: 0,
             pointHitRadius: 10,
-            borderWidth: 1.25
+            borderColor: '#343e50',
+            backgroundColor: '#343e50',
+            borderWidth: 2
         };
 
         const dsUser = (plotUserX !== null)
@@ -57,7 +62,9 @@
                 data: [{ x: plotUserX, y: pct }],
                 parsing: false,
                 showLine: false,
-                pointRadius: 10,
+                pointRadius: 7,
+                backgroundColor: '#da3026',
+                borderColor: '#ffffff',
                 hitRadius: 30,
                 borderWidth: 2
             }]
@@ -65,7 +72,7 @@
 
         const pluginUserLine = {
             id: 'userVerticalLine',
-            afterDraw(chart) {
+            beforeDatasetsDraw(chart) {
                 if (plotUserX === null) return;
 
                 const { ctx, chartArea, scales: { x } } = chart;
@@ -74,11 +81,11 @@
 
                 ctx.save();
                 ctx.beginPath();
-                ctx.setLineDash([1,1]);
+                ctx.setLineDash([4,4]);
                 ctx.moveTo(px, chartArea.top);
                 ctx.lineTo(px, chartArea.bottom);
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = 'rgba(255, 140, 0, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = '#da30269c';
                 ctx.stroke();
                 ctx.restore();
 
@@ -91,10 +98,11 @@
             data: { datasets: [dsLine, ...dsUser] },
             options: {
                 responsive: true,
+                animation: false,
                 maintainAspectRatio: false,
                 interaction: { mode: 'nearest', intersect: true },
                 plugins: {
-                    legend: { position: 'bottom' },
+                    legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 9, padding: 18, color: '#343e50' } },
                     tooltip: {
                         enabled: true,
                         callbacks: {
@@ -136,6 +144,8 @@
                 scales: {
                     x: {
                         type: 'linear',
+                        grid: { display: false },
+                        ticks: { maxTicksLimit: 6, maxRotation: 0, color: '#555d69' },
                         title: {
                             display: true,
                             text: xLabelFinal
@@ -144,6 +154,8 @@
                     y: {
                         min: 0,
                         max: 100,
+                        grid: { color: '#e6e8eb' },
+                        ticks: { stepSize: 20, color: '#555d69' },
                         title: {
                             display: true,
                             text: yLabel || 'Percentile (%)'

@@ -1,156 +1,187 @@
-﻿@model PercentileFormViewModel
+@model PercentileFormViewModel
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Powerlifting Percentile Calculator | RankMyLift";
+    ViewData["Calculator"] = true;
+    var specific = Model.Mode == "Specific";
+}
 
-<div class="row justify-content-center full-screen-center">
-    <div class="col-md-7">
-        <div class="card shadow-sm fade-in-up">
-            <div class="card-body">
-                <h3 class="title-gritty mb-2">Powerlifting Percentile Calculator</h3>
-                <p class="subhead mb-4">
-                    Compare your strength across weight classes or rank your lifts within your weight class.
-                </p>
-
-                <form method="get">
-
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                    <!-- Mode -->
-                    <div class="mb-3">
-                        <label class="form-label">Mode</label>
-                        <div class="d-flex gap-3 flex-wrap">
-                            <label class="mb-0">
-                                <input type="radio" asp-for="Mode" value="Global" /> Cross-Weight Ranking
-                            </label>
-                            <label class="mb-0">
-                                <input type="radio" asp-for="Mode" value="Specific" /> Weight Class Ranking
-                            </label>
-                        </div>
-                    </div>
-
-                    <!-- Common: Sex + Age -->
-                    <div class="row">
-                        <div class="col-6 col-md-6 mb-3">
-                            <label asp-for="Sex" class="form-label">Sex</label>
-                            <select asp-for="Sex" class="form-select">
-                                <option value="M">Male</option>
-                                <option value="F">Female</option>
-                            </select>
-                            <span asp-validation-for="Sex" class="text-danger"></span>
-                        </div>
-
-                        <div class="col-6 col-md-6 mb-3">
-                            <label asp-for="Age" class="form-label">Age</label>
-                            <input asp-for="Age" type="number" class="form-control" />
-                            <span asp-validation-for="Age" class="text-danger"></span>
-                        </div>
-                    </div>
-
-                    <!-- GLOBAL SECTION -->
-                    <fieldset id="global-fields">
-                        <div class="row">
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="GlobalMetric" class="form-label">Metric</label>
-                                <select asp-for="GlobalMetric" class="form-select">
-                                    <option value="Wilks">Wilks</option>
-                                    <option value="Dots">DOTS</option>
-                                </select>
-                            </div>
-
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="GlobalValue" class="form-label">Your Score</label>
-                                <input asp-for="GlobalValue" type="number" class="form-control" />
-                                <span asp-validation-for="GlobalValue" class="text-danger"></span>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- SPECIFIC SECTION -->
-                    <fieldset id="specific-fields" class="d-none">
-
-                        <!-- Unit Toggle -->
-                        <div class="mb-3">
-                            <label class="form-label">Units</label>
-                            <div class="d-flex gap-3 flex-wrap">
-                                <label class="mb-0">
-                                    <input type="radio" asp-for="Unit" value="kg" /> kg
-                                </label>
-                                <label class="mb-0">
-                                    <input type="radio" asp-for="Unit" value="lb" /> lb
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Bodyweight -->
-                        <div class="mb-3">
-                            <label asp-for="Bodyweight" class="form-label">
-                                Bodyweight <span class="unit-label">(@Model.Unit)</span>
-                            </label>
-                            <input asp-for="Bodyweight" type="number" class="form-control" />
-                            <span asp-validation-for="Bodyweight" class="text-danger"></span>
-                        </div>
-
-                        <!-- Lift + value -->
-                        <div class="row">
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="Lift" class="form-label">Lift</label>
-                                <select asp-for="Lift" class="form-select">
-                                    <option value="Bench">Bench</option>
-                                    <option value="Squat">Squat</option>
-                                    <option value="Deadlift">Deadlift</option>
-                                </select>
-                            </div>
-
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="LiftValue" class="form-label">
-                                    Lift Value <span class="unit-label">(@Model.Unit)</span>
-                                </label>
-                                <input asp-for="LiftValue" type="number" class="form-control" />
-                                <span asp-validation-for="LiftValue" class="text-danger"></span>
-                            </div>
-                        </div>
-
-                        <!-- Tested / Equipment -->
-                        <div class="row">
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="Tested" class="form-label">Tested</label>
-                                <select asp-for="Tested" class="form-select">
-                                    <option>Tested</option>
-                                    <option>Untested</option>
-                                </select>
-                            </div>
-
-                            <div class="col-6 col-md-6 mb-3">
-                                <label asp-for="Equipment" class="form-label">Equipment</label>
-                                <select asp-for="Equipment" class="form-select">
-                                    <option>All</option>
-                                    <option>Raw</option>
-                                    <option>Single-ply</option>
-                                    <option>Multi-ply</option>
-                                </select>
-                            </div>
-                        </div>
-                    </fieldset>
-
-                    <!-- SUBMIT BUTTONS -->
-                    <button type="submit"
-                            id="btnGlobal"
-                            formaction="@Url.Action("GlobalPercentile", "LiftStats")"
-                            class="btn btn-primary w-100 mt-2">
-                        Calculate Percentile
-                    </button>
-
-                    <button type="submit"
-                            id="btnSpecific"
-                            formaction="@Url.Action("SpecificPercentile", "LiftStats")"
-                            class="btn btn-primary w-100 mt-2 d-none">
-                        Calculate Percentile
-                    </button>
-
-                </form>
-            </div>
+<div class="gym-stage">
+    <div class="wrap calculator-layout">
+        <div class="intro">
+            <p class="eyebrow">Powerlifting percentile calculator</p>
+            <h1>How strong <em>are you?</em></h1>
+            <p class="lead">See how your lifts stack up against real powerlifting results for your age, sex and weight class.</p>
         </div>
+        <section class="panel calculator" id="calculator" aria-labelledby="form-title">
+            <h2 id="form-title">Find your percentile</h2>
+
+            <fieldset class="mode-switch switch">
+                <legend class="visually-hidden">Ranking method</legend>
+                <label>
+                    <input type="radio" id="mode-score" name="ranking" value="Global" checked="@(!specific)" aria-controls="score-form" />
+                    <span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 4v16h18M7 15l4-5 4 2 5-7" />
+                            <circle cx="7" cy="15" r="1" /><circle cx="11" cy="10" r="1" />
+                            <circle cx="15" cy="12" r="1" /><circle cx="20" cy="5" r="1" />
+                        </svg>
+                        Wilks / DOTS
+                    </span>
+                </label>
+                <label>
+                    <input type="radio" id="mode-lift" name="ranking" value="Specific" checked="@specific" aria-controls="lift-form" />
+                    <span>
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M1 12h3m3 0h10m3 0h3M4 7v10M7 4v16M17 4v16M20 7v10" stroke-width="2.4" />
+                        </svg>
+                        Single lift
+                    </span>
+                </label>
+            </fieldset>
+
+            <form id="score-form" action="@Url.Action("GlobalPercentile", "LiftStats")" method="get"
+                  aria-label="Wilks or DOTS score" hidden="@specific">
+                <input type="hidden" name="Mode" value="Global" />
+                <p class="mode-note">Compare your score across weight classes.</p>
+                <div asp-validation-summary="ModelOnly" class="form-error"></div>
+                <div class="fields">
+                    <div>
+                        <label for="score-sex">Sex</label>
+                        <select asp-for="Sex" id="score-sex" required aria-describedby="score-sex-error">
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                        <span asp-validation-for="Sex" id="score-sex-error"></span>
+                    </div>
+                    <div>
+                        <label for="score-age">Age</label>
+                        <div class="with-unit">
+                            <input asp-for="Age" id="score-age" type="number" inputmode="numeric" required
+                                   min="8" max="100" step="1" placeholder="e.g. 24" aria-describedby="score-age-error" />
+                            <span>years</span>
+                        </div>
+                        <span asp-validation-for="Age" id="score-age-error"></span>
+                    </div>
+                    <div>
+                        <label for="GlobalMetric">Scoring system</label>
+                        <select asp-for="GlobalMetric" required aria-describedby="metric-error">
+                            <option value="Wilks">Wilks</option>
+                            <option value="Dots">DOTS</option>
+                        </select>
+                        <span asp-validation-for="GlobalMetric" id="metric-error"></span>
+                    </div>
+                    <div>
+                        <label for="GlobalValue">Your score</label>
+                        <div class="with-unit">
+                            <input asp-for="GlobalValue" type="number" inputmode="decimal" required
+                                   min="40" max="900" step="any" placeholder="e.g. 350" aria-describedby="score-error score-hint" />
+                            <span>pts</span>
+                        </div>
+                        <span asp-validation-for="GlobalValue" id="score-error"></span>
+                    </div>
+                </div>
+                <p class="hint" id="score-hint">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" /><path d="M12 11v5m0-9h.01" />
+                    </svg>
+                    <span>Enter your <span data-metric>@(Model.GlobalMetric == "Dots" ? "DOTS" : "Wilks")</span> points, not the weight you lifted.</span>
+                </p>
+                <button class="primary" type="submit">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 19v-6m7 6V5m7 14V9" stroke-width="3.5" />
+                    </svg>
+                    Calculate percentile
+                </button>
+            </form>
+            <form id="lift-form" action="@Url.Action("SpecificPercentile", "LiftStats")" method="get"
+                  aria-label="Single lift" hidden="@(!specific)">
+                <input type="hidden" name="Mode" value="Specific" />
+                <div class="lift-caption">
+                    <p class="mode-note">Compare within your weight class.</p>
+                    <fieldset class="units switch">
+                        <legend class="visually-hidden">Weight unit</legend>
+                        <label><input type="radio" asp-for="Unit" id="unit-kg" value="kg" required /><span>kg</span></label>
+                        <label><input type="radio" asp-for="Unit" id="unit-lb" value="lb" required /><span>lb</span></label>
+                    </fieldset>
+                </div>
+                <span asp-validation-for="Unit"></span>
+                <div asp-validation-summary="ModelOnly" class="form-error"></div>
+                <div class="fields">
+                    <div>
+                        <label for="lift-sex">Sex</label>
+                        <select asp-for="Sex" id="lift-sex" required aria-describedby="lift-sex-error">
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                        </select>
+                        <span asp-validation-for="Sex" id="lift-sex-error"></span>
+                    </div>
+                    <div>
+                        <label for="lift-age">Age</label>
+                        <div class="with-unit">
+                            <input asp-for="Age" id="lift-age" type="number" inputmode="numeric" required
+                                   min="8" max="100" step="1" placeholder="e.g. 24" aria-describedby="lift-age-error" />
+                            <span>years</span>
+                        </div>
+                        <span asp-validation-for="Age" id="lift-age-error"></span>
+                    </div>
+                    <div>
+                        <label for="Lift">Lift</label>
+                        <select asp-for="Lift" required aria-describedby="lift-error">
+                            <option value="Bench">Bench press</option>
+                            <option value="Squat">Squat</option>
+                            <option value="Deadlift">Deadlift</option>
+                        </select>
+                        <span asp-validation-for="Lift" id="lift-error"></span>
+                    </div>
+                    <div>
+                        <label for="Bodyweight">Bodyweight</label>
+                        <div class="with-unit">
+                            <input asp-for="Bodyweight" type="number" inputmode="decimal" required min="30" max="700" step="any"
+                                   placeholder="e.g. 85" aria-describedby="bw-unit bw-error" />
+                            <span id="bw-unit" data-unit>@Model.Unit</span>
+                        </div>
+                        <span asp-validation-for="Bodyweight" id="bw-error"></span>
+                    </div>
+                    <div class="full-row">
+                        <label for="LiftValue">Weight lifted</label>
+                        <div class="with-unit">
+                            <input asp-for="LiftValue" type="number" inputmode="decimal" required min="20" max="1200" step="any"
+                                   placeholder="e.g. 112.5" aria-describedby="lift-unit weight-error" />
+                            <span id="lift-unit" data-unit>@Model.Unit</span>
+                        </div>
+                        <span asp-validation-for="LiftValue" id="weight-error"></span>
+                    </div>
+                    <div>
+                        <label for="Tested">Drug testing</label>
+                        <select asp-for="Tested" required aria-describedby="tested-error">
+                            <option value="Tested">Tested</option>
+                            <option value="Untested">Untested</option>
+                        </select>
+                        <span asp-validation-for="Tested" id="tested-error"></span>
+                    </div>
+                    <div>
+                        <label for="Equipment">Equipment</label>
+                        <select asp-for="Equipment" required aria-describedby="equipment-error">
+                            <option value="All">All equipment</option>
+                            <option value="Raw">Raw</option>
+                            <option value="Single-ply">Single-ply</option>
+                            <option value="Multi-ply">Multi-ply</option>
+                        </select>
+                        <span asp-validation-for="Equipment" id="equipment-error"></span>
+                    </div>
+                </div>
+                <button class="primary" type="submit">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 19v-6m7 6V5m7 14V9" stroke-width="3.5" />
+                    </svg>
+                    Calculate percentile
+                </button>
+            </form>
+        </section>
     </div>
 </div>
 
 @section Scripts {
-    <script src="~/js/percentile-form.js" asp-append-version="true"></script>
+    <script src="~/js/percentile-form.js" asp-append-version="true" defer></script>
 }

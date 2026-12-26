@@ -1,0 +1,80 @@
+@{
+    var calculator = ViewData["Calculator"] is true;
+    var home = Url.Action("Create", "LiftStats");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>@(ViewData["Title"] ?? "RankMyLift")</title>
+    <link rel="stylesheet" href="~/css/rank.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="lift-background">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="masthead">
+        <div class="wrap masthead-inner">
+            <a href="@home" class="brand" aria-label="RankMyLift home">
+                <svg viewBox="0 0 50 36" aria-hidden="true" fill="currentColor">
+                    <g transform="translate(6) skewX(-12)">
+                        <rect x="0" y="15" width="46" height="6" rx="1" />
+                        <rect x="5" y="8" width="5" height="20" rx="1" />
+                        <rect x="12" y="3" width="6" height="30" rx="1" />
+                        <rect x="28" y="3" width="6" height="30" rx="1" />
+                        <rect x="36" y="8" width="5" height="20" rx="1" />
+                    </g>
+                </svg>
+                <span>RankMy<b>Lift</b></span>
+            </a>
+            <nav aria-label="Main navigation">
+                <a href="@home" aria-current="@(calculator ? "page" : null)">Calculator</a>
+                <button type="button" data-help>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9.5" />
+                        <path d="M9.2 9a2.85 2.85 0 1 1 4.42 2.39C12.57 12.12 12 12.4 12 14m0 3h.01" />
+                    </svg>
+                    How it works
+                </button>
+            </nav>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+        @RenderBody()
+    </main>
+    <footer class="wrap foot">
+        <small>© @DateTime.UtcNow.Year RankMyLift</small>
+        <details class="data-source" id="competition-data">
+            <summary>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <ellipse cx="12" cy="5.5" rx="8" ry="3" />
+                    <path d="M4 5.5v13c0 4 16 4 16 0v-13M4 12c0 4 16 4 16 0" />
+                </svg>
+                Powered by real competition data
+            </summary>
+            <div class="data-popover">
+                <p>RankMyLift uses competition results from
+                    <a href="https://www.openpowerlifting.org/" target="_blank" rel="noopener noreferrer">OpenPowerlifting</a>
+                    to calculate your percentile within your group.</p>
+                <a class="dataset-link" href="https://gitlab.com/openpowerlifting/opl-data" target="_blank" rel="noopener noreferrer">View dataset</a>
+            </div>
+        </details>
+    </footer>
+    <dialog class="help" id="help" aria-labelledby="help-title">
+        <div class="card-heading">
+            <h2 id="help-title">How it works</h2>
+            <button type="button" aria-label="Close explanation" class="close-button" autofocus>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+            </button>
+        </div>
+        <h3>Wilks / DOTS</h3>
+        <p>Already have a Wilks or DOTS score? Enter those points to compare across bodyweight classes for your age group and sex.</p>
+        <h3>Single lift</h3>
+        <p>Know how much you lifted? Choose bench press, squat or deadlift. Enter your bodyweight and the weight lifted in the same unit. Your comparison also accounts for weight class, testing and equipment.</p>
+        <h3>Reading your percentile</h3>
+        <p>A 75th percentile result means roughly 75% of the competition results in your group are at or below yours. It’s a comparison with competition results, not everyone who goes to the gym.</p>
+    </dialog>
+    <script src="~/js/rank-shell.js" asp-append-version="true" defer></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

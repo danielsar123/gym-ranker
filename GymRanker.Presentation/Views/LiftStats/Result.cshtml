@@ -1,195 +1,92 @@
-﻿@using System.Text.Json
+@using System.Text.Json
 @using System.Globalization
 @model GymRanker.Presentation.Models.PercentileResultViewModel
-
 @{
-    // =========================
-    // PAGE METADATA
-    // =========================
-    ViewData["Title"] = "Your Results";
-
-    // =========================
-    // CORE RESULT VALUES
-    // =========================
-    var pct = Model.Percentile;
-    var roundedPct = (int)Math.Round(pct, MidpointRounding.AwayFromZero);
-    var pctText = roundedPct.ToString();
-
-    // =========================
-    // FILTER / CONTEXT METADATA
-    // =========================
-    string? lift = Model.Lift;
-    string? wcDisplayLabel = Model.WeightClassLabel;
-    string? globalMetric = Model.GlobalMetric;
-
-    string? ageClass = Model.AgeClass;
-    string? sex = Model.Sex;
-    string? tested = Model.Tested;
-    string? equipment = Model.Equipment;
-
-    // =========================
-    // SAMPLE SIZE + DISPLAY TEXT
-    // =========================
-    int sampleCount = Model.SampleCount;
-    var sampleCountText = sampleCount.ToString("N0");
-    string subMessage = $"Based on {sampleCountText} competition results.";
-
-    // =========================
-    // FORMATTING HELPERS
-    // =========================
-    var suffix = GetOrdinalSuffix(roundedPct);
-
-    // Normalize age class display (e.g., 80-999 -> 80+)
-    string? displayAgeClass = ageClass == "80-999" ? "80+" : ageClass;
-
-    // =========================
-    // META CHIPS (UI TAGS)
-    // =========================
-    var metaParts = new List<string>();
-
-    // Specific mode (lift + weight class)
-    if (!string.IsNullOrWhiteSpace(lift) && !string.IsNullOrWhiteSpace(wcDisplayLabel))
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Your results | RankMyLift";
+    var age = Model.AgeClass?.Replace("_", "-") switch
     {
-        metaParts.Add(lift);
-        metaParts.Add(wcDisplayLabel);
-
-        if (!string.IsNullOrWhiteSpace(displayAgeClass))
-            metaParts.Add($"Age {displayAgeClass}");
-
-        if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
-        if (!string.IsNullOrWhiteSpace(tested)) metaParts.Add(tested);
-        if (!string.IsNullOrWhiteSpace(equipment)) metaParts.Add(equipment);
-    }
-    // Global mode (metric-based)
-    else
+        "80-999" => "80+",
+        var range => range?.Replace("-", "–")
+    };
+    var isLift = !string.IsNullOrWhiteSpace(Model.Lift);
+    var title = isLift
+        ? (Model.Lift == "Bench" ? "Bench press" : Model.Lift)
+        : (Model.GlobalMetric == "Dots" ? "DOTS" : Model.GlobalMetric);
+    var sex = Model.Sex switch { "M" => "Male", "F" => "Female", _ => Model.Sex };
+    var value = Model.XUnit == "lb" ? Model.UserX * 2.20462 : Model.UserX;
+    var formatted = value?.ToString("0.##", CultureInfo.InvariantCulture);
+    var unit = isLift ? Model.XUnit : "pts";
+    var pct = (int)Math.Round(Model.Percentile, MidpointRounding.AwayFromZero);
+    var suffix = (pct % 100) is 11 or 12 or 13 ? "th" : (pct % 10) switch
     {
-        if (!string.IsNullOrWhiteSpace(globalMetric)) metaParts.Add(globalMetric);
-
-        if (!string.IsNullOrWhiteSpace(displayAgeClass))
-            metaParts.Add($"Age {displayAgeClass}");
-
-        if (!string.IsNullOrWhiteSpace(sex)) metaParts.Add(sex);
-    }
-
-    // =========================
-    // HELPER: ORDINAL SUFFIX (1st, 2nd, 3rd, etc.)
-    // =========================
-    string GetOrdinalSuffix(int intVal)
-    {
-        int lastTwo = intVal % 100;
-        if (lastTwo is 11 or 12 or 13)
-            return "th";
-
-        return (intVal % 10) switch
-        {
-            1 => "st",
-            2 => "nd",
-            3 => "rd",
-            _ => "th"
-        };
-    }
-
-    // =========================
-    // CHART DATA (SERIALIZED FOR JS)
-    // =========================
-    var ecdfConfigJson = JsonSerializer.Serialize(new
-    {
-        pct = Model.Percentile,
-        values = Model.SeriesValues ?? Array.Empty<double>(),
-        pcts = Model.SeriesPcts ?? Array.Empty<double>(),
-        userX = Model.UserX,
-        xUnit = Model.XUnit ?? "",
-        xLabel = Model.XLabel ?? "",
-        yLabel = "Percentile (%)"
-    });
+        1 => "st", 2 => "nd", 3 => "rd", _ => "th"
+    };
+    var count = Model.SampleCount.ToString("N0", CultureInfo.InvariantCulture);
+    var equipment = Model.Equipment == "All" ? "All equipment" : Model.Equipment;
 }
 
-<!-- =========================
-     MAIN RESULT CARD
-========================= -->
-<div class="row justify-content-center mt-5">
-    <div class="col-lg-10 col-xl-9">
-        <div class="card shadow-sm result-card fade-in-up">
-            <div class="card-body text-center">
-
-                <!-- =========================
-                     CONDITIONAL RENDERING:
-                     - Show chart if data is reliable
-                     - Otherwise show no-data state
-                ========================= -->
-                @if (Model.HasReliablePercentileData)
-                {
-                    <!-- Percentile headline -->
-                    <div class="percentile-headline">
-                        <span class="percentile-value">@pctText</span><span class="percentile-suffix">@suffix</span>
-                        <span class="percentile-word">percentile</span>
-                    </div>
-
-                    <!-- Sample size context -->
-                    <div class="result-subtext">
-                        @subMessage
-                    </div>
-
-                    <!-- Chart container -->
-                    <div class="chart-wrap mt-2 mb-4">
-                        <canvas id="ecdfChart"></canvas>
-                    </div>
-                }
-                else
-                {
-                    <!-- No data fallback -->
-                    <div class="my-5">
-                        <h2 class="fw-semibold">Not Enough Data for This Category</h2>
-                        <p class="text-muted">
-                            @(Model.NoDataMessage ?? "Try adjusting your filters to see results based on a larger dataset.")
-                        </p>
-                    </div>
-                }
-
-                <!-- =========================
-                     META CHIPS (FILTER SUMMARY)
-                ========================= -->
-                <div class="chips mb-3">
-                    @foreach (var part in metaParts)
-                    {
-                        <span class="chip">@part</span>
-                    }
-                </div>
-
-                <!-- =========================
-                     PRIMARY CTA
-                ========================= -->
-                <a asp-controller="LiftStats"
-                   asp-action="Create"
-                   class="btn btn-custom">
-                    Try Another
-                </a>
-
+<div class="gym-stage result-stage">
+    <section class="panel result-panel" aria-labelledby="result-title">
+        <p class="result-label">@title <span>·</span> @formatted @unit</p>
+        @if (Model.HasReliablePercentileData)
+        {
+            <h1 id="result-title" class="rank-number">
+                <strong>@pct<sup>@suffix</sup></strong> percentile
+            </h1>
+            <p class="comparison" id="comparison">Based on <strong>@count</strong> competition results.</p>
+        }
+        else
+        {
+            <div class="result-empty">
+                <h1 id="result-title">Not enough results</h1>
+                <p class="comparison">@(Model.NoDataMessage ?? "There are too few results to calculate a reliable percentile for this group.")</p>
             </div>
-        </div>
-    </div>
+        }
+        <ul class="group-meta" aria-label="Comparison group">
+            <li>@sex</li>
+            <li>Age @age</li>
+            @if (isLift)
+            {
+                <li>@Model.WeightClassLabel</li>
+                <li>@Model.Tested</li>
+                <li>@equipment</li>
+            }
+        </ul>
+        @if (Model.HasReliablePercentileData)
+        {
+            <div class="chart-wrap">
+                <canvas id="ecdfChart" role="img" aria-describedby="comparison"
+                        aria-label="@title percentile curve. Your result: @formatted @unit, @(pct)@suffix percentile.">
+                    Your result: @formatted @unit at the @(pct)@suffix percentile.
+                </canvas>
+            </div>
+        }
+        <a asp-controller="LiftStats" asp-action="Create" class="primary try-another">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
+            Try another
+        </a>
+    </section>
 </div>
 
+@section Styles {
+    <link rel="stylesheet" href="~/css/result.css" asp-append-version="true" />
+}
 @section Scripts {
-
     @if (Model.HasReliablePercentileData)
     {
-        <!-- =========================
-             CHART CONFIG (SERVER → JS)
-        ========================= -->
-        <script>
-            window.ecdfConfig = @Html.Raw(ecdfConfigJson);
-        </script>
-
-        <!-- Chart.js (external lib) -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-        <!-- Custom ECDF chart logic -->
-        <script src="~/js/ecdf-chart.js" asp-append-version="true"></script>
+        var config = JsonSerializer.Serialize(new
+        {
+            pct = Model.Percentile,
+            values = Model.SeriesValues ?? Array.Empty<double>(),
+            pcts = Model.SeriesPcts ?? Array.Empty<double>(),
+            userX = Model.UserX,
+            xUnit = Model.XUnit ?? "",
+            xLabel = Model.XLabel ?? "",
+            yLabel = "Percentile (%)"
+        });
+        <script id="ecdf-data" type="application/json">@Html.Raw(config)</script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+        <script src="~/js/ecdf-chart.js" asp-append-version="true" defer></script>
     }
-}
-
-@section Styles {
-    <!-- Page-specific styles -->
-    <link rel="stylesheet" href="~/css/result.css" asp-append-version="true" />
 }
