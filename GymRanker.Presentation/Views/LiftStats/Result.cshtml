@@ -3,7 +3,7 @@
 @model GymRanker.Presentation.Models.PercentileResultViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
-    ViewData["Title"] = "Your results | RankMyLift";
+    ViewData["NoIndex"] = true;
     var age = Model.AgeClass?.Replace("_", "-") switch
     {
         "80-999" => "80+",
@@ -13,6 +13,12 @@
     var title = isLift
         ? (Model.Lift == "Bench" ? "Bench press" : Model.Lift)
         : (Model.GlobalMetric == "Dots" ? "DOTS" : Model.GlobalMetric);
+    ViewData["Title"] = Model.HasReliablePercentileData
+        ? $"{title} percentile | RankMyLift"
+        : $"{title} percentile unavailable | RankMyLift";
+    ViewData["Description"] = Model.HasReliablePercentileData
+        ? "See your strength percentile, your comparison group and the number of competition results used to calculate your ranking."
+        : "There are too few competition results in this group to calculate a reliable percentile.";
     var sex = Model.Sex switch { "M" => "Male", "F" => "Female", _ => Model.Sex };
     var value = Model.XUnit == "lb" ? Model.UserX * 2.20462 : Model.UserX;
     var formatted = value?.ToString("0.##", CultureInfo.InvariantCulture);
@@ -27,8 +33,8 @@
 }
 
 <div class="gym-stage result-stage">
-    <section class="panel result-panel" aria-labelledby="result-title">
-        <p class="result-label">@title <span>·</span> @formatted @unit</p>
+    <section class="panel result-panel" aria-labelledby="result-label result-title">
+        <p class="result-label" id="result-label">@title <span>·</span> @formatted @unit</p>
         @if (Model.HasReliablePercentileData)
         {
             <h1 id="result-title" class="rank-number">
@@ -62,9 +68,9 @@
                 </canvas>
             </div>
         }
-        <a asp-controller="LiftStats" asp-action="Create" class="primary try-another">
+        <a href="@Url.Content("~/")" class="primary try-another">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
-            Try another
+            Back to calculator
         </a>
     </section>
 </div>

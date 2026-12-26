@@ -1,18 +1,33 @@
 @model PercentileFormViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
-    ViewData["Title"] = "Powerlifting Percentile Calculator | RankMyLift";
     ViewData["Calculator"] = true;
     var specific = Model.Mode == "Specific";
+
+    // Both calculation actions return this view when validation fails.
+    if (ViewData.ModelState.IsValid)
+    {
+        ViewData["Title"] = "Strength Percentile Calculator for Powerlifting | RankMyLift";
+        ViewData["Description"] = "Find your bench press, squat or deadlift percentile by age, sex and weight class. Compare your Wilks or DOTS score with real powerlifting meet results.";
+        ViewData["CanonicalUrl"] = "https://rankmylift.com/";
+    }
+    else
+    {
+        ViewData["NoIndex"] = true;
+        ViewData["Title"] = specific ? "Check your lift details | RankMyLift" : "Check your score details | RankMyLift";
+        ViewData["Description"] = "Review the highlighted fields and try again to calculate your strength percentile.";
+    }
 }
 
 <div class="gym-stage">
     <div class="wrap calculator-layout">
-        <div class="intro">
-            <p class="eyebrow">Powerlifting percentile calculator</p>
-            <h1>How strong <em>are you?</em></h1>
-            <p class="lead">See how your lifts stack up against real powerlifting results for your age, sex and weight class.</p>
-        </div>
+        <header class="intro">
+            <h1>
+                <span class="eyebrow">Powerlifting percentile calculator</span>
+                <span class="intro-title">How strong <em>are you?</em></span>
+            </h1>
+            <p class="lead">Compare your bench press, squat or deadlift within your weight class. Rank Wilks or DOTS scores across classes.</p>
+        </header>
         <section class="panel calculator" id="calculator" aria-labelledby="form-title">
             <h2 id="form-title">Find your percentile</h2>
 

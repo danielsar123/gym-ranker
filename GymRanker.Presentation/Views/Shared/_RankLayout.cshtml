@@ -1,6 +1,6 @@
 @{
     var calculator = ViewData["Calculator"] is true;
-    var home = Url.Action("Create", "LiftStats");
+    var home = Url.Content("~/");
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -8,6 +8,53 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>@(ViewData["Title"] ?? "RankMyLift")</title>
+    @if (ViewData["Description"] is string description)
+    {
+        <meta name="description" content="@description" />
+    }
+    @if (ViewData["NoIndex"] is true)
+    {
+        <meta name="robots" content="noindex, follow" />
+    }
+    else if (ViewData["CanonicalUrl"] is string canonicalUrl)
+    {
+        <link rel="canonical" href="@canonicalUrl" />
+
+        if (calculator)
+        {
+            var websiteId = canonicalUrl + "#website";
+            <script type="application/ld+json">
+            {
+                "@@context": "https://schema.org",
+                "@@graph": [
+                    {
+                        "@@type": "WebSite",
+                        "@@id": @Json.Serialize(websiteId),
+                        "name": "RankMyLift",
+                        "url": @Json.Serialize(canonicalUrl)
+                    },
+                    {
+                        "@@type": "WebApplication",
+                        "@@id": @Json.Serialize(canonicalUrl + "#application"),
+                        "name": "RankMyLift",
+                        "url": @Json.Serialize(canonicalUrl),
+                        "isPartOf": { "@@id": @Json.Serialize(websiteId) },
+                        "description": @Json.Serialize(ViewData["Description"]),
+                        "applicationCategory": "HealthApplication",
+                        "operatingSystem": "Any",
+                        "browserRequirements": "JavaScript is required to switch ranking methods and view charts.",
+                        "isAccessibleForFree": true,
+                        "offers": {
+                            "@@type": "Offer",
+                            "price": 0,
+                            "priceCurrency": "USD"
+                        }
+                    }
+                ]
+            }
+            </script>
+        }
+    }
     <link rel="stylesheet" href="~/css/rank.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
