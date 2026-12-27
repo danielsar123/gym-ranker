@@ -30,6 +30,8 @@ Show how common meaningful thresholds and combinations of milestones are, such a
 
 ### 3. Grip strength percentile calculator
 
+The [U.S. grip prototype and search assessment](US-FITNESS.md) cover adults aged 20 and over. The local page combines each hand’s best reading and reports a survey-weighted percentile band. Priorities before public use include review of uncertainty, measurement comprehension and monitoring plans.
+
 Evaluate Canadian Health Measures Survey published norms for the first additional data source. Establish measurement protocol, age/sex reference groups, units, reuse terms, statistical method and how to handle missing benchmark groups. Keep comparison populations explicit, particularly for a general-population survey versus competition records. Related published norms for vertical jumping, flexibility and aerobic fitness are candidates for future investigation.
 
 ### 4. Combined lift balance dashboard

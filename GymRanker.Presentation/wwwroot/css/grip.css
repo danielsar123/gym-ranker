@@ -1,0 +1,37 @@
+nav a.grip-help { display: flex; align-self: center; font-size: .875rem; }
+.grip-stage .intro-title { font-size: clamp(3rem, 6.8vw, 6.75rem); }
+.grip-stage .mode-note a { color: #a8221b; text-decoration: underline; }
+.grip-stage .fields input { padding-right: .65rem; }
+.grip-stage .units { grid-template-columns: repeat(2, 1fr); }
+.grip-result { padding-bottom: 1.4rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.grip-result h2 + p { font-weight: 700; margin-top: .5rem; color: #ac2019; }
+.grip-bar { display: flex; gap: 4px; margin-top: 1rem; }
+.grip-bar span { flex: 1; background: #dde1e7; height: .65rem; border-radius: .3rem; }
+.grip-bar .active { background: var(--action); }
+.grip-cuts { display: grid; grid-template-columns: repeat(3,1fr); margin: .5rem 12% 0; text-align: center; font-size: .875rem; }
+.grip-guide { max-width: 64rem; padding-bottom: 3rem; line-height: 1.65; }
+.grip-guide section { padding-top: 2.5rem; }
+.grip-guide h2 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -.025em; }
+.grip-guide p { max-width: 48rem; margin-top: .9rem; color: #d2d5dc; }
+.grip-guide a { color: #ff9b94; text-decoration: underline; text-underline-offset: .2em; }
+.grip-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1.5rem; }
+.grip-tables table { border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+.grip-tables caption { font-weight: bold; font-size: 1.15rem; text-align: left; padding-bottom: .75rem; }
+.grip-tables :is(th, td) { padding: .625rem .5rem; border-bottom: 1px solid #ffffff21; }
+.grip-tables th:first-child { text-align: left; }
+.grip-tables thead { color: #cbced5; background: #1a1c21; }
+.grip-tables td:nth-child(3) { color: #ff9b94; font-weight: bold; }
+.grip-tables .selected { background: #45201f; }
+@media (max-width: 62rem) {
+    .grip-tables { grid-template-columns: 1fr; }
+    .grip-guide { max-width: 40rem; }
+}
+@media (max-width: 56rem) {
+    .grip-stage .intro-title { font-size: clamp(2.5rem, 12vw, 4rem); }
+    .grip-stage .intro-title em { display: block; }
+}
+@media (max-width: 36rem) {
+    .grip-tables :is(th, td) { padding: .625rem .15rem; font-size: clamp(.75rem, 3.55vw, .95rem); }
+    .grip-cuts { font-size: .8125rem; margin-inline: 4%; }
+    .grip-stage .card-heading { flex-wrap: wrap; gap: .6rem; }
+}
