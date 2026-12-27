@@ -61,6 +61,7 @@ public static class CalculatorConstants
     public const int MaxEventReps = 999;
     public const int MilitaryInputLength = 8;
     public const decimal MinMilitarySeconds = 0.1m;
+    public const decimal MilitarySecondsStep = 0.1m;
     public const decimal MaxMilitaryMeasurement = 999.99m;
 
     // Approved local artifacts. Manifest entries never supply paths.

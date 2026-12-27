@@ -94,7 +94,7 @@ public sealed class MilitaryComparison
     {
         "time" or "hold" => value <= 5999 && value == decimal.Truncate(value),
         "reps" => value <= MaxEventReps && value == decimal.Truncate(value),
-        "seconds" => value <= 999.9m && value == decimal.Round(value, 1),
+        "seconds" => value is >= MinMilitarySeconds and <= MaxMilitaryMeasurement && value % MilitarySecondsStep == 0,
         "m" or Kilograms => value <= MaxMilitaryMeasurement && value == decimal.Round(value, 2),
         _ => false
     };
@@ -122,7 +122,7 @@ public sealed class MilitaryComparison
         if (value > MaxMilitaryMeasurement) return false;
         if (movement.Unit == "seconds")
         {
-            value = decimal.Truncate(value / MinMilitarySeconds) * MinMilitarySeconds;
+            value = decimal.Truncate(value / MilitarySecondsStep) * MilitarySecondsStep;
             return value >= MinMilitarySeconds;
         }
         return movement.Unit is "m" or Kilograms;
