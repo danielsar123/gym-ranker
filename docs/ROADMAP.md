@@ -28,7 +28,7 @@ Implemented on the single-lift result page. Lifters choose a percentile from 1 t
 
 ### 2. Competition milestone explorer
 
-Show how common meaningful thresholds and combinations of milestones are, such as a 225 lb bench, 315 lb squat and 405 lb deadlift in one competition. Joint frequencies require eligible lifts from the same observation and consistent denominators, prepared in Gym Calculator. Publish useful explanations of cohorts and source provenance alongside interactive tools.
+The lift guides now show individual examples, including a 225 lb bench, 315 lb squat and 405 lb deadlift, with competition counts, targets and source details. A future comparison could show how often all three milestones occur in one competition. Joint frequencies require eligible lifts from the same observation and consistent denominators, prepared in Gym Calculator.
 
 ### 3. Grip strength percentile calculator
 
@@ -49,7 +49,7 @@ Investigate competition data sources and rules, dataset coverage, reuse rights a
 - **Statistical transparency.** Explain percentile semantics, repeat competition records, eligibility, denominator, minimum sample count, dataset version and population. Develop source-specific methodology pages as features mature.
 - **Data engineering.** Coordinate new distributions with Gym Calculator, establish versioned provenance and compatibility, and evaluate artifact sizes and generation performance.
 - **Engineering quality.** Add targeted statistical regression and web integration coverage as needed, validate configuration and inputs, measure cold/warm lookup latency and memory use, and keep deployment reproducible.
-- **SEO and discoverability.** Build useful, independently indexable tool pages with unique titles, descriptions, canonical URLs and substantial methodology content. Extend navigation and sitemap as stable public routes are introduced. Keep personalized calculations out of the index. Research search intent and competitor coverage before final page planning.
+- **SEO and discoverability.** The three lift calculators add weight-class tables and examples to the existing tools. Compare organic clicks and positions for the same nonbranded queries before and after indexing. Check displacement of the homepage and demand for more age coverage using the [measurement plan](SEO.md#measurement).
 - **Usability and privacy.** Maintain responsive, accessible interactions, clear units and validation, and appropriate disclosures for calculator inputs and operational telemetry.
 
 ## Military fitness comparison

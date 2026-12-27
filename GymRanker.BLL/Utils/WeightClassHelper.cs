@@ -10,6 +10,14 @@ namespace GymRanker.BLL.Utils
         private static readonly decimal[] FemaleLimits = { 47, 52, 57, 63, 69, 76, 84 };
         public const decimal LbPerKg = 2.20462m;
 
+        // Use the same boundaries as the interactive calculator, including the open-ended class.
+        public static IEnumerable<(string Key, string Label)> Classes(string sex)
+        {
+            var limits = sex == "F" ? FemaleLimits : MaleLimits;
+            foreach (var kg in limits.Append(limits[^1] + 1))
+                yield return (Bucket(kg, sex), RangeLabel(kg, sex));
+        }
+
         // Existing (unchanged) — still returns "93kg" / "120+kg" for lookups
         public static string Bucket(decimal bodyweightKg, string? sex = null, string unit = "kg")
         {

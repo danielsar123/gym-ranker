@@ -32,6 +32,30 @@ namespace GymCalculator.Presentation.Controllers
             });
         }
 
+        [HttpGet("/bench-press-percentile-calculator", Name = "BenchPercentile")]
+        public IActionResult BenchPress([FromServices] LiftStandards standards) => Guide(LiftGuide.Bench, standards);
+
+        [HttpGet("/squat-percentile-calculator", Name = "SquatPercentile")]
+        public IActionResult Squat([FromServices] LiftStandards standards) => Guide(LiftGuide.Squat, standards);
+
+        [HttpGet("/deadlift-percentile-calculator", Name = "DeadliftPercentile")]
+        public IActionResult Deadlift([FromServices] LiftStandards standards) => Guide(LiftGuide.Deadlift, standards);
+
+        private IActionResult Guide(LiftGuide lift, LiftStandards standards)
+        {
+            try
+            {
+                return View("LiftGuide", new LiftPage(lift, standards.For(lift.Key)));
+            }
+            catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
+            {
+                _logger.LogError(error, "Standards unavailable for {Lift}", lift.Key);
+                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                Response.Headers.CacheControl = "no-store";
+                return View("ReferenceUnavailable");
+            }
+        }
+
         // -----------------------------
         // 2. GLOBAL CALCULATION
         // -----------------------------

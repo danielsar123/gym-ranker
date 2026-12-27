@@ -35,8 +35,12 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
             builder.Services.AddControllersWithViews().AddApplicationPart(typeof(GripController).Assembly);
             builder.Services.AddSingleton(_snapshot.CreateReader());
             builder.Services.AddScoped<LiftAnalysisService>();
+            builder.Services.AddSingleton<LiftStandards>();
+            builder.Services.AddHealthChecks();
             builder.Services.AddFitnessReferences(referenceRoot);
             _app = builder.Build();
+            _app.UseCanonicalPublicPaths();
+            _app.MapHealthChecks("/health");
             _app.MapControllerRoute("default", "{controller=LiftStats}/{action=Create}/{id?}");
         }
 
@@ -45,6 +49,8 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
             await _app.StartAsync();
             Client.BaseAddress = new Uri(_app.Urls.Single());
         }
+
+        internal void CorruptStandardsFile() => File.AppendAllText(_snapshot.PathForAge("30-34"), " ");
 
         public async ValueTask DisposeAsync()
         {
@@ -60,8 +66,25 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     private const string Military = "/military-fitness-calculator";
     private const string TokenName = "__RequestVerificationToken";
 
+    [Fact]
+    public async Task DamagedStandardsDoNotBecomeAnIndexableErrorPage()
+    {
+        await using var invalid = new Site();
+        invalid.CorruptStandardsFile();
+        await invalid.InitializeAsync();
+        using var response = await invalid.Client.GetAsync("/bench-press-percentile-calculator", TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        AssertPrivate(html);
+        Assert.DoesNotContain("<table", html);
+    }
+
     [Theory]
     [InlineData("/")]
+    [InlineData("/bench-press-percentile-calculator")]
+    [InlineData("/squat-percentile-calculator")]
+    [InlineData("/deadlift-percentile-calculator")]
     [InlineData(Grip)]
     [InlineData(Reps)]
     [InlineData(Recruits)]
@@ -89,6 +112,36 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
             item => item.GetProperty("@type").GetString() == "WebApplication");
         Assert.Equal(url, app.GetProperty("url").GetString());
         Assert.True(app.GetProperty("isAccessibleForFree").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData("/bench-press-percentile-calculator", "Bench", "Bench press", "225")]
+    [InlineData("/squat-percentile-calculator", "Squat", "Squat", "315")]
+    [InlineData("/deadlift-percentile-calculator", "Deadlift", "Deadlift", "405")]
+    public async Task LiftGuidesOfferLinkedFormsExamplesAndPublicTables(string path, string key, string name, string pounds)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        var home = await site.Client.GetStringAsync("/", cancellation);
+        Assert.Contains($"href=\"{path}\"", home);
+        var methods = await site.Client.GetStringAsync("/methodology", cancellation);
+        Assert.Contains($"href=\"{path}#standards\"", methods);
+        var html = await site.Client.GetStringAsync(path, cancellation);
+        Assert.Contains("action=\"/LiftStats/SpecificPercentile\"", html);
+        Assert.Contains($"name=\"Lift\" value=\"{key}\"", html);
+        Assert.DoesNotContain("id=\"score-form\"", html);
+        Assert.Contains($"<span aria-current=\"page\">{name}</span>", html);
+        Assert.Contains("<caption>Men", html);
+        Assert.Contains("<td>40</td>", html);
+        Assert.Contains($"25%</strong> of 40 matching raw, tested competition results were at or below {pounds} lb", html);
+        Assert.Contains("datetime=\"2026-01-02\"", html);
+        var scripts = Regex.Matches(html, StructuredPattern);
+        Assert.Equal(2, scripts.Count);
+        using var breadcrumbs = JsonDocument.Parse(scripts[1].Groups[1].Value);
+        Assert.Equal("BreadcrumbList", breadcrumbs.RootElement.GetProperty("@type").GetString());
+        var items = breadcrumbs.RootElement.GetProperty("itemListElement");
+        Assert.Equal("https://rankmylift.com/", items[0].GetProperty("item").GetString());
+        Assert.Equal(name, items[1].GetProperty("name").GetString());
+        Assert.Equal("https://rankmylift.com" + path, items[1].GetProperty("item").GetString());
     }
 
     [Theory]
@@ -165,6 +218,6 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     }
 
     // Razor can encode the plus sign in the media type as an HTML character reference.
-    private static Match StructuredData(string html) =>
-        Regex.Match(html, """(?s)<script[^>]*type="application/ld(?:\+|&#x2B;)json"[^>]*>(.*?)</script>""");
+    private const string StructuredPattern = """(?s)<script[^>]*type="application/ld(?:\+|&#x2B;)json"[^>]*>(.*?)</script>""";
+    private static Match StructuredData(string html) => Regex.Match(html, StructuredPattern);
 }

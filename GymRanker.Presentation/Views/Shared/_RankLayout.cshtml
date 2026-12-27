@@ -14,6 +14,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="~/favicon.svg" />
+    @if ((power || grip || reps) && ViewData["CanonicalUrl"] is string && ViewData["NoIndex"] is not true)
+    {
+        <link rel="preload" as="image" href="~/images/gympic.webp" fetchpriority="high" />
+    }
     <title>@(ViewData["Title"] ?? "RankMyLift")</title>
     @if (ViewData["Description"] is string description)
     {
@@ -63,6 +68,19 @@
             }
             </script>
         }
+        @if (ViewData["Breadcrumb"] is string current)
+        {
+            <script type="application/ld+json">
+            {
+                "@@context": "https://schema.org",
+                "@@type": "BreadcrumbList",
+                "itemListElement": [
+                    { "@@type": "ListItem", "position": 1, "name": "Powerlifting", "item": "https://rankmylift.com/" },
+                    { "@@type": "ListItem", "position": 2, "name": @Json.Serialize(current), "item": @Json.Serialize(canonicalUrl) }
+                ]
+            }
+            </script>
+        }
     }
     <link rel="stylesheet" href="~/css/rank.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
@@ -87,7 +105,7 @@
                 Menu <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
             </button>
             <nav id="main-links" aria-label="Main navigation">
-                <a href="@home" aria-current="@(power ? "page" : null)">Powerlifting</a>
+                <a href="@home" aria-current="@(power ? (ViewData["Breadcrumb"] is null ? "page" : "location") : null)">Powerlifting</a>
                 <a href="@Url.RouteUrl("Grip")" aria-current="@(grip ? "page" : null)">Grip strength</a>
                 <a href="@Url.RouteUrl("Repetitions")" aria-current="@(reps ? "page" : null)">Push-ups &amp; pull-ups</a>
                 <a href="@Url.RouteUrl("Military")" aria-current="@(military ? "page" : null)">Military fitness</a>
@@ -103,6 +121,10 @@
         @if (power || grip || reps || military)
         {
             <partial name="_Explore" />
+        }
+        @if (ViewData["HomePage"] is true)
+        {
+            <partial name="~/Views/LiftStats/_FitnessPercentiles.cshtml" />
         }
     </main>
     <footer class="wrap foot">
@@ -147,7 +169,7 @@
             </details>
         }
     </footer>
-    @if (power)
+    @if (power && ViewData["Breadcrumb"] is null)
     {
         <dialog class="help" id="help" aria-labelledby="help-title">
             <div class="card-heading">

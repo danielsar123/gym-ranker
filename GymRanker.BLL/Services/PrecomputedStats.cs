@@ -216,7 +216,7 @@ namespace GymCalculator.BLL.Services
                 var model = JsonSerializer.Deserialize<PrecomputedAgeClass>(bytes, _json);
 
                 if (model == null)
-                    throw new InvalidOperationException($"Failed to deserialize: {path}");
+                    throw new InvalidDataException($"Failed to deserialize: {path}");
 
                 return model;
             });

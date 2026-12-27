@@ -30,14 +30,34 @@
     }
 
     root.querySelectorAll('[name="ranking"]').forEach(radio => radio.addEventListener("change", showMode));
+    // A copied section link must open the right form, even on a fresh visit.
+    // Only the public homepage has these links. Leave validation responses alone.
+    const modeLinks = document.querySelectorAll("a[data-mode]");
+    if (modeLinks.length) {
+        function selectMode(link) {
+            const radio = root.querySelector("#mode-" + link.dataset.mode);
+            radio.click();
+            radio.focus({ preventScroll: true });
+        }
+        function followFragment() {
+            const link = Array.from(modeLinks).find(item => item.hash === window.location.hash);
+            if (link) {
+                selectMode(link);
+                root.querySelector(link.hash).scrollIntoView();
+            }
+        }
+        modeLinks.forEach(link => link.addEventListener("click", () => selectMode(link)));
+        window.addEventListener("hashchange", followFragment);
+        followFragment();
+    }
     lift.querySelectorAll('[name="Unit"]').forEach(radio => radio.addEventListener("change", showUnit));
-    score.elements.namedItem("GlobalMetric").addEventListener("change", showMetric);
+    score?.elements.namedItem("GlobalMetric").addEventListener("change", showMetric);
 
     // Keep values when a browser restores the page from its back/forward cache.
     function sync() {
-        showMode();
+        if (score) showMode();
         showUnit();
-        showMetric();
+        if (score) showMetric();
     }
     sync();
     window.addEventListener("pageshow", sync);

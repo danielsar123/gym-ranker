@@ -98,6 +98,7 @@ The [Gym Calculator pipeline documentation](https://github.com/danielsar123/gym-
 | `LiftAnalysisService` | Scoped business service that delegates statistical queries to the shared percentile engine. |
 | `PrecomputedStats` | Singleton snapshot reader, concurrent in-memory cache, cohort resolution and ECDF lookup. |
 | `LiftTargetCalculator` | Finds the minimum qualifying weight for each whole percentile in one pass over the selected lift distribution. |
+| `LiftStandards` | Builds public weight-class tables and examples from the same curves and target calculations as the interactive form. |
 | `AgeClassHelper` and `WeightClassHelper` | Convert age and measured bodyweight into the canonical artifact keys. |
 | `PercentileSeriesResult` | Returns the percentile, observed values, cumulative percentages and metric sample count. |
 | `PercentileResultViewModel` | Carries the result, comparison metadata, chart data and sufficient-data status to the Razor view. |
@@ -285,6 +286,9 @@ The default artifact pattern is `precomputed_{ageClass}.json`. The reader substi
 | Route | Function |
 | --- | --- |
 | `GET /` | Strength percentile calculator |
+| `GET /bench-press-percentile-calculator` | Bench press calculator, competition targets and paused bench guidance |
+| `GET /squat-percentile-calculator` | Squat calculator, competition targets and depth guidance |
+| `GET /deadlift-percentile-calculator` | Deadlift calculator, competition targets and stance coverage |
 | `GET /LiftStats/SpecificPercentile` | Individual lift calculation |
 | `GET /LiftStats/GlobalPercentile` | Wilks or DOTS calculation |
 | `GET/POST /grip-strength` | Bilateral grip bands and tables |

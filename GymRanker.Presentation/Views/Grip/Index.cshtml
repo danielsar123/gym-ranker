@@ -5,8 +5,8 @@
     Layout = "~/Views/Shared/_RankLayout.cshtml";
     ViewData["Grip"] = true;
     ViewData["Title"] = Model.Result != null ? "Your grip strength comparison | RankMyLift"
-        : ViewData.ModelState.IsValid ? "Grip Strength Calculator by Age and Sex | RankMyLift" : "Check your grip readings | RankMyLift";
-    ViewData["Description"] = "Compare your best left and right hand readings with U.S. adults aged 20 and over. See grip strength medians and percentile bands by age and sex.";
+        : ViewData.ModelState.IsValid ? "Grip Strength Percentile Calculator by Age and Sex | RankMyLift" : "Check your grip readings | RankMyLift";
+    ViewData["Description"] = "Add the best reading from each hand. Compare your combined grip in kg or lb with U.S. NHANES percentile bands for adults aged 20 and older.";
     ViewData["ApplicationName"] = "Grip Strength Calculator";
     ViewData["CanonicalUrl"] = "https://rankmylift.com/grip-strength";
     string Age(int lower) => lower == 70 ? "70+" : $"{lower}–{lower + 9}";
@@ -102,7 +102,7 @@
 </div>
 <article class="wrap guide">
     <section id="reference">
-        <h2>Combined grip strength by age and sex</h2>
+        <h2>Combined grip strength percentiles by age and sex</h2>
         <p>These U.S. estimates cover 2011–2014. Each value is the sum of two hands in kilograms. The median marks the halfway point. The 25th and 75th percentiles bracket the middle half of the weighted results.</p>
         <div class="norm-tables">
         @foreach (var sex in grip.Groups.GroupBy(g => g.Sex))
@@ -126,8 +126,14 @@
     <section id="how">
         <h2>How to measure combined grip strength</h2>
         <p>NHANES examiners fitted a dynamometer to each person’s hand and gave them a practice squeeze. Participants usually stood, though some sat because of physical limitations. They squeezed as hard as possible while breathing out, alternating hands for three trials each with 60 seconds between trials on the same hand.</p>
-        <p>For example, a best left reading of 32 kg and a best right reading of 35 kg give <strong>67 kg combined</strong>. If you measured only one hand, you’ll need the other reading too. Doubling a single score assumes equal strength on both sides.</p>
         <p>Use the same device and posture when you retest. Changes in technique and equipment can affect your comparison.</p>
+    </section>
+    <section>
+        <h2>What percentile is a 67 kg grip?</h2>
+        @{ var example = grip.Compare("F", 20, 32, 35, "kg")!; }
+        <p>A best left reading of 32 kg and a best right reading of 35 kg give <strong>67 kg combined</strong>. For women aged 20–29, that falls in the following band among @example.Group.Count.ToString("N0") survey participants with usable readings.</p>
+        <p><strong>@bands[example.Quartile - 1]</strong> · The weighted median for this group was @example.Group.Median.ToString("0.0") kg. A different age group or sex can give the same score a different rank.</p>
+        <p>For a single-hand reading, measure the other hand before comparing. Doubling one score assumes equal strength on both sides.</p>
     </section>
     <section id="source">
         <h2>Who is in the comparison?</h2>

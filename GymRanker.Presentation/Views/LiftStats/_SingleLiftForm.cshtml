@@ -1,0 +1,96 @@
+@model PercentileFormViewModel
+<form id="lift-form" action="@Url.Action("SpecificPercentile", "LiftStats")" method="get"
+      aria-label="@(Model.FixedLiftLabel ?? "Single lift")" hidden="@(Model.Mode != "Specific")">
+    <input type="hidden" name="Mode" value="Specific" />
+    <div class="lift-caption">
+        <p class="mode-note">Compare within your weight class.</p>
+        <fieldset class="units switch">
+            <legend class="visually-hidden">Weight unit</legend>
+            <label><input type="radio" asp-for="Unit" id="unit-kg" value="kg" required /><span>kg</span></label>
+            <label><input type="radio" asp-for="Unit" id="unit-lb" value="lb" required /><span>lb</span></label>
+        </fieldset>
+    </div>
+    <noscript>
+        <style>#lift-form [data-unit] { display: none; }</style>
+        <p class="mode-note">Use the selected unit for both bodyweight and weight lifted.</p>
+    </noscript>
+    <span asp-validation-for="Unit"></span>
+    <div asp-validation-summary="ModelOnly" class="form-error"></div>
+    <div class="fields">
+        <div>
+            <label for="lift-sex">Sex</label>
+            <select asp-for="Sex" id="lift-sex" required aria-describedby="lift-sex-error">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+            </select>
+            <span asp-validation-for="Sex" id="lift-sex-error"></span>
+        </div>
+        <div>
+            <label for="lift-age">Age</label>
+            <div class="with-unit">
+                <input asp-for="Age" id="lift-age" type="number" inputmode="numeric" required
+                       min="8" max="100" step="1" placeholder="e.g. 24" aria-describedby="lift-age-error" />
+                <span>years</span>
+            </div>
+            <span asp-validation-for="Age" id="lift-age-error"></span>
+        </div>
+        @if (Model.FixedLiftLabel is null)
+        {
+            <div>
+                <label for="Lift">Lift</label>
+                <select asp-for="Lift" required aria-describedby="lift-error">
+                    <option value="Bench">Bench press</option>
+                    <option value="Squat">Squat</option>
+                    <option value="Deadlift">Deadlift</option>
+                </select>
+                <span asp-validation-for="Lift" id="lift-error"></span>
+            </div>
+        }
+        else
+        {
+            <input type="hidden" asp-for="Lift" />
+        }
+        <div>
+            <label for="Bodyweight">Bodyweight</label>
+            <div class="with-unit">
+                <input asp-for="Bodyweight" type="number" inputmode="decimal" required min="30" max="700" step="any"
+                       placeholder="e.g. 85" aria-describedby="bw-unit bw-error" />
+                <span id="bw-unit" data-unit>@Model.Unit</span>
+            </div>
+            <span asp-validation-for="Bodyweight" id="bw-error"></span>
+        </div>
+        <div class="@(Model.FixedLiftLabel is null ? "full-row" : null)">
+            <label for="LiftValue">@(Model.FixedLiftLabel ?? "Weight lifted")</label>
+            <div class="with-unit">
+                <input asp-for="LiftValue" type="number" inputmode="decimal" required min="20" max="1200" step="any"
+                       placeholder="e.g. 112.5" aria-describedby="lift-unit weight-error" />
+                <span id="lift-unit" data-unit>@Model.Unit</span>
+            </div>
+            <span asp-validation-for="LiftValue" id="weight-error"></span>
+        </div>
+        <div>
+            <label for="Tested">Drug testing</label>
+            <select asp-for="Tested" required aria-describedby="tested-error">
+                <option value="Tested">Tested</option>
+                <option value="Untested">Untested</option>
+            </select>
+            <span asp-validation-for="Tested" id="tested-error"></span>
+        </div>
+        <div>
+            <label for="Equipment">Equipment</label>
+            <select asp-for="Equipment" required aria-describedby="equipment-error">
+                <option value="All">All equipment</option>
+                <option value="Raw">Raw</option>
+                <option value="Single-ply">Single-ply</option>
+                <option value="Multi-ply">Multi-ply</option>
+            </select>
+            <span asp-validation-for="Equipment" id="equipment-error"></span>
+        </div>
+    </div>
+    <button class="primary" type="submit">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19v-6m7 6V5m7 14V9" stroke-width="3.5" />
+        </svg>
+        Calculate percentile
+    </button>
+</form>

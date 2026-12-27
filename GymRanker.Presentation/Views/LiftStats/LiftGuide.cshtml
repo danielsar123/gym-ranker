@@ -1,0 +1,97 @@
+@using System.Globalization
+@model LiftPage
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    var lift = Model.Guide;
+    var standards = Model.Standards;
+    var name = CultureInfo.InvariantCulture.TextInfo.ToTitleCase(lift.Name);
+    var toolName = $"{name} Percentile Calculator";
+    ViewData["Title"] = $"{toolName} by Age & Bodyweight | RankMyLift";
+    ViewData["Description"] = lift.Description;
+    ViewData["CanonicalUrl"] = "https://rankmylift.com" + Url.RouteUrl(lift.Route);
+    ViewData["ApplicationName"] = toolName;
+    ViewData["Breadcrumb"] = lift.Name;
+    var form = new PercentileFormViewModel
+    {
+        Mode = "Specific", Unit = "kg", Lift = lift.Key, FixedLiftLabel = lift.Name,
+        Equipment = "Raw", Tested = "Tested"
+    };
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/standards.css" asp-append-version="true" />
+}
+<div class="gym-stage lift-guide">
+    <div class="wrap calculator-layout">
+        <header class="intro">
+            <nav class="crumbs" aria-label="Breadcrumb">
+                <a href="@Url.Content("~/")">Powerlifting</a><span aria-hidden="true">/</span><span aria-current="page">@lift.Name</span>
+            </nav>
+            <h1 class="intro-title">@lift.Name <em>percentile</em> calculator</h1>
+            <p class="lead">Compare your best single with @lift.Name.ToLowerInvariant() competition results for your age, sex and bodyweight. Pick a percentile to see the weight you’d need to reach it.</p>
+            <a class="intro-link" href="#standards">See @lift.Name.ToLowerInvariant() standards by weight class ↓</a>
+        </header>
+        <section class="panel calculator" id="calculator" aria-labelledby="form-title">
+            <h2 id="form-title">Find your percentile</h2>
+            <partial name="_SingleLiftForm" model="form" />
+        </section>
+    </div>
+</div>
+<article class="wrap standards" id="standards">
+    <header>
+        <span class="eyebrow">Raw · Tested · Ages 30–34</span>
+        <h2>@lift.Name standards by weight class</h2>
+        <p>These tables show the lightest loads that reach each percentile in one age group. A 50th percentile target reaches the middle of the recorded results. Use the <a href="#calculator">calculator</a> for a different age, testing category or equipment.</p>
+    </header>
+    @if (standards.Rows.Count > 0)
+    {
+        <div class="loads">
+            @foreach (var table in standards.Rows.GroupBy(row => row.Sex))
+            {
+                <table>
+                    <caption>@(table.Key == "M" ? "Men" : "Women") · @lift.Name.ToLowerInvariant() targets</caption>
+                    <thead><tr><th scope="col">Class<br /> (kg)</th><th scope="col">50th</th><th scope="col">75th</th><th scope="col">90th</th><th scope="col">Results</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in table)
+                        {
+                            <tr>
+                                <th scope="row">@row.Band.Replace(" kg", "")</th>
+                                @foreach (var weight in new[] { row.P50, row.P75, row.P90 })
+                                {
+                                    <td>@weight.Kg.ToString("0.#") kg<small>@weight.Lb.ToString("0") lb</small></td>
+                                }
+                                <td>@row.Count.ToString("N0")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+        <p class="source-line">Bodyweight classes include the upper limit. The lower limit is excluded. Targets round up independently to 2.5 kg or 5 lb, so the two loads can differ slightly. Groups with fewer than 30 results are omitted.</p>
+    }
+    else
+    {
+        <p>There are too few results to show targets for these groups. Try another age group in the calculator.</p>
+    }
+
+    <div class="standard-notes">
+        <section>
+            <h2>@lift.Question</h2>
+            <p>@lift.Answer</p>
+            <p>Meet rules vary. See the <a href="https://www.powerlifting.sport/rules/codes/info/technical-rules">IPF technical rules</a> for one federation’s requirements.</p>
+        </section>
+        @foreach (var example in standards.Examples)
+        {
+            <section>
+                <h2>What percentile is a @example.LiftLb lb @lift.Name.ToLowerInvariant()?</h2>
+                <p>For a 32-year-old @(example.Sex == "M" ? "man" : "woman") weighing @example.BodyweightKg kg, <strong>@example.Rank.ToString("0.##")%</strong> of @example.Count.ToString("N0") matching raw, tested competition results were at or below @example.LiftLb lb. The 75th percentile target for that group is @example.TargetLb.ToString("0") lb.</p>
+            </section>
+        }
+    </div>
+    <p class="source-line">Source data from <a href="https://www.openpowerlifting.org/">OpenPowerlifting</a>@if (standards.ExportDate is DateOnly date)
+        {<text>, exported <time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</time></text>}.
+        Each observation represents a competition result. Repeat lifters can appear more than once. These ranks describe competitors and do not estimate your standing among all adults. <a href="@Url.RouteUrl("Methodology")#targets-heading">How targets are calculated</a></p>
+</article>
+<partial name="_LiftLinks" model="lift.Key" />
+@section Scripts {
+    <script src="~/js/percentile-form.js" asp-append-version="true" defer></script>
+}

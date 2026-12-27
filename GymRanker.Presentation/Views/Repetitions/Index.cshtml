@@ -6,12 +6,12 @@
     ViewData["Repetitions"] = true;
     var study = Model.Study;
     var result = Model.Pft != null || Model.Recruit != null;
-    var title = study ? "Push-Up and Pull-Up Benchmarks for Norwegian Recruits" : "USMC PFT Push-Up and Pull-Up Calculator by Age and Sex";
+    var title = study ? "Push-Up and Pull-Up Percentiles for Norwegian Recruits" : "USMC PFT Push-Up and Pull-Up Calculator by Age and Sex";
     ViewData["ApplicationName"] = title;
     ViewData["CanonicalUrl"] = "https://rankmylift.com/push-up-pull-up-calculator" + (study ? "/recruits" : "");
     ViewData["Title"] = (result ? "Your rep comparison" : ViewData.ModelState.IsValid ? title : "Check your rep counts") + " | RankMyLift";
     ViewData["Description"] = study
-        ? "Compare continuous push-ups or overhand pull-ups with published medians and quartiles from Norwegian military recruits. See how each test was performed."
+        ? "Compare continuous push-ups and overhand pull-ups with the 25th, 50th and 75th percentiles for young Norwegian recruits. Check the test rules and study years."
         : "Compare USMC two-minute push-ups and untimed pull-ups. Check event points, minimum reps and how many more you need to improve your score.";
 }
 @section Styles {
@@ -89,7 +89,7 @@
     @if (study)
     {
         <section id="reference">
-            <h2>How many reps did recruits complete?</h2>
+            <h2>Push-up and pull-up percentiles for Norwegian recruits</h2>
             <p>The middle half of recorded results falls between the 25th and 75th percentile cutoffs. The two tests come from different years and groups of recruits.</p>
             <div class="norm-tables">
                 @foreach (var push in new[] { true, false })
@@ -108,6 +108,7 @@
                 }
             </div>
             <p>For example, @(benchmarks.Recruits.Single(g => g.Sex == "M").Pull.Median) overhand pull-ups matched the men’s median in 2020. Among women that year, 72% recorded zero vertical pull-ups. Many results can share one count.</p>
+            <p><strong>Can I get an exact percentile?</strong> The study gives three cutoffs per group. A result between the median and the 75th percentile could fall anywhere in that interval. The comparison reports the cutoffs you reach and keeps ties visible.</p>
         </section>
         <section id="how">
             <h2>How the recruits were tested</h2>
