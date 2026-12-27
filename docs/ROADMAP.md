@@ -20,6 +20,8 @@ The five highest-ranked concepts form the proposed feature sequence. Scores and 
 
 ## Feature progress
 
+The [push-up and pull-up prototypes](PUSH-PULL.md) compare event scores under Marine Corps standards and observed quartiles from a Norwegian conscript study. Broader age-specific population rankings require further evidence.
+
 ### 1. Target percentile calculator
 
 Implemented on the single-lift result page. Lifters choose a percentile from 1 to 100 to see a target weight and how much more they need to lift. Targets round up automatically to a multiple of 2.5 kg or 5 lb. The chart marks that weight in the same comparison group as the original lift.

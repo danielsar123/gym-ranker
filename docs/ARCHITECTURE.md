@@ -47,6 +47,8 @@ The public privacy notice and earlier project conversations identify Azure hosti
 
 ## Frontend and SEO
 
+The [repetition calculators](PUSH-PULL.md) use published scoring rules and selected research thresholds in the BLL. Their public GET routes serve distinct reference tables, while private POST responses calculate a result for the selected protocol. These small references are independent of the competition snapshot.
+
 - `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
 - `Create.cshtml` and `Result.cshtml` implement input and result experiences. The `_LiftTarget.cshtml` partial renders the initial target. `lift-target.js` handles changes independently of Chart.js and sends a `targetchange` event to `ecdf-chart.js`.
 - `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.

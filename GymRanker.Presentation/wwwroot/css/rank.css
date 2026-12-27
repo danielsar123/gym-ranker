@@ -207,6 +207,8 @@ nav button .icon { width: 1.125rem; height: 1.125rem; }
 }
 .intro-title em { display: block; color: var(--red); }
 .lead { max-width: 26rem; color: #e3e4e7; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
+.rep-link { display: inline-block; margin-top: 1rem; text-decoration: underline; text-underline-offset: .25em; }
+.rep-link:hover { color: #ff9b94; }
 .panel, .help {
     background: #fff;
     color: var(--ink);
