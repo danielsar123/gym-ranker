@@ -1,0 +1,8 @@
+{
+  "SchemaVersion": 1,
+  "Dataset": "GripStrength",
+  "ArtifactSha256": {
+    "grip-v1.json": "0F2D649158D992EEE8856F6B5DFC5C3F373760B23D668027298563CA436B22E6"
+  },
+  "SurveyAdultCount": 10907
+}

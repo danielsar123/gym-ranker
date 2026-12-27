@@ -1,0 +1,110 @@
+.military { --soft: #b9bec8; --edge: #34373e; --ring: #ffa39a; background: #101114; }
+.intro-tests { position: relative; isolation: isolate; padding-block: 2.75rem 2.25rem; }
+.intro-tests::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background: url("../images/contours.svg") right center / 48rem auto no-repeat;
+    mask-image: linear-gradient(to left, #000b, transparent 55%);
+}
+.intro-tests h1 {
+    font: italic 700 clamp(3.2rem, 5.8vw, 5.6rem)/1 var(--display);
+    text-transform: uppercase; letter-spacing: -.018em; margin: .85rem 0;
+}
+.intro-tests em { color: var(--red); }
+.intro-tests p:last-child { color: #d5d8de; max-width: 42rem; font-size: 1.07rem; }
+.match-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: clamp(2rem,4vw,4rem); align-items: start; }
+.test-form { --ring: #1a68c5; padding: clamp(1.25rem,2.3vw,2rem); }
+.military :is(#inputs,#comparison,#protocols,#sources,dl div) { scroll-margin-top: 1.5rem; }
+.military a, .test-form .card-heading button { text-decoration: underline; text-underline-offset: .2em; }
+.test-form a, .test-form .card-heading button { color: #a9261e; font-weight: 700; }
+.test-form .card-heading :is(a,button) { font-size: .85rem; min-height: 2rem; display: flex; align-items: center; }
+.test-form .card-heading { flex-wrap: wrap; gap: .45rem; }
+.test-form .mode-note { margin: .6rem 0 1rem; font-size: .9rem; }
+.table-choice legend { margin-bottom: .45rem; font-size: .875rem; font-weight: bold; }
+.table-choice span { min-height: 2.375rem; }
+.test-form .fields { margin-top: 1.1rem; gap: .9rem 1rem; }
+.test-form input[type=text] {
+    border: 1px solid var(--line); border-radius: .625rem; min-height: 2.85rem;
+    background: white; width: 100%; padding: .6rem 4rem .6rem .8rem; font-variant-numeric: tabular-nums;
+}
+.test-form input[type=text]:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
+.test-form input[aria-invalid=true] { border-color: #ac211b; }
+.test-form label { line-height: 1.3; }
+.special { border-top: 1px solid #dbdfe6; margin-top: 1.25rem; }
+.special summary { padding-top: 1rem; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.test-form .primary { margin-top: 1.15rem; }
+.lineup { padding-top: .25rem; }
+.lineup h2, .test-guide h2 { font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1.15; letter-spacing: -.04em; }
+.lineup .eyebrow { margin-bottom: .65rem; }
+.lineup > p:where(:not(.eyebrow)) { color: var(--soft); margin: .65rem 0; font-size: .95rem; }
+.lineup .country:first-of-type { margin-top: 1.35rem; }
+.lineup .scope { font-size: .875rem; margin-top: 1.25rem; }
+.lineup a, .test-guide a { color: #ffa098; }
+.lineup a:hover, .test-guide a:hover { color: white; }
+.country { background: #1b1d22; border: 1px solid var(--edge); border-radius: 1rem; margin-top: .8rem; }
+.country summary {
+    padding: 1.15rem 1.25rem; display: grid; cursor: pointer; align-items: center;
+    grid-template-columns: auto 1fr auto auto; gap: 1rem; list-style: none; border-radius: inherit;
+}
+.country summary::-webkit-details-marker { display: none; }
+.country summary:hover { background: #24262c; }
+.nation {
+    font: italic 700 1.5rem/1 var(--display); background: #2c3039; color: #e1e4ea;
+    width: 2.85rem; height: 2.85rem; display: grid; place-items: center; border-radius: .65rem;
+}
+.service { display: grid; gap: .12rem; }
+.service strong { font-size: .85rem; margin-top: .15rem; text-wrap: balance; }
+.lineup h2 + p { text-wrap: balance; }
+.service b { font-size: 1.125rem; letter-spacing: -.025em; }
+.service span, .count, .verdict small { color: var(--soft); font-size: .84rem; line-height: 1.4; font-weight: 400; }
+.verdict { display: grid; text-align: right; font-weight: 700; font-size: .9rem; }
+.Met { color: #79e2b0; }
+.Short { color: #ffac98; }
+.Incomplete { color: #d4d8e2; }
+.country .icon { color: #b7bdc9; width: 1rem; }
+.country[open] .icon { transform: rotate(180deg); }
+.test-info { border-top: 1px solid var(--edge); padding: 1rem 1.25rem; color: #d5d9e0; font-size: .875rem; }
+.test-info table { border-collapse: collapse; width: 100%; margin-block: .85rem; text-align: right; font-variant-numeric: tabular-nums; }
+.test-info tr { border-bottom: 1px solid var(--edge); }
+.test-info :is(th,td) { padding: .65rem .25rem; }
+.test-info th:first-child { text-align: left; padding-left: 0; }
+.test-info th a { color: #fff; font-weight: 500; text-decoration-color: #888; }
+.test-info table + p { margin-bottom: .85rem; }
+.test-guide { padding: 3rem 0; }
+.test-guide section { border-top: 1px solid var(--edge); padding-block: 2rem; }
+.test-guide p { color: #cbd0d9; margin: 1rem 0; max-width: 50rem; line-height: 1.65; }
+.test-guide dl { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.25rem 3rem; margin-top: 2rem; }
+.test-guide dt { font-weight: bold; }
+.test-guide dd { margin: .35rem 0 0; color: var(--soft); font-size: .9375rem; }
+.test-guide dl div:target { outline: 2px solid var(--red); outline-offset: .4rem; }
+@media(max-width: 66rem) {
+    .match-grid { gap: 1.6rem; }
+    .country summary { padding: 1rem; gap: .75rem; }
+}
+@media(max-width: 57rem) {
+    .military .wrap { max-width: 39rem; }
+    .match-grid, .test-guide dl { grid-template-columns: minmax(0,1fr); }
+    .intro-tests { padding-block: 2rem 1.5rem; }
+    .intro-tests h1 { font-size: clamp(3.1rem,11vw,4.25rem); }
+    .intro-tests em { display: block; }
+    .intro-tests p:last-child { font-size: 1rem; }
+}
+@media(max-width: 36rem) {
+    .country summary { gap: .55rem; padding: 1rem .8rem; }
+    .service b { font-size: 1rem; }
+    .service span, .count, .verdict, .verdict small { font-size: .78rem; }
+    .nation { font-size: 1.15rem; width: 2rem; height: 2.3rem; }
+    .test-info { padding: .8rem; }
+    .test-info table { font-size: .78rem; }
+    .test-info :is(th,td) { padding-inline: .18rem; }
+    .test-form .fields { gap: .85rem .7rem; }
+    .test-form input[type=text] { padding-inline: .65rem 3.3rem; }
+    .test-form .with-unit span { right: .55rem; font-size: .75rem; }
+    .test-form .fields > div { display: flex; flex-direction: column; }
+    .test-form .fields label { flex: 1; }
+    .test-guide { padding-block: 1.5rem; }
+}
+@media(max-width: 25rem) {
+    .country .nation { display: none; }
+    .country summary { grid-template-columns: 1fr auto auto; }
+    .intro-tests h1 { font-size: 2.55rem; }
+}

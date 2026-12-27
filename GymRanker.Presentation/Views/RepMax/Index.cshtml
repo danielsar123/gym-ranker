@@ -1,0 +1,179 @@
+@using System.Globalization
+@using GymCalculator.BLL.Services
+@model RepMaxForm
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    var result = Model.Result;
+    var invalid = !ViewData.ModelState.IsValid;
+    var repRange = $"{CalculatorConstants.MinSetReps}–{CalculatorConstants.MaxSetReps}";
+    var weightStep = CalculatorConstants.SetWeightStep.ToString(CultureInfo.InvariantCulture);
+    var minWeight = CalculatorConstants.MinSetWeight.ToString(CultureInfo.InvariantCulture);
+    ViewData["Title"] = invalid ? "Check your set | RankMyLift" : result is null
+        ? "One-Rep Max Calculator (1RM) & Rep Max Chart | RankMyLift"
+        : "Your rep max results | RankMyLift";
+    ViewData["Description"] = $"Estimate your one-rep max from a set of {repRange} reps in kg or lb. See a rep max chart for the same lift and estimate how many reps you could do at another weight.";
+    ViewData["ApplicationName"] = "One-Rep Max Calculator";
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + CalculatorConstants.RepMaxPath;
+
+    var chart = result ?? new RepMaxEstimate(80m, 5);
+    var unit = result is null ? CalculatorConstants.Kilograms : Model.Unit;
+    var single = chart.Reps == 1;
+    string Load(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture) + " " + unit;
+    string SetReps(int count) => count == 1 ? "1 rep" : $"{count} reps";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/standards.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/rep-max.css" asp-append-version="true" />
+}
+<div class="gym-stage max-stage" id="estimate">
+    <div class="wrap calculator-layout">
+        @if (result is null)
+        {
+            <header class="intro">
+                <h1>
+                    <span class="eyebrow">Strength tools · 1RM</span>
+                    <span class="intro-title">One-rep max <em>calculator</em></span>
+                </h1>
+                <p class="lead">Estimate the heaviest weight you could lift once. See how your bench press, squat or deadlift changes from @CalculatorConstants.MinSetReps to @CalculatorConstants.MaxSetReps reps.</p>
+                <a class="intro-link" href="#rep-chart">See an example set ↓</a>
+            </header>
+        }
+        else
+        {
+            <header class="intro" id="max-result" tabindex="-1">
+                <h1>
+                    <span class="eyebrow">@(single ? "Your recorded single" : "Your estimated one-rep max")</span>
+                    <span class="intro-title">@Load(result.OneRepMax)</span>
+                </h1>
+                <p class="lead">@(single ? "We used the single you entered as your 1RM." : $"Based on {Load(result.Weight)} for {SetReps(result.Reps)} using the Brzycki formula.")</p>
+                @if (result.TargetWeight is decimal target)
+                {
+                    <div class="max-comparison">
+                        @if (result.TargetReps is int count)
+                        {
+                            <p>At @Load(target)</p>
+                            <strong>About @SetReps(count)</strong>
+                        }
+                        else if (target > result.OneRepMax)
+                        {
+                            <strong>Above the estimated range</strong>
+                            <p>@Load(target) exceeds the chart’s one-rep weight. There’s no rep estimate at this weight.</p>
+                        }
+                        else
+                        {
+                            <strong>Below your @(CalculatorConstants.MaxSetReps)-rep weight</strong>
+                            <p>@Load(target) is outside the chart. We don’t predict sets longer than @CalculatorConstants.MaxSetReps reps.</p>
+                        }
+                    </div>
+                }
+                <a class="intro-link" href="#rep-chart">See your @repRange rep chart ↓</a>
+                <p class="max-caution">Estimates vary by lift and lifter. They can’t tell you what weight is safe to attempt.</p>
+            </header>
+        }
+        <section class="panel calculator" aria-labelledby="set-title">
+            <form method="post" asp-action="Calculate" asp-fragment="estimate">
+                <div class="card-heading">
+                    <h2 id="set-title">@(result is null ? "Enter your set" : "Try another set")</h2>
+                    <fieldset class="units switch">
+                        <legend class="visually-hidden">Unit for both weights</legend>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Kilograms" id="kg" required /><span>kg</span></label>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Pounds" id="lb" required /><span>lb</span></label>
+                    </fieldset>
+                </div>
+                <span asp-validation-for="Unit"></span>
+                <p class="mode-note">Use a recent hard set with consistent form. Include the bar in the total weight.</p>
+                @if (invalid)
+                {
+                    <div asp-validation-summary="All" role="alert" tabindex="-1" autofocus></div>
+                }
+                <div class="fields">
+                    <div>
+                        <label asp-for="Weight">Weight lifted</label>
+                        <input asp-for="Weight" type="number" min="@minWeight" max="@CalculatorConstants.MaxSetWeight" step="@weightStep"
+                               inputmode="decimal" required placeholder="e.g. 80" aria-describedby="weight-error" />
+                        <span asp-validation-for="Weight" id="weight-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Reps">Reps (@repRange)</label>
+                        <div class="with-unit">
+                            <input asp-for="Reps" type="number" min="@CalculatorConstants.MinSetReps" max="@CalculatorConstants.MaxSetReps" step="1"
+                                   inputmode="numeric" required placeholder="e.g. 5" aria-describedby="reps-error" />
+                            <span>reps</span>
+                        </div>
+                        <span asp-validation-for="Reps" id="reps-error"></span>
+                    </div>
+                    <div class="full-row">
+                        <label asp-for="TargetWeight">Another weight (optional)</label>
+                        <input asp-for="TargetWeight" type="number" min="@minWeight" max="@CalculatorConstants.MaxSetWeight" step="@weightStep"
+                               inputmode="decimal" placeholder="e.g. 85" aria-describedby="target-help target-error" />
+                        <span asp-validation-for="TargetWeight" id="target-error"></span>
+                        <p id="target-help">Estimate how many reps you could do at this weight in the same lift.</p>
+                    </div>
+                </div>
+                <button class="primary" type="submit">Calculate rep max</button>
+            </form>
+            @if (result is not null)
+            {
+                var note = $"{Load(result.Weight)} × {SetReps(result.Reps)}\n"
+                    + (single ? "Recorded single" : "Estimated 1RM (Brzycki)") + $" · {Load(result.OneRepMax)}";
+                if (result.TargetReps is int reps && result.TargetWeight is decimal other)
+                    note += $"\nEstimated {SetReps(reps)} at {Load(other)}";
+                <partial name="_ResultNote" model="note" />
+            }
+        </section>
+    </div>
+</div>
+<article class="wrap guide max-guide">
+    <section id="rep-chart" aria-labelledby="chart-title">
+        <h2 id="chart-title">@(result is null ? "Example rep max chart" : "Your rep max chart")</h2>
+        <p>@(result is null ? $"For example, lifting {Load(chart.Weight)} for {SetReps(chart.Reps)} gives an estimated 1RM of about {Load(chart.OneRepMax)}." : "The highlighted row shows your set. Other rows estimate the heaviest weight for each rep count.")</p>
+        <table>
+            <caption class="visually-hidden">Rep max estimates from @Load(chart.Weight) for @SetReps(chart.Reps)</caption>
+            <thead>
+                <tr><th scope="col">Reps</th><th scope="col">% of 1RM</th><th scope="col">Weight</th></tr>
+            </thead>
+            <tbody>
+                @for (var i = CalculatorConstants.MinSetReps; i <= CalculatorConstants.MaxSetReps; i++)
+                {
+                    var percent = RepMaxEstimate.Fraction(i) * 100m;
+                    <tr class="@(i == chart.Reps ? "set-row" : null)">
+                        <th scope="row">@i @if (i == chart.Reps) { <small>@(result is null ? "Example" : "Your set")</small> }</th>
+                        <td>
+                            <svg viewBox="0 0 100 5" aria-hidden="true">
+                                <rect width="100" height="5" rx="2.5" />
+                                <rect width="@percent.ToString(CultureInfo.InvariantCulture)" height="5" rx="2.5" />
+                            </svg>
+                            <span>@percent.ToString("0.##", CultureInfo.InvariantCulture)%</span>
+                        </td>
+                        <td>@Load(chart.LoadFor(i))</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </section>
+    <div>
+        <section id="formula">
+            <h2>How the estimate works</h2>
+            <p>We use the <a href="https://brzycki.scholar.princeton.edu/publications/strength-testing-%E2%80%93-predicting-one-rep-max-reps-fatigue">Brzycki equation</a> for a single exercise.</p>
+            <p class="max-formula">1RM = weight ÷ (@CalculatorConstants.BrzyckiIntercept.ToString(CultureInfo.InvariantCulture) − @CalculatorConstants.BrzyckiSlope.ToString(CultureInfo.InvariantCulture) × reps)</p>
+            @if (single)
+            {
+                <p>For one rep the divisor is 1, so your single stays unchanged.</p>
+            }
+            else
+            {
+                <p>For @SetReps(chart.Reps), divide @Load(chart.Weight) by @RepMaxEstimate.Fraction(chart.Reps).ToString("0.####", CultureInfo.InvariantCulture) to get about @Load(chart.OneRepMax).</p>
+            }
+            <p>We round the estimated single to the nearest @CalculatorConstants.OneRepStep.ToString(CultureInfo.InvariantCulture) @unit. For light weights we round up if needed to keep it at least as heavy as the two-rep estimate. We keep a recorded single exactly as entered.</p>
+            <p>The other rows use the unrounded calculation and show up to @CalculatorConstants.SetWeightDecimals decimal places to match your inputs. Actual performance can vary.</p>
+            <p>For another weight, we find the highest rep count in the chart that still covers that weight. We only estimate reps within the chart’s range.</p>
+        </section>
+        <section>
+            <h2>How accurate is a one-rep max calculator?</h2>
+            <p>The estimate assumes you completed as many clean reps as you could. Stopping early can make it too low. If you have several recorded sets, prefer a shorter hard set.</p>
+            <p>In a <a href="https://pubmed.ncbi.nlm.nih.gov/16937972/">study of 70 adults</a>, five-rep sets predicted bench and leg press strength better than sets of 10 or 20. We cap this tool at @CalculatorConstants.MaxSetReps reps. A <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10933212/">review of 269 studies</a> found variation between people and exercises.</p>
+            <p>For a <a href="@Url.Content("~/")#lift-form">competition percentile</a>, use a single you’ve completed. This calculator doesn’t rank estimated lifts.</p>
+        </section>
+    </div>
+</article>
+<partial name="~/Views/LiftStats/_LiftLinks.cshtml" model="string.Empty" />

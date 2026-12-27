@@ -28,7 +28,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
-    <None Update="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

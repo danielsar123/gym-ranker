@@ -1,0 +1,8 @@
+{
+  "SchemaVersion": 1,
+  "Dataset": "Military",
+  "ArtifactSha256": {
+    "military-v1.json": "551FF8FC6821633D3B30A8A8B833FBCB55AB1EFC57175F137E1FDC953A997FCA"
+  },
+  "Credit": "Basado en datos de la Agencia Estatal Bolet\u00EDn Oficial del Estado (https://www.boe.es)."
+}

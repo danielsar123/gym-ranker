@@ -1,0 +1,4 @@
+/* Show both calculation modes and omit unit suffixes that cannot update. */
+.mode-switch, #lift-form [data-unit] { display: none; }
+#calculator form[hidden] { display: block !important; }
+#score-form ~ #lift-form { margin-top: 2rem; }

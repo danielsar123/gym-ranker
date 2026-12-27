@@ -1,0 +1,33 @@
+{
+  "Version": "norwegian-recruits-v1",
+  "Source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10100210/#sms14238-fig-0004",
+  "Credit": "Anders Aandstad\u2019s study of Norwegian conscripts (2023), \u00A9 2022 the author. RankMyLift adapted figure 4A and 4C to compare 2016 push-ups and 2020 vertical pull-ups. CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).",
+  "Groups": [
+    {
+      "Sex": "M",
+      "Push": {
+        "Lower": 19,
+        "Median": 27,
+        "Upper": 35
+      },
+      "Pull": {
+        "Lower": 4,
+        "Median": 8,
+        "Upper": 12
+      }
+    },
+    {
+      "Sex": "F",
+      "Push": {
+        "Lower": 3,
+        "Median": 10,
+        "Upper": 16
+      },
+      "Pull": {
+        "Lower": 0,
+        "Median": 0,
+        "Upper": 1
+      }
+    }
+  ]
+}

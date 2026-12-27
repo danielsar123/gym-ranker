@@ -1,10 +1,14 @@
 ﻿using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.BLL.Utils;
+using GymRanker.Presentation;
+using GymRanker.Presentation.Controllers;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymCalculator.Presentation.Controllers
 {
+    [ExpiredForm]
     public class LiftStatsController : Controller
     {
         private readonly LiftAnalysisService _service;
@@ -19,30 +23,49 @@ namespace GymCalculator.Presentation.Controllers
         // -----------------------------
         // 1. INITIAL FORM LOAD
         // -----------------------------
-        [HttpGet]
+        [AcceptVerbs("GET", "HEAD")]
         public IActionResult Create()
         {
             return View(new PercentileFormViewModel
             {
                 Mode = "Global",
-                Unit = "kg",
+                Unit = CalculatorConstants.Kilograms,
                 Tested = "Tested",
                 Equipment = "All",
                 GlobalMetric = "Wilks"
             });
         }
 
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.BenchPath, Name = "BenchPercentile")]
+        public IActionResult BenchPress([FromServices] LiftStandards standards) => Guide(LiftGuide.Bench, standards);
+
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.SquatPath, Name = "SquatPercentile")]
+        public IActionResult Squat([FromServices] LiftStandards standards) => Guide(LiftGuide.Squat, standards);
+
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.DeadliftPath, Name = "DeadliftPercentile")]
+        public IActionResult Deadlift([FromServices] LiftStandards standards) => Guide(LiftGuide.Deadlift, standards);
+
+        private IActionResult Guide(LiftGuide lift, LiftStandards standards)
+        {
+            var table = ReferenceServices.Load(() => standards.For(lift.Key));
+            return View("LiftGuide", new LiftPage(lift, table));
+        }
+
         // -----------------------------
         // 2. GLOBAL CALCULATION
         // -----------------------------
+        // New submissions use form fields only. Keep GET for previously saved result links.
+        [HttpPost]
+        [ActionName(nameof(GlobalPercentile))]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult SubmitGlobal([FromForm] GlobalProfileDto dto) => GlobalPercentile(dto);
+
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult GlobalPercentile([FromQuery] GlobalProfileDto dto)
         {
-            _logger.LogInformation("Global percentile requested. Sex={Sex}, Age={Age}, Metric={Metric}, Value={Value}",
-                dto.Sex,
-                dto.Age,
-                dto.GlobalMetric,
-                dto.GlobalValue); 
+            _logger.LogInformation("Global percentile requested.");
 
             if (!ModelState.IsValid)
             {
@@ -50,7 +73,9 @@ namespace GymCalculator.Presentation.Controllers
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
+            var score = (double)dto.GlobalValue!.Value;
+            var result = ReferenceServices.Load(() =>
+                _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, score));
 
             bool hasReliableData = result.HasReliableData;
             var vm = new PercentileResultViewModel
@@ -66,7 +91,7 @@ namespace GymCalculator.Presentation.Controllers
                 GlobalMetric = dto.GlobalMetric,
                 SeriesValues = result.Values,
                 SeriesPcts = result.Pcts,
-                UserX = (double)dto.GlobalValue.Value,
+                UserX = score,
                 XLabel = dto.GlobalMetric
             };
 
@@ -76,18 +101,17 @@ namespace GymCalculator.Presentation.Controllers
         // -----------------------------
         // 3. SPECIFIC CALCULATION
         // -----------------------------
+        [HttpPost]
+        [ActionName(nameof(SpecificPercentile))]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult SubmitSpecific([FromForm] SpecificProfileDto dto) => SpecificPercentile(dto);
+
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult SpecificPercentile([FromQuery] SpecificProfileDto dto)
         {
-            _logger.LogInformation("Specific percentile requested. Sex={Sex}, Age={Age}, Bodyweight={BW}, LiftValue={Value}, Unit={Unit}, Equipment={Equipment}, Lift={Lift}, Tested={Tested}",
-                dto.Sex,
-                dto.Age,
-                dto.Bodyweight,
-                dto.LiftValue,
-                dto.Unit,
-                dto.Equipment,
-                dto.Lift,
-                dto.Tested); 
+            _logger.LogInformation("Specific percentile requested.");
 
             if (!ModelState.IsValid)
             {
@@ -95,15 +119,15 @@ namespace GymCalculator.Presentation.Controllers
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            var unitsPerKg = dto.Unit == "lb" ? WeightClassHelper.LbPerKg : 1m;
+            var unitsPerKg = CalculatorConstants.UnitsPerKg(dto.Unit);
             var bwKg = dto.Bodyweight!.Value / unitsPerKg;
             var liftKg = dto.LiftValue!.Value / unitsPerKg;
 
-            var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
+            var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex);
             var weightClassLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
 
-            var result = _service.ComputeLift(
-                ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
+            var result = ReferenceServices.Load(() => _service.ComputeLift(
+                ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg));
 
             bool hasReliableData = result.HasReliableData;
 
@@ -143,7 +167,7 @@ namespace GymCalculator.Presentation.Controllers
             Age = dto.Age,
             GlobalMetric = dto.GlobalMetric,
             GlobalValue = dto.GlobalValue,
-            Unit = "kg",          // Preserved defaults for hidden section
+            Unit = CalculatorConstants.Kilograms,          // Preserved defaults for hidden section
             Tested = "Tested",
             Equipment = "All"
         };

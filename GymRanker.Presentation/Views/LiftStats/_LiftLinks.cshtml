@@ -1,0 +1,13 @@
+@model string
+<nav class="lift-links" aria-label="Percentile calculators by lift">
+    <div class="wrap">
+        <span class="eyebrow">Percentiles by lift</span>
+        @foreach (var guide in LiftGuide.All)
+        {
+            <a href="@Url.RouteUrl(guide.Route)" aria-current="@(Model == guide.Key ? "page" : null)">
+                <span>@guide.Name <span class="link-detail">percentile</span></span>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+            </a>
+        }
+    </div>
+</nav>

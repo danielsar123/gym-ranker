@@ -1,0 +1,8 @@
+{
+  "SchemaVersion": 1,
+  "Dataset": "Repetitions",
+  "ArtifactSha256": {
+    "norwegian-recruits-v1.json": "6B86F9703A45E2490C65022C4E0E6B4BAFE5973D561015674D9DC8E3FAC85342",
+    "usmc-v1.json": "C1540A0FCCF317A9302948194D8E5337B2692097D7F0E47FE07D668067B36124"
+  }
+}

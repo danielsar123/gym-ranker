@@ -1,0 +1,279 @@
+{
+  "Version": "usmc-pft-v1",
+  "Source": "https://www.marines.mil/Portals/1/Publications/MCO%206100.13A%20W%20ADMIN%20CH-5%20%28SECURED%29.pdf?ver=_Cd9D-v4wfAiMrAXq3Y-Mw%3D%3D#page=34",
+  "Credit": "Marine Corps Order 6100.13A, Administrative Change 5, table 2-2",
+  "Groups": [
+    {
+      "Start": 17,
+      "End": 20,
+      "Table": "M",
+      "Push": {
+        "Minimum": 42,
+        "Maximum": 82,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 4,
+        "Maximum": 20,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 21,
+      "End": 25,
+      "Table": "M",
+      "Push": {
+        "Minimum": 40,
+        "Maximum": 87,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 5,
+        "Maximum": 23,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 26,
+      "End": 30,
+      "Table": "M",
+      "Push": {
+        "Minimum": 39,
+        "Maximum": 84,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 5,
+        "Maximum": 23,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 31,
+      "End": 35,
+      "Table": "M",
+      "Push": {
+        "Minimum": 36,
+        "Maximum": 80,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 5,
+        "Maximum": 23,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 36,
+      "End": 40,
+      "Table": "M",
+      "Push": {
+        "Minimum": 34,
+        "Maximum": 76,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 5,
+        "Maximum": 21,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 41,
+      "End": 45,
+      "Table": "M",
+      "Push": {
+        "Minimum": 30,
+        "Maximum": 72,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 5,
+        "Maximum": 20,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 46,
+      "End": 50,
+      "Table": "M",
+      "Push": {
+        "Minimum": 25,
+        "Maximum": 68,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 4,
+        "Maximum": 19,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 51,
+      "End": null,
+      "Table": "M",
+      "Push": {
+        "Minimum": 20,
+        "Maximum": 64,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 3,
+        "Maximum": 18,
+        "Floor": 40,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 17,
+      "End": 20,
+      "Table": "F",
+      "Push": {
+        "Minimum": 19,
+        "Maximum": 42,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 1,
+        "Maximum": 7,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 21,
+      "End": 25,
+      "Table": "F",
+      "Push": {
+        "Minimum": 18,
+        "Maximum": 48,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 3,
+        "Maximum": 11,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 26,
+      "End": 30,
+      "Table": "F",
+      "Push": {
+        "Minimum": 18,
+        "Maximum": 50,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 4,
+        "Maximum": 12,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 31,
+      "End": 35,
+      "Table": "F",
+      "Push": {
+        "Minimum": 16,
+        "Maximum": 46,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 3,
+        "Maximum": 11,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 36,
+      "End": 40,
+      "Table": "F",
+      "Push": {
+        "Minimum": 14,
+        "Maximum": 43,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 3,
+        "Maximum": 10,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 41,
+      "End": 45,
+      "Table": "F",
+      "Push": {
+        "Minimum": 12,
+        "Maximum": 41,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 2,
+        "Maximum": 8,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 46,
+      "End": 50,
+      "Table": "F",
+      "Push": {
+        "Minimum": 11,
+        "Maximum": 40,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 2,
+        "Maximum": 6,
+        "Floor": 60,
+        "Cap": 100
+      }
+    },
+    {
+      "Start": 51,
+      "End": null,
+      "Table": "F",
+      "Push": {
+        "Minimum": 10,
+        "Maximum": 38,
+        "Floor": 40,
+        "Cap": 70
+      },
+      "Pull": {
+        "Minimum": 2,
+        "Maximum": 4,
+        "Floor": 60,
+        "Cap": 100
+      }
+    }
+  ]
+}

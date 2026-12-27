@@ -2,7 +2,7 @@
     Layout = "~/Views/Shared/_RankLayout.cshtml";
     ViewData["Title"] = "Privacy Notice | RankMyLift";
     ViewData["Description"] = "Learn how RankMyLift handles calculator inputs, diagnostic logs, cookies and third-party services.";
-    ViewData["CanonicalUrl"] = "https://rankmylift.com/privacy";
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + CalculatorConstants.PrivacyPath;
     ViewData["Privacy"] = true;
 }
 
@@ -11,14 +11,16 @@
         <header class="privacy-heading">
             <a class="privacy-back" href="@Url.Content("~/")">← Back to calculator</a>
             <h1>Privacy Notice</h1>
-            <p class="privacy-date">Last updated <time datetime="2026-12-26">December 26, 2026</time></p>
-            <p>RankMyLift is a free, noncommercial personal project that calculates strength percentiles using publicly available powerlifting competition data.</p>
+            <p class="privacy-date">Last updated <time datetime="2026-12-27">December 27, 2026</time></p>
+            <p>RankMyLift is a free, noncommercial personal project. You can use every fitness calculator without an account, name or email address.</p>
         </header>
 
         <section>
             <h2>Information we collect</h2>
-            <p>The calculator does not require an account or ask for your name or email address. It processes inputs such as age, sex, bodyweight, lift weights, Wilks or DOTS scores, and competition preferences to calculate your percentile.</p>
-            <p>Calculator inputs may appear in diagnostic logs, including request URLs and application logs. Technical information such as IP addresses, browser information, request timestamps, response times and error details may also be processed.</p>
+            <p>Our calculators send your entries to the server in a form submission. Depending on the tool, these may include your age, sex category, bodyweight, units, competition preferences and exercise results. New submissions keep these entries out of the page URL. The chart and target percentile controls run in your browser.</p>
+            <p>Older powerlifting result links still work. They can include your measurements in the URL, which can appear in browser history and logs or be visible to anyone you share the link with.</p>
+            <p>You can copy a result summary to your clipboard. Review it before sharing. RankMyLift does not maintain a personal history of your results.</p>
+            <p>Diagnostic logs may include request URLs and technical information such as IP addresses, browser information, request timestamps, response times and error details.</p>
         </section>
 
         <section>
@@ -29,6 +31,7 @@
 
         <section>
             <h2>Cookies</h2>
+            <p>When you open a calculator, the server sets a security cookie to verify form submissions. Blocking this cookie can prevent a calculation from working.</p>
             <p>RankMyLift does not use advertising cookies or browser analytics cookies. Application Insights browser monitoring is disabled, while server-side diagnostic monitoring remains enabled.</p>
             <p>Cloudflare may set security cookies, including <code>cf_clearance</code>, to remember security verification and help protect the website against malicious traffic. You can manage cookies in your browser settings, although blocking security cookies may affect access to the site.</p>
         </section>
@@ -38,7 +41,6 @@
             <ul class="privacy-providers">
                 <li><strong>Microsoft Azure and Application Insights.</strong> Provide website hosting and server-side monitoring. Diagnostic telemetry can include request URLs, calculator inputs, performance metrics and error information. <a href="https://www.microsoft.com/en-us/privacy/privacystatement" rel="noopener noreferrer" target="_blank">Microsoft Privacy Statement</a>.</li>
                 <li><strong>Cloudflare.</strong> Provides content delivery and website security. Cloudflare may process IP addresses, request information and security cookies. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">Cloudflare Privacy Policy</a>.</li>
-                <li><strong>jsDelivr.</strong> Delivers the Chart.js library used to display charts on result pages. Loading this resource may disclose technical request information to its provider.</li>
             </ul>
             <p>These services may process information outside your country of residence. External websites linked from RankMyLift have their own privacy practices.</p>
         </section>

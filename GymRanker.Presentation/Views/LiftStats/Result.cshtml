@@ -1,6 +1,5 @@
 @using System.Text.Json
 @using System.Globalization
-@using GymRanker.BLL.Utils
 @model GymRanker.Presentation.Models.PercentileResultViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
@@ -21,7 +20,8 @@
         ? "See your strength percentile, your comparison group and the number of competition results used to calculate your ranking."
         : "There are too few competition results in this group to calculate a reliable percentile.";
     var sex = Model.Sex switch { "M" => "Male", "F" => "Female", _ => Model.Sex };
-    var value = Model.XUnit == "lb" ? Model.UserX * (double)WeightClassHelper.LbPerKg : Model.UserX;
+    var unitsPerKg = CalculatorConstants.UnitsPerKg(Model.XUnit);
+    var value = Model.UserX * (double)unitsPerKg;
     var formatted = value?.ToString("0.##", CultureInfo.InvariantCulture);
     var unit = isLift ? Model.XUnit : "pts";
     var pct = Model.HeadlinePercentile;
@@ -66,12 +66,26 @@
             {
                 <partial name="_LiftTarget" model="Model" />
             }
-            <div class="chart-wrap">
-                <canvas id="ecdfChart" role="img" aria-describedby="comparison"
-                        aria-label="@title percentile curve. Your result: @formatted @unit, @(pct)@suffix percentile.">
-                    Your result: @formatted @unit at the @(pct)@suffix percentile.
-                </canvas>
-            </div>
+            <figure id="distribution" hidden>
+                <figcaption>@title (@unit) <span>· Percentile in your group</span></figcaption>
+                <div class="chart-wrap" role="slider" tabindex="0" aria-label="Inspect recorded @title results"
+                     aria-valuemin="1" aria-describedby="chart-hint">
+                    <svg id="ecdfChart" aria-hidden="true"></svg>
+                    <output hidden aria-hidden="true"></output>
+                </div>
+                <div class="chart-key" role="group" aria-label="Toggle chart series">
+                    <button type="button" aria-pressed="true" aria-controls="current">You <span></span></button>
+                    @if (isLift)
+                    {
+                        <button type="button" aria-pressed="true" aria-controls="goal">Target <span></span></button>
+                    }
+                    <button type="button" aria-pressed="true" aria-controls="curve">Group</button>
+                </div>
+                <p id="chart-hint">Tap the curve or use the arrow keys to explore recorded results.</p>
+            </figure>
+            var group = isLift ? $"{sex}, {age}, {Model.WeightClassLabel}, {Model.Tested}, {equipment}" : $"{sex}, {age}";
+            var note = $"{title} · {formatted} {unit} · {pct}{suffix} percentile\n{group}\n{count} competition results (OpenPowerlifting)";
+            <partial name="_ResultNote" model="note" />
         }
         <a href="@Url.Content("~/")" class="primary try-another">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16" /></svg>
@@ -92,17 +106,16 @@
             values = Model.SeriesValues ?? Array.Empty<double>(),
             pcts = Model.SeriesPcts ?? Array.Empty<double>(),
             userX = Model.UserX,
-            lbPerKg = WeightClassHelper.LbPerKg,
-            xUnit = Model.XUnit ?? "",
-            xLabel = Model.XLabel ?? "",
-            yLabel = "Percentile (%)"
+            unitsPerKg,
+            targetStep = Model.LiftTargets is null ? 0m : CalculatorConstants.TargetStep(Model.XUnit),
+            maxPercentile = CalculatorConstants.MaxPercentile,
+            xUnit = Model.XUnit ?? ""
         });
         <script id="ecdf-data" type="application/json">@Html.Raw(config)</script>
         @if (Model.LiftTargets is not null)
         {
             <script src="~/js/lift-target.js" asp-append-version="true" defer></script>
         }
-        <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
         <script src="~/js/ecdf-chart.js" asp-append-version="true" defer></script>
     }
 }

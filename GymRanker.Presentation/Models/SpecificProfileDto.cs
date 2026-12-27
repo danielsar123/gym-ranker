@@ -1,35 +1,38 @@
 ﻿using GymRanker.Presentation.Models;
 using System.ComponentModel.DataAnnotations;
+using GymRanker.BLL;
 
 public class SpecificProfileDto : BaseProfileDto
 {
     [Display(Name = "Unit")]
     [Required]
-    [RegularExpression("kg|lb")]
-    public string Unit { get; set; } = "kg";
+    [RegularExpression(CalculatorConstants.UnitPattern)]
+    public string Unit { get; set; } = CalculatorConstants.Kilograms;
 
     [Display(Name = "Bodyweight")]
     [Required]
-    [Range(typeof(decimal), "30", "700", ErrorMessage = "Please enter a bodyweight between 30 and 300.")]
+    [Range(typeof(decimal), CalculatorConstants.MinBodyweight, CalculatorConstants.MaxBodyweight,
+        ParseLimitsInInvariantCulture = true, ErrorMessage = "Please enter a bodyweight between {1} and {2}.")]
     public decimal? Bodyweight { get; set; }
 
     [Display(Name = "Lift")]
     [Required]
-    [RegularExpression("Bench|Squat|Deadlift")]
+    [RegularExpression(CalculatorConstants.LiftPattern)]
     public string Lift { get; set; } = "Bench";
 
     [Display(Name = "Lift Value")]
     [Required]
-    [Range(typeof(decimal), "20", "1200", ErrorMessage = "Please enter a lift between 20 and 1000.")]
+    [Range(typeof(decimal), CalculatorConstants.MinLift, CalculatorConstants.MaxLift,
+        ParseLimitsInInvariantCulture = true, ErrorMessage = "Please enter a lift between {1} and {2}.")]
     public decimal? LiftValue { get; set; }
 
     [Display(Name = "Tested Status")]
     [Required]
-    [RegularExpression("Tested|Untested")]
+    [RegularExpression(CalculatorConstants.TestedPattern)]
     public string Tested { get; set; } = "Tested";
 
     [Display(Name = "Equipment")]
     [Required]
-    [RegularExpression("All|Raw|Single-ply|Multi-ply")]
+    [RegularExpression(CalculatorConstants.EquipmentPattern)]
     public string Equipment { get; set; } = "All";
 }

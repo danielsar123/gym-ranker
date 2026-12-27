@@ -2,24 +2,25 @@
 @model PercentileResultViewModel
 @{
     var presets = new[] { 50, 75, 90, 95, 99 };
-    var goal = presets.FirstOrDefault(p => p > Model.Percentile, 100);
+    var goal = presets.FirstOrDefault(p => p > Model.Percentile, CalculatorConstants.MaxPercentile);
     var targets = Model.LiftTargets!;
     var initial = targets[goal - 1];
     var headline = Model.HeadlinePercentile;
+    var minimumGap = CalculatorConstants.MinimumTargetGap.ToString(CultureInfo.InvariantCulture);
     var gap = initial.Increase switch
     {
         0 => "You’ve already reached this goal.",
-        < 0.01m => $"Less than 0.01 {Model.XUnit} more than your lift.",
+        < CalculatorConstants.MinimumTargetGap => $"Less than {minimumGap} {Model.XUnit} more than your lift.",
         _ => FormattableString.Invariant($"{initial.Increase:0.##} {Model.XUnit} more than your lift.")
     };
 }
-<section id="lift-target" class="lift-target" aria-labelledby="target-title" data-unit="@Model.XUnit">
+<section id="lift-target" class="lift-target" aria-labelledby="target-title" data-unit="@Model.XUnit" data-minimum-gap="@minimumGap">
     <div class="target-controls">
         <div class="target-row">
             <h2 id="target-title"><label for="target-percentile">Target percentile</label></h2>
             <strong id="target-ordinal">@(goal)th</strong>
         </div>
-        <input type="range" id="target-percentile" min="1" max="100" step="1" value="@goal"
+        <input type="range" id="target-percentile" min="1" max="@CalculatorConstants.MaxPercentile" step="1" value="@goal"
                aria-valuetext="@(goal)th percentile" disabled />
         <div class="target-presets" role="group" aria-label="Percentile shortcuts">
             @foreach (var preset in presets)

@@ -1,0 +1,2 @@
+# The manifest hashes exact bytes, including line endings.
+**/*.json -text whitespace=cr-at-eol

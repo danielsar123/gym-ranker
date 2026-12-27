@@ -1,0 +1,44 @@
+@{
+    var active = ViewContext.RouteData.Values["controller"]?.ToString();
+    var tools = new[]
+    {
+        (Controller: "LiftStats", Url: Url.Content("~/"), Title: "Powerlifting", Detail: "Find your rank and the weight to reach your next percentile."),
+        (Controller: "Grip", Url: Url.RouteUrl("Grip"), Title: "Grip strength", Detail: "Compare both hands with U.S. adults by age and sex."),
+        (Controller: "Repetitions", Url: Url.RouteUrl("Repetitions"), Title: "Push-ups & pull-ups", Detail: "Check Marine Corps points or compare with recruit medians."),
+        (Controller: "Military", Url: Url.RouteUrl("Military"), Title: "Military fitness", Detail: "See which entry targets you meet across five countries.")
+    };
+}
+<section class="explore" aria-labelledby="explore-title">
+    <div class="wrap">
+        <h2 class="eyebrow" id="explore-title">More ways to compare</h2>
+        <div class="tool-strip">
+            @foreach (var tool in tools.Where(t => t.Controller != active))
+            {
+                <a href="@tool.Url">
+                    <svg class="tool-mark" viewBox="0 0 48 48" aria-hidden="true">
+                        @switch (tool.Controller)
+                        {
+                            case "LiftStats":
+                                <path d="M3 24h42M9 16v16m6-22v28m18-28v28m6-22v16" stroke-width="4" />
+                                break;
+                            case "Grip":
+                                <circle cx="24" cy="13" r="9"/>
+                                <path d="M20 15a5 5 0 0 1 6-7M24 14l4-4M14 19H9v21q0 4 4 4h22q4 0 4-4V19h-5M24 22v6M15 28h18v5H15zM13 38h22"/>
+                                break;
+                            case "Repetitions":
+                                <path d="M3 8h42M8 4v9m32-9v9M12 8v11l6 7 2 14m16-32v11l-6 7-2 14M14 15l6 6h8l6-6M19 33h10"/>
+                                <circle cx="24" cy="12" r="5"/>
+                                break;
+                            case "Military":
+                                <path d="M24 4q10 6 18 6v11q0 14-18 23Q6 35 6 21V10q8 0 18-6Z"/>
+                                <path d="m15 17 9 5 9-5m-18 7 9 5 9-5" stroke-width="3"/>
+                                break;
+                        }
+                    </svg>
+                    <span><b>@tool.Title</b>@tool.Detail</span>
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </a>
+            }
+        </div>
+    </div>
+</section>

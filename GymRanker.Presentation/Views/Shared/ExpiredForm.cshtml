@@ -1,0 +1,21 @@
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Reopen your calculator | RankMyLift";
+    ViewData["NoIndex"] = true;
+    var reopen = (ViewContext.RouteData.Values["action"] as string) switch
+    {
+        "GlobalPercentile" => Url.Content("~/") + "#score-form",
+        "SpecificPercentile" => Url.Content("~/") + "#lift-form",
+        _ => "?"
+    };
+}
+<div class="gym-stage result-stage">
+    <section class="panel result-panel">
+        <h1>We couldn’t verify this form</h1>
+        <p class="comparison">Your results weren’t processed. Open a fresh form with security cookies enabled and try again.</p>
+        <a class="primary try-another" href="@reopen">Reopen calculator</a>
+    </section>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/result.css" asp-append-version="true" />
+}

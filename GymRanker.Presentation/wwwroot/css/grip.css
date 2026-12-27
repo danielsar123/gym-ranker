@@ -1,0 +1,16 @@
+.grip-stage .intro-title { font-size: clamp(3rem, 6.8vw, 6.75rem); }
+.grip-stage .units { grid-template-columns: repeat(2, 1fr); }
+.grip-result { padding-bottom: 1.4rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.grip-result h2 + p { font-weight: 700; margin-top: .5rem; color: #ac2019; }
+.grip-bar { display: flex; gap: 4px; margin-top: 1rem; }
+.grip-bar span { flex: 1; background: #dde1e7; height: .65rem; border-radius: .3rem; }
+.grip-bar .active { background: var(--action); }
+.grip-cuts { display: grid; grid-template-columns: repeat(3,1fr); margin: .5rem 12% 0; text-align: center; font-size: .875rem; }
+@media (max-width: 56rem) {
+    .grip-stage .intro-title { font-size: clamp(2.5rem, 12vw, 4rem); }
+    .grip-stage .intro-title em { display: block; }
+}
+@media (max-width: 36rem) {
+    .grip-cuts { font-size: .8125rem; margin-inline: 4%; }
+    .grip-stage .card-heading { flex-wrap: wrap; gap: .6rem; }
+}

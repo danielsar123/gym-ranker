@@ -1,0 +1,15 @@
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Calculator temporarily unavailable | RankMyLift";
+    ViewData["NoIndex"] = true;
+}
+<div class="gym-stage result-stage">
+    <section class="panel result-panel">
+        <h1>Calculator temporarily unavailable</h1>
+        <p class="comparison">We couldn’t verify the reference data for this comparison. Please try again later.</p>
+        <a class="primary try-another" href="@Url.Content("~/")">Back to powerlifting</a>
+    </section>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/result.css" asp-append-version="true" />
+}

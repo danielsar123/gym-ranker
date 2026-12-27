@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Update="Data/Percentiles/**/*.json">
+    <Content Update="Data/Percentiles/**/*.json;Data/GripStrength/*.json;Data/Military/*.json;Data/Repetitions/*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>

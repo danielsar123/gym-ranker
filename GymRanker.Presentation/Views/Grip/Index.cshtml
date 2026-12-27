@@ -1,0 +1,148 @@
+@using GymCalculator.BLL.Services
+@inject GripReference grip
+@model GripForm
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Grip"] = true;
+    ViewData["Title"] = Model.Result != null ? "Your grip strength comparison | RankMyLift"
+        : ViewData.ModelState.IsValid ? "Grip Strength Percentile Calculator by Age and Sex | RankMyLift" : "Check your grip readings | RankMyLift";
+    ViewData["Description"] = "Add the best reading from each hand. Compare your combined grip in kg or lb with U.S. NHANES percentile bands for adults aged 20 and older.";
+    ViewData["ApplicationName"] = "Grip Strength Calculator";
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + CalculatorConstants.GripPath;
+    string Age(int lower) => lower == 70 ? "70+" : $"{lower}–{lower + 9}";
+    string[] bands = ["Below the 25th percentile", "25th to below the 50th percentile", "50th to below the 75th percentile", "At or above the 75th percentile"];
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/grip.css" asp-append-version="true" />
+}
+<div class="gym-stage grip-stage">
+    <div class="wrap calculator-layout">
+        <header class="intro">
+            <h1>
+                <span class="eyebrow">Grip strength calculator</span>
+                <span class="intro-title">How strong <em>is your grip?</em></span>
+            </h1>
+            <p class="lead">Compare the sum of your best readings from both hands with U.S. adults of the same age group and sex.</p>
+            <a class="intro-link" href="#reference">See the table by age ↓</a>
+        </header>
+        <div class="panel calculator" id="comparison" tabindex="-1">
+            @if (Model.Result is { } result)
+            {
+                var group = result.Group;
+                <section class="grip-result" aria-labelledby="result-heading">
+                    <h2 id="result-heading">@result.CombinedKg.ToString("0.0") kg combined</h2>
+                    <p>@bands[result.Quartile - 1]</p>
+                    @if (Model.Unit == "lb")
+                    {
+                        <p>@Model.Left + @Model.Right = @(Model.Left + Model.Right) lb before conversion</p>
+                    }
+                    <div class="grip-bar" aria-hidden="true">
+                        @for (int q = 1; q <= 4; q++)
+                        {
+                            <span class="@(q == result.Quartile ? "active" : null)"></span>
+                        }
+                    </div>
+                    <div class="grip-cuts">
+                        <span>25th<br /><b>@group.P25 kg</b></span>
+                        <span>Median<br /><b>@group.Median kg</b></span>
+                        <span>75th<br /><b>@group.P75 kg</b></span>
+                    </div>
+                    <p class="hint">Based on @group.Count @(group.Sex == "M" ? "men" : "women") aged @Age(group.Age). These survey estimates can vary, especially near a cutoff.</p>
+                    @{ var note = $"Combined grip · {result.CombinedKg:0.0} kg\n{bands[result.Quartile - 1]}\nNHANES 2011–2014 · {group.Count} {(group.Sex == "M" ? "men" : "women")} aged {Age(group.Age)}"; }
+                    <partial name="_ResultNote" model="note" />
+                </section>
+            }
+            <form method="post" asp-controller="Grip" asp-action="Compare" asp-fragment="comparison" aria-labelledby="grip-form">
+                <div class="card-heading">
+                    <h2 id="grip-form">@(Model.Result is null ? "Compare your grip" : "Try another reading")</h2>
+                    <fieldset class="units switch">
+                        <legend class="visually-hidden">Unit for both readings</legend>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Kilograms" id="kg" required /><span>kg</span></label>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Pounds" id="lb" required /><span>lb</span></label>
+                    </fieldset>
+                </div>
+                <span asp-validation-for="Unit"></span>
+                <p class="mode-note">Enter your best dynamometer reading for each hand in the same unit. We’ll add them together. <a href="#how">How to measure</a></p>
+                <div class="fields">
+                    <div>
+                        <label asp-for="AgeBand">Age group</label>
+                        <select asp-for="AgeBand" required aria-describedby="age-error">
+                            <option value="">Select age</option>
+                            @foreach (var lower in grip.Groups.Select(g => g.Age).Distinct().Order())
+                            {
+                                <option value="@lower">@Age(lower)</option>
+                            }
+                        </select>
+                        <span asp-validation-for="AgeBand" id="age-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Sex">Sex</label>
+                        <select asp-for="Sex" required aria-describedby="sex-error">
+                            <option value="">Select sex</option>
+                            <option value="F">Female</option>
+                            <option value="M">Male</option>
+                        </select>
+                        <span asp-validation-for="Sex" id="sex-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Left">Best left hand</label>
+                        <input asp-for="Left" type="number" min="@CalculatorConstants.MinGrip" max="@CalculatorConstants.MaxGrip" step="any" inputmode="decimal" required placeholder="e.g. 32" aria-describedby="left-error" />
+                        <span asp-validation-for="Left" id="left-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Right">Best right hand</label>
+                        <input asp-for="Right" type="number" min="@CalculatorConstants.MinGrip" max="@CalculatorConstants.MaxGrip" step="any" inputmode="decimal" required placeholder="e.g. 35" aria-describedby="right-error" />
+                        <span asp-validation-for="Right" id="right-error"></span>
+                    </div>
+                </div>
+                <button class="primary" type="submit">Find my percentile band</button>
+            </form>
+        </div>
+    </div>
+</div>
+<article class="wrap guide">
+    <section id="reference">
+        <h2>Combined grip strength percentiles by age and sex</h2>
+        <p>These U.S. estimates cover 2011–2014. Each value is the sum of two hands in kilograms. The median marks the halfway point. The 25th and 75th percentiles bracket the middle half of the weighted results.</p>
+        <div class="norm-tables">
+        @foreach (var sex in grip.Groups.GroupBy(g => g.Sex))
+        {
+            <table>
+                <caption>@(sex.Key == "F" ? "Women" : "Men") · combined kg</caption>
+                <thead><tr><th scope="col">Age</th><th scope="col">25th</th><th scope="col">Median</th><th scope="col">75th</th><th scope="col">People</th></tr></thead>
+                <tbody>
+                    @foreach (var row in sex)
+                    {
+                        <tr class="@(Model.Result?.Group == row ? "selected" : null)">
+                            <th scope="row">@Age(row.Age)</th>
+                            <td>@row.P25.ToString("0.0")</td><td>@row.Median.ToString("0.0")</td><td>@row.P75.ToString("0.0")</td><td>@row.Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        </div>
+    </section>
+    <section id="how">
+        <h2>How to measure combined grip strength</h2>
+        <p>NHANES examiners fitted a dynamometer to each person’s hand and gave them a practice squeeze. Participants usually stood, though some sat because of physical limitations. They squeezed as hard as possible while breathing out, alternating hands for three trials each with 60 seconds between trials on the same hand.</p>
+        <p>Use the same device and posture when you retest. Changes in technique and equipment can affect your comparison.</p>
+    </section>
+    <section>
+        <h2>What percentile is a 67 kg grip?</h2>
+        @{ var example = grip.Compare("F", 20, 32, 35, "kg")!; }
+        <p>A best left reading of 32 kg and a best right reading of 35 kg give <strong>67 kg combined</strong>. For women aged 20–29, that falls in the following band among @example.Group.Count.ToString("N0") survey participants with usable readings.</p>
+        <p><strong>@bands[example.Quartile - 1]</strong> · The weighted median for this group was @example.Group.Median.ToString("0.0") kg. A different age group or sex can give the same score a different rank.</p>
+        <p>For a single-hand reading, measure the other hand before comparing. Doubling one score assumes equal strength on both sides.</p>
+    </section>
+    <section id="source">
+        <h2>Who is in the comparison?</h2>
+        <p>RankMyLift calculated these estimates from @grip.ParticipantCount.ToString("N0") adults aged 20 or older with both hands measured in the 2011–2014 U.S. National Health and Nutrition Examination Survey (NHANES). The survey covers the civilian population living outside institutions. Of @grip.SurveyAdultCount.ToString("N0") adults in the grip files, @((grip.SurveyAdultCount - grip.ParticipantCount).ToString("N0")) lacked a usable result. Missing results may affect the comparison. The results describe a historical sample and can’t diagnose health conditions or predict a lift.</p>
+        <p>People counts are unweighted. For the percentiles, we used half of each person’s two-year exam weight to combine both survey cycles. Each cutoff is the first combined score where the weighted share at or below it reaches 25%, 50% or 75%. A score equal to a cutoff enters the higher band. We convert pounds to kilograms and round the total to 0.1 kg before comparing.</p>
+        <p>Free CDC/NCHS survey data and methods are available for
+            <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/MGX_G.htm" target="_blank" rel="noopener noreferrer">2011–2012</a> and
+            <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2013/DataFiles/MGX_H.htm" target="_blank" rel="noopener noreferrer">2013–2014</a>.
+            This independent analysis and its links imply no endorsement by CDC, ATSDR, HHS or the U.S. government.</p>
+        <p>For a comparison with powerlifting meet results, use the <a href="@Url.Content("~/")">bench press, squat and deadlift calculator</a>.</p>
+    </section>
+</article>

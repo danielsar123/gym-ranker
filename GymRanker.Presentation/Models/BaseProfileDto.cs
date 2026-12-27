@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using GymRanker.BLL;
 
 namespace GymRanker.Presentation.Models
 {
@@ -6,12 +7,13 @@ namespace GymRanker.Presentation.Models
     {
         [Display(Name = "Sex")]
         [Required]
-        [RegularExpression("M|F")]
+        [RegularExpression(CalculatorConstants.SexPattern)]
         public string Sex { get; set; } = null!;
 
         [Display(Name = "Age")]
         [Required]
-        [Range(8, 100, ErrorMessage = "Please enter an age between 8 and 100.")]
+        [Range(CalculatorConstants.MinAge, CalculatorConstants.MaxAge,
+            ErrorMessage = "Please enter an age between {1} and {2}.")]
         public int? Age { get; set; }
     }
 

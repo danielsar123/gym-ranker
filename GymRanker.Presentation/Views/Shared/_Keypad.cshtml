@@ -1,0 +1,41 @@
+<template id="keypad-trigger">
+    <button type="button" class="keypad-open" aria-haspopup="dialog" aria-controls="entry-pad">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="2" width="18" height="20" rx="3" />
+            <path d="M7 7h10M7 12h.1m4.9 0h.1m4.9 0h.1M7 17h.1m4.9 0h.1m4.9 0h.1" stroke-width="2.5" />
+        </svg>
+        <span>Keypad</span>
+    </button>
+</template>
+
+<dialog id="entry-pad" class="keypad" aria-labelledby="keypad-title">
+    <div class="card-heading">
+        <h2 id="keypad-title" tabindex="-1" autofocus></h2>
+        <button type="button" class="close-button" aria-label="Cancel this entry">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+    </div>
+    <div class="keypad-display">
+        <button type="button" data-key="clear">Clear</button>
+        <output aria-labelledby="keypad-title"></output>
+        <span id="keypad-unit"></span>
+    </div>
+    <p role="alert"></p>
+    <div class="keypad-keys">
+        @for (var digit = 1; digit <= 9; digit++)
+        {
+            <button type="button" data-key="@digit">@digit</button>
+        }
+        <button type="button" id="keypad-separator"></button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="backspace" aria-label="Delete last character">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5h12v14H9l-7-7zM12 9l6 6m0-6-6 6" />
+            </svg>
+        </button>
+    </div>
+    <div class="keypad-actions">
+        <button type="button" id="keypad-next">Next field</button>
+        <button type="button" class="primary">Done</button>
+    </div>
+</dialog>

@@ -1,0 +1,106 @@
+@using GymCalculator.BLL.Services
+@model (TestResult Row, bool Scored)
+@{
+    var row = Model.Row;
+    var test = row.Test;
+    var status = row.StatusLabel;
+    var gaps = row.Requirements.Where(g => g.Status != Outcome.Met).ToArray();
+}
+<details class="country">
+    <summary>
+        <span class="nation" aria-hidden="true">@test.Code</span>
+        <span class="service">
+            <b>@test.Country</b>
+            <span>@test.Name</span>
+            @if (Model.Scored && row.HasResults && gaps.Length > 0)
+            {
+                <strong class="@row.Status">
+                    @if (gaps.Length > 1)
+                    {
+                        @string.Join(" · ", new[] {
+                            gaps.Length > row.Missing ? $"{gaps.Length - row.Missing} below target" : null,
+                            row.Missing > 0 ? $"{row.Missing} missing" : null
+                        }.Where(s => s != null))
+                    }
+                    else if (row.Missing == 1)
+                    {
+                        <text>Needed – @string.Join(" or ", gaps[0].Options.Where(o => o.Value == null).Select(o => o.Movement.Label))</text>
+                    }
+                    else
+                    {
+                        @string.Join(" or ", gaps[0].Options.Select(o => $"{o.Movement.Label} · {MilitaryForm.GapText(o)}"))
+                    }
+                </strong>
+            }
+        </span>
+        @if (Model.Scored)
+        {
+            <span class="verdict @row.Status">@status<small>@row.Met/@row.Requirements.Length met</small></span>
+        }
+        else
+        {
+            <span class="count">@row.Requirements.Length events</span>
+        }
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </summary>
+    <div class="test-info">
+        <p>@test.Scope</p>
+        <table>
+            <caption class="visually-hidden">@test.Country fitness targets</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Event</th>
+                    @if (Model.Scored)
+                    {
+                        <th scope="col">Target</th><th scope="col">Yours</th><th scope="col">Gap</th>
+                    }
+                    else
+                    {
+                        <th scope="col">Male</th><th scope="col">Female</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var requirement in row.Requirements)
+                {
+                    @foreach (var option in requirement.Options)
+                    {
+                        var item = option.Movement;
+                        string Fmt(decimal value) => MilitaryForm.Format(item, value);
+                        var op = option.Timed ? "≤" : "≥";
+                        <tr>
+                            <th scope="row">
+                                @if (option != requirement.Options[0]) { <span>or </span> }
+                                <a href="#rule-@item.Key">@item.Label</a>
+                            </th>
+                            @if (Model.Scored)
+                            {
+                                <td>@op @Fmt(option.Threshold)</td>
+                                <td>@(option.Value is decimal value ? Fmt(value) : "—")</td>
+                                @if (requirement.Status == Outcome.Met && option.Status != Outcome.Met)
+                                {
+                                    <td>Optional</td>
+                                }
+                                else
+                                {
+                                    <td class="@option.Status">@MilitaryForm.GapText(option)</td>
+                                }
+                            }
+                            else
+                            {
+                                var target = test.Requirements.SelectMany(g => g).Single(t => t.Key == item.Key);
+                                <td>@op @Fmt(target.Male)</td>
+                                <td>@op @Fmt(target.Female)</td>
+                            }
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+        @if (Model.Scored && row.Missing > 0)
+        {
+            <p>@row.Missing @(row.Missing == 1 ? "requirement needs" : "requirements need") more information.</p>
+        }
+        <a href="@test.Source">Official standard ↗</a>
+    </div>
+</details>

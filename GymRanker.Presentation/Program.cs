@@ -1,4 +1,6 @@
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
+using GymRanker.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,7 @@ builder.Logging.AddDebug();
 
 // MVC
 builder.Services.AddControllersWithViews();
+builder.Services.AddCalculatorSecurity(builder.Environment);
 
 // Precomputed config
 var pre = builder.Configuration.GetSection("Precomputed");
@@ -18,29 +21,23 @@ var baseDir = pre["BaseDir"] ?? Path.Combine(
     "Data",
     "Percentiles");
 
-var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
+var filePattern = pre["FilePattern"] ?? CalculatorConstants.DefaultPercentilePattern;
 
 // DI
 builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
 
 builder.Services.AddScoped<LiftAnalysisService>();
+builder.Services.AddSingleton<LiftStandards>();
+builder.Services.AddFitnessReferences(Path.GetFullPath(
+    builder.Configuration["References:BaseDir"] ?? "Data", builder.Environment.ContentRootPath));
 
 builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-// Error handling
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-else
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-
+app.UseCalculatorSecurity();
 app.UseHttpsRedirection();
+app.UseCanonicalPublicPaths();
 app.UseStaticFiles();
 
 app.UseRouting();
@@ -71,7 +68,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LiftStats}/{action=Create}/{id?}");
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks(CalculatorConstants.HealthPath);
 
 // IMPORTANT: keeps the process running and starts Kestrel
 app.Run();

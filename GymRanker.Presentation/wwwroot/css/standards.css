@@ -1,0 +1,61 @@
+.lift-links, .rank-guide, .standards, .crumbs { --ring: #ff8e84; }
+.lift-links { border-block: 1px solid #ffffff1f; }
+.lift-links .wrap, .lift-links a, .crumbs { display: flex; align-items: center; }
+.lift-links .wrap { justify-content: space-between; gap: .5rem; padding-block: .875rem; }
+.lift-links .eyebrow { color: #d5d8df; font-size: .75rem; }
+.lift-links a { gap: .6rem; min-height: 2.75rem; font-weight: 700; }
+.lift-links .icon { color: var(--red); }
+.lift-links a[aria-current], .lift-links a:hover, .crumbs a:hover { color: #ff8e84; }
+.crumbs { gap: .75rem; font-size: .94rem; color: #c5cbd2; }
+.crumbs a { text-decoration: underline; text-underline-offset: .25rem; color: white; }
+.lift-guide .intro-title { font-size: clamp(3rem, 6.3vw, 6.25rem); }
+.rank-guide, .standards { padding-block: clamp(2.25rem, 5vw, 4.75rem); }
+.rank-guide, .loads, .standard-notes { display: grid; gap: clamp(1.75rem, 4vw, 4rem); }
+.rank-guide { grid-template-columns: 4fr 6fr; }
+.standards header { max-width: 48rem; }
+.rank-guide h2, .standards header h2 {
+    margin-block: 1rem;
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
+    line-height: 1.08;
+    letter-spacing: -.045em;
+    text-wrap: balance;
+}
+.rank-guide p, .standards p { color: #c5cbd2; line-height: 1.65; text-wrap: pretty; }
+.rank-guide a, .standards a { color: white; text-decoration: underline; text-decoration-color: #ff8e84; text-underline-offset: .22em; }
+.rank-guide a:hover, .standards a:hover { color: #ffaaa2; }
+.rank-answers h3, .standard-notes h2 { margin-bottom: .65rem; font-size: 1.25rem; letter-spacing: -.025em; line-height: 1.3; }
+.rank-answers p { margin-bottom: 1.5rem; }
+.rank-answers .reference-link { font-weight: 700; }
+.loads { grid-template-columns: 1fr 1fr; margin-block: 2rem 1.25rem; }
+.loads table { width: 100%; border-collapse: collapse; text-align: right; font-variant-numeric: tabular-nums; }
+.loads caption { font-size: 1.25rem; font-weight: 700; text-align: left; padding-bottom: .8rem; letter-spacing: -.025em; }
+.loads th, .loads td { padding: .75rem .45rem; border-bottom: 1px solid #ffffff26; white-space: nowrap; }
+.loads thead { color: #ff978e; font-size: .875rem; background: #1a1c21; }
+.loads th:first-child { text-align: left; }
+.loads small { display: block; color: #b7bfcb; }
+.loads tbody tr:hover { background: #ffffff0a; }
+.standards .source-line { font-size: .9rem; color: #b7bfcb; }
+.standard-notes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-block: 2rem; border-top: 1px solid #ffffff26; padding-top: 2rem; }
+.standard-notes p + p { margin-top: .75rem; }
+.standard-notes strong { color: white; }
+
+@media (max-width: 64rem) {
+    .loads { grid-template-columns: 1fr; }
+    .rank-guide, .standards { max-width: 42rem; }
+    .rank-guide { grid-template-columns: 1fr; }
+    .lift-links .link-detail { display: none; }
+}
+@media (max-width: 56rem) {
+    .lift-guide .intro-title { font-size: clamp(2.1rem, 9vw, 3.7rem); text-wrap: balance; }
+    .lift-links .wrap { display: grid; grid-template-columns: repeat(3, auto); max-width: 34rem; }
+    .lift-links .eyebrow { grid-column: 1 / -1; }
+    .lift-links a { gap: .25rem; font-size: .9375rem; }
+}
+@media (max-width: 36rem) {
+    .loads table, .loads thead { font-size: clamp(.6875rem, 3.55vw, .9375rem); }
+    .loads th, .loads td { padding: .625rem .1rem; }
+    .loads small { font-size: .9em; }
+}
+@media (max-width: 23rem) {
+    .lift-links .icon { display: none; }
+}
