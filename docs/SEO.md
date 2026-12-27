@@ -38,7 +38,7 @@ Assess whether the two distinct repetition pages answer different needs. Test in
 
 ## Verification
 
-1. On localhost, map the sitemap host to the local origin. Check HTTP success, canonical equality, unique titles and descriptions, internal paths, anchors and asset references. Parse JSON-LD for the eight calculator pages and three breadcrumb lists and match the entity URLs to their canonicals.
+1. On localhost, map the sitemap host to the local origin. Check that both GET and HEAD reach a 200 response for each public URL, including after an alias redirect. Check canonical equality, unique titles and descriptions, internal paths, anchors and asset references. Parse JSON-LD for the eight calculator pages and three breadcrumb lists and match the entity URLs to their canonicals.
 2. Test valid, blank and malformed submissions, an expired token and a sparse lift. Confirm `noindex, follow`, `no-store` and absence of canonical, social and application metadata on personal responses.
 3. Check narrow screens and keyboard controls. Confirm reference content is accessible before interaction. Review card images and the readable first screen. Local checks cannot verify production crawling, Search Console status or field performance.
 

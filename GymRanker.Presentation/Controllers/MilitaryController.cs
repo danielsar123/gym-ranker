@@ -7,7 +7,7 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class MilitaryController(MilitaryComparison military) : Controller
 {
-    [HttpGet("/military-fitness-calculator", Name = "Military")]
+    [AcceptVerbs("GET", "HEAD", Route = "/military-fitness-calculator", Name = "Military")]
     public IActionResult Index() => View(new MilitaryForm { Table = "M" });
 
     [HttpPost("/military-fitness-calculator")]

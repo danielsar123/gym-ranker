@@ -4,7 +4,7 @@ namespace GymCalculator.Presentation.Controllers
 {
     public class PrivacyController : Controller
     {
-        [HttpGet("/privacy", Name = "PrivacyNotice")]
+        [AcceptVerbs("GET", "HEAD", Route = "/privacy", Name = "PrivacyNotice")]
         public IActionResult Index()
         {
             return View();

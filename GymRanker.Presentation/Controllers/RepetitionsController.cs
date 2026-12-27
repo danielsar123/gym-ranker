@@ -7,10 +7,10 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class RepetitionsController(RepetitionBenchmarks benchmarks) : Controller
 {
-    [HttpGet("/push-up-pull-up-calculator", Name = "Repetitions")]
+    [AcceptVerbs("GET", "HEAD", Route = "/push-up-pull-up-calculator", Name = "Repetitions")]
     public IActionResult Index() => View(new RepetitionForm());
 
-    [HttpGet("/push-up-pull-up-calculator/recruits", Name = "Recruits")]
+    [AcceptVerbs("GET", "HEAD", Route = "/push-up-pull-up-calculator/recruits", Name = "Recruits")]
     public IActionResult Recruits() => View("Index", new RepetitionForm { Study = true });
 
     [HttpPost("/push-up-pull-up-calculator")]

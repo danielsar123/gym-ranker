@@ -12,7 +12,7 @@ namespace GymCalculator.Presentation.Controllers
             _stats = stats;
         }
 
-        [HttpGet("/methodology", Name = "Methodology")]
+        [AcceptVerbs("GET", "HEAD", Route = "/methodology", Name = "Methodology")]
         public IActionResult Index()
         {
             return View(_stats.Manifest);

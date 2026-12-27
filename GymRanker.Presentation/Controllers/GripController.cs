@@ -7,7 +7,7 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class GripController(GripReference grip) : Controller
 {
-    [HttpGet("/grip-strength", Name = "Grip")]
+    [AcceptVerbs("GET", "HEAD", Route = "/grip-strength", Name = "Grip")]
     public IActionResult Index() => View(new GripForm { Unit = "kg" });
 
     [HttpPost("/grip-strength")]

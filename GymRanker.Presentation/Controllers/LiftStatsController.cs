@@ -19,7 +19,7 @@ namespace GymCalculator.Presentation.Controllers
         // -----------------------------
         // 1. INITIAL FORM LOAD
         // -----------------------------
-        [HttpGet]
+        [AcceptVerbs("GET", "HEAD")]
         public IActionResult Create()
         {
             return View(new PercentileFormViewModel
@@ -32,13 +32,13 @@ namespace GymCalculator.Presentation.Controllers
             });
         }
 
-        [HttpGet("/bench-press-percentile-calculator", Name = "BenchPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = "/bench-press-percentile-calculator", Name = "BenchPercentile")]
         public IActionResult BenchPress([FromServices] LiftStandards standards) => Guide(LiftGuide.Bench, standards);
 
-        [HttpGet("/squat-percentile-calculator", Name = "SquatPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = "/squat-percentile-calculator", Name = "SquatPercentile")]
         public IActionResult Squat([FromServices] LiftStandards standards) => Guide(LiftGuide.Squat, standards);
 
-        [HttpGet("/deadlift-percentile-calculator", Name = "DeadliftPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = "/deadlift-percentile-calculator", Name = "DeadliftPercentile")]
         public IActionResult Deadlift([FromServices] LiftStandards standards) => Guide(LiftGuide.Deadlift, standards);
 
         private IActionResult Guide(LiftGuide lift, LiftStandards standards)

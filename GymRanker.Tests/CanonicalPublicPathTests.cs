@@ -25,6 +25,14 @@ public sealed class CanonicalPublicPathTests(PlatformTests.Site site) : IClassFi
             using var response = await site.Client.SendAsync(request, TestContext.Current.CancellationToken);
             Assert.Equal(HttpStatusCode.PermanentRedirect, response.StatusCode);
             Assert.Equal(target + query, response.Headers.Location?.OriginalString);
+
+            // A HEAD probe following this 308 must reach the same page as a GET.
+            using var follow = new HttpRequestMessage(method, response.Headers.Location);
+            using var page = await site.Client.SendAsync(follow, TestContext.Current.CancellationToken);
+            Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+            Assert.Equal("text/html", page.Content.Headers.ContentType?.MediaType);
+            if (method == HttpMethod.Head)
+                Assert.Empty(await page.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
         }
     }
 
