@@ -8,7 +8,7 @@ namespace GymRanker.BLL.Utils
     {
         private static readonly decimal[] MaleLimits = { 59, 66, 74, 83, 93, 105, 120 };
         private static readonly decimal[] FemaleLimits = { 47, 52, 57, 63, 69, 76, 84 };
-        private const decimal LbPerKg = 2.20462m;
+        public const decimal LbPerKg = 2.20462m;
 
         // Existing (unchanged) — still returns "93kg" / "120+kg" for lookups
         public static string Bucket(decimal bodyweightKg, string? sex = null, string unit = "kg")

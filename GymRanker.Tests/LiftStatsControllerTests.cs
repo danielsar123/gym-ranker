@@ -42,6 +42,26 @@ public sealed class LiftStatsControllerTests : IDisposable
     }
 
     [Theory]
+    [InlineData("kg", 85, 120, 150, 30)]
+    [InlineData("lb", 187, 265, 335, 70)]
+    [InlineData("lb", 187, 331, 335, 0)]
+    public void SpecificPercentile_Uses_The_Original_Lift_And_Unit_For_Targets(
+        string unit, int bodyweight, int lift, int weight, int increase)
+    {
+        var controller = CreateController();
+        var result = ResultModel(controller.SpecificPercentile(Specific(bodyweight, lift, unit)));
+
+        Assert.NotNull(result.LiftTargets);
+        var target = result.LiftTargets[75 - 1];
+        Assert.Equal((decimal)weight, target.Weight);
+        Assert.Equal((decimal)increase, target.Increase);
+        Assert.Equal(75, target.Percentile);
+
+        var resubmitted = ResultModel(controller.SpecificPercentile(Specific(bodyweight, target.Weight, unit)));
+        Assert.Equal(target.Percentile, resubmitted.Percentile);
+    }
+
+    [Theory]
     [InlineData("kg", false, 20, 30)]
     [InlineData("kg", true, 80, 40)]
     [InlineData("lb", false, 20, 30)]
@@ -76,6 +96,7 @@ public sealed class LiftStatsControllerTests : IDisposable
         Assert.Equal(expectedCount, result.SampleCount);
         Assert.Equal(expectedPercentile, result.Percentile);
         Assert.Equal(reliable, result.HasReliablePercentileData);
+        Assert.Equal(reliable, result.LiftTargets is not null);
         if (reliable)
         {
             Assert.Null(result.NoDataMessage);
@@ -106,6 +127,7 @@ public sealed class LiftStatsControllerTests : IDisposable
         Assert.True(result.HasReliablePercentileData);
         Assert.Equal(ageClass, result.AgeClass);
         Assert.Equal(metric, result.GlobalMetric);
+        Assert.Null(result.LiftTargets);
         Assert.Equal(metric, result.XLabel);
         Assert.Equal(300d, result.UserX);
         Assert.Equal(expectedPercentile, result.Percentile);

@@ -1,16 +1,20 @@
 ﻿namespace GymRanker.Presentation.Models
 {
+    using GymRanker.BLL.Models;
+
     public class PercentileResultViewModel
     {
         public bool HasReliablePercentileData { get; set; }
         public string? NoDataMessage { get; set; }
 
         public double Percentile { get; set; }
+        public int HeadlinePercentile => (int)Math.Round(Percentile, MidpointRounding.AwayFromZero);
         public int SampleCount { get; set; }
 
         // Specific mode
         public string? Lift { get; set; }
         public string? WeightClassLabel { get; set; }
+        public LiftTarget[]? LiftTargets { get; set; }
 
         // Global mode
         public string? GlobalMetric { get; set; }

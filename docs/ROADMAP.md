@@ -18,11 +18,11 @@ The five highest-ranked concepts form the proposed feature sequence. Scores and 
 | 4 | Combined lift balance dashboard | 8.30 | 24–36 hours |
 | 5 | Olympic weightlifting benchmarks | 8.25 | 30–46 hours |
 
-## Proposed feature sequence
+## Feature progress
 
-### 1. Next loadable percentile target
+### 1. Target percentile calculator
 
-Use the existing cohort's percentile distribution to answer questions such as how much weight someone needs to bench to reach the 90th percentile. An inverse ECDF lookup can identify the minimum observed value reaching a target. A barbell-based tool should also account for load increments, kg/lb units, rounded feasible targets and the percentile they actually achieve. Cover ties, plateaus, current values above target, sparse data and unavailable targets. Keep the current calculation flow intact while designing the addition.
+Implemented on the single-lift result page. Lifters choose a percentile from 1 to 100 to see a target weight and how much more they need to lift. Targets round up automatically to a multiple of 2.5 kg or 5 lb. The chart marks that weight in the same comparison group as the original lift.
 
 ### 2. Competition milestone explorer
 

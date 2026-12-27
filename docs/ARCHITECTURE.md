@@ -8,6 +8,12 @@ The specific-lift action converts pounds using `2.20462 lb/kg`, maps the user's 
 
 Current valid specific-lift options are Bench, Squat, Deadlift; kg or lb; Tested or Untested; and All, Raw, Single-ply or Multi-ply. Global metrics are Wilks and Dots. Inspect the DTOs and form markup for the actual input bounds when modifying validation.
 
+## Target percentiles
+
+For single lifts with at least 30 observations, `LiftTargetCalculator` uses the same `PercentileSeriesResult` as the chart. It visits the goals from 1 to 100 in order, advancing through the sorted curve until the cumulative percentage reaches each goal. A single pass over U distinct weights takes O(U + 100) time. Several goals can share one weight when the curve jumps.
+
+The calculator converts the qualifying weight to the submitted unit and rounds up to a multiple of 2.5 kg or 5 lb. It advances through any additional observations at or below that load so the chart shows the actual percentile of the rounded target. The original, unrounded percentile determines whether the lifter has already reached the goal. The result page receives a 100-element array indexed by goal minus one. The slider updates the weight, difference and chart marker locally without another HTTP request. Wilks, DOTS and insufficient-data results omit the selector.
+
 ## Offline artifacts
 
 The generator is in the sibling `gym-calculator` repository. Its `docs/METHODOLOGY.md` records the audited calculation methodology, eligibility rules and December 2026 snapshot findings. Its `docs/DATA-CONTRACT.md` describes the producer's schema and integration workflow. The corrected, versioned snapshot `2026-12-26-a3d94123-bodyweight-versioned` uses measured, positive `BodyweightKg` and the same weight limits as the reader's `WeightClassHelper.Bucket`. It retains the existing age-specific JSON schema and keys. The [calculation methodology](METHODOLOGY.md) explains the comparison populations and percentile definitions. The active contract uses one JSON file per age class with the following data hierarchy.
@@ -42,7 +48,7 @@ The public privacy notice and earlier project conversations identify Azure hosti
 ## Frontend and SEO
 
 - `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
-- `Create.cshtml` and `Result.cshtml` implement input and result experiences, with `percentile-form.js`, `ecdf-chart.js` and `rank-shell.js` for client interaction.
+- `Create.cshtml` and `Result.cshtml` implement input and result experiences. The `_LiftTarget.cshtml` partial renders the initial target. `lift-target.js` handles changes independently of Chart.js and sends a `targetchange` event to `ecdf-chart.js`.
 - `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.
 - `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page, methodology and privacy notice. Personalized results are marked `noindex, follow`.
 - The privacy notice is `/privacy`. Calculator inputs can appear in GET request URLs and diagnostic logs. Browser Application Insights monitoring is described as disabled; server-side monitoring remains enabled. Revisit the notice when the actual data-handling practices change.
@@ -55,4 +61,4 @@ The public privacy notice and earlier project conversations identify Azure hosti
 4. For changes affecting the artifacts, use the generator's unit, artifact and performance tests and test the consumer with the intended new files. For the corrected December 2026 measured-bodyweight snapshot, local requests at the male 120/120.01 kg and female 84/84.01 kg boundaries and a global DOTS request matched independently calculated results and metric sample counts. Check the cold-file load and subsequently cached-query behavior when performance is relevant.
 5. For public page changes, inspect mobile/desktop rendering, metadata, canonical URLs and indexing directives. Confirm the health route responds when the application starts.
 
-The focused Ranker suite contains 87 automated regression cases. The tests exercise the online consumer independently of the raw OpenPowerlifting dataset and complement the generator's unit, artifact and performance validation. Local HTTP and browser checks verify routing, rendered output and indexing metadata.
+The Ranker regression suite exercises the online consumer independently of the raw OpenPowerlifting dataset and complements the generator's unit, artifact and performance validation. Local HTTP and browser checks verify routing, rendered output and indexing metadata. For each target, the tests verify that the displayed weight reaches the requested percentile and that one increment less (2.5 kg or 5 lb) falls short.

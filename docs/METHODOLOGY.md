@@ -6,6 +6,14 @@ RankMyLift compares your individual lifts or Wilks/DOTS scores with powerlifting
 
 For example, if 750 of the 1,000 eligible bench press results in your group are equal to or below your bench press, your result is the 75th percentile. Tied results receive the same percentile.
 
+## How much do I need to lift to reach a target percentile?
+
+For a bench press, squat or deadlift, choose a percentile from 1 to 100. We find the lightest recorded lift in your comparison group that reaches your goal, then round up to a multiple of 2.5 kg or 5 lb. If the weight is already an exact multiple, it stays the same.
+
+For example, if the 75th percentile starts at 150 kg, the target in kilograms is 150 kg. That converts to 330.693 lb, so 330 lb falls short and the target in pounds is 335 lb. The chart shows the percentile at the rounded weight.
+
+Your unrounded percentile determines whether you have already reached the goal. Otherwise, the calculator shows the difference between your lift and the target weight.
+
 ## The competition data
 
 Our December 26, 2026 OpenPowerlifting snapshot (revision `a3d94123`) contains 4,109,267 competition results. After our initial cleaning, 2,489,142 results are eligible for further metric-specific comparisons. These include entries by the same lifter at different meets or in different divisions.

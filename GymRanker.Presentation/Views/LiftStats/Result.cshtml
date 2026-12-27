@@ -1,5 +1,6 @@
 @using System.Text.Json
 @using System.Globalization
+@using GymRanker.BLL.Utils
 @model GymRanker.Presentation.Models.PercentileResultViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
@@ -20,10 +21,10 @@
         ? "See your strength percentile, your comparison group and the number of competition results used to calculate your ranking."
         : "There are too few competition results in this group to calculate a reliable percentile.";
     var sex = Model.Sex switch { "M" => "Male", "F" => "Female", _ => Model.Sex };
-    var value = Model.XUnit == "lb" ? Model.UserX * 2.20462 : Model.UserX;
+    var value = Model.XUnit == "lb" ? Model.UserX * (double)WeightClassHelper.LbPerKg : Model.UserX;
     var formatted = value?.ToString("0.##", CultureInfo.InvariantCulture);
     var unit = isLift ? Model.XUnit : "pts";
-    var pct = (int)Math.Round(Model.Percentile, MidpointRounding.AwayFromZero);
+    var pct = Model.HeadlinePercentile;
     var suffix = (pct % 100) is 11 or 12 or 13 ? "th" : (pct % 10) switch
     {
         1 => "st", 2 => "nd", 3 => "rd", _ => "th"
@@ -61,6 +62,10 @@
         </ul>
         @if (Model.HasReliablePercentileData)
         {
+            @if (Model.LiftTargets is not null)
+            {
+                <partial name="_LiftTarget" model="Model" />
+            }
             <div class="chart-wrap">
                 <canvas id="ecdfChart" role="img" aria-describedby="comparison"
                         aria-label="@title percentile curve. Your result: @formatted @unit, @(pct)@suffix percentile.">
@@ -87,11 +92,16 @@
             values = Model.SeriesValues ?? Array.Empty<double>(),
             pcts = Model.SeriesPcts ?? Array.Empty<double>(),
             userX = Model.UserX,
+            lbPerKg = WeightClassHelper.LbPerKg,
             xUnit = Model.XUnit ?? "",
             xLabel = Model.XLabel ?? "",
             yLabel = "Percentile (%)"
         });
         <script id="ecdf-data" type="application/json">@Html.Raw(config)</script>
+        @if (Model.LiftTargets is not null)
+        {
+            <script src="~/js/lift-target.js" asp-append-version="true" defer></script>
+        }
         <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
         <script src="~/js/ecdf-chart.js" asp-append-version="true" defer></script>
     }
