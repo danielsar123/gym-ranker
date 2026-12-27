@@ -399,5 +399,8 @@ FodyWeavers.xsd
 # JetBrains Rider
 *.sln.iml
 
-# Generated percentile datasets
+# Generated datasets and their manifests
 /GymRanker.Presentation/Data/Percentiles/
+/GymRanker.Presentation/Data/GripStrength/
+/GymRanker.Presentation/Data/Military/
+/GymRanker.Presentation/Data/Repetitions/

@@ -20,7 +20,7 @@ The five highest-ranked concepts from the original review are shown below. Actua
 
 ## Feature progress
 
-The current platform connects lifting targets, adult grip, repetition comparisons and five military tests. The [push-up and pull-up tools](PUSH-PULL.md) compare event scores under Marine Corps standards and observed quartiles from a Norwegian conscript study. Broader age-specific population rankings require further evidence.
+The current platform connects lifting targets, adult grip, repetition comparisons and five military tests. Gym Calculator generates the [external references](ARCHITECTURE.md#external-fitness-references) for each tool. Changes to reference values can be reviewed separately from changes to the scoring algorithms. The [push-up and pull-up tools](PUSH-PULL.md) compare event scores under Marine Corps standards and observed quartiles from a Norwegian conscript study. Broader age-specific population rankings require further evidence.
 
 ### 1. Target percentile calculator
 

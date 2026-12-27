@@ -41,19 +41,19 @@ flowchart TB
         CSV["OpenPowerlifting CSV"] --> GEN[".NET data generator"]
         GEN --> SNAP["Versioned JSON snapshot"]
         SNAP --> VALID["Schema and integrity validation"]
-        REFS["NHANES files and reviewed military rules"] --> GEN
-        GEN --> SMALL["Two reviewed JSON references"]
+        REFS["NHANES files, military rules and published repetition tables"] --> GEN
+        GEN --> SMALL["Four JSON references and three manifests"]
     end
     BROWSER["Browser · HTML and inline SVG"] <-->|HTTPS| EDGE["Cloudflare · CDN and security"]
     subgraph ONLINE["Online application · Azure App Service"]
         direction TB
         MVC["ASP.NET Core MVC and Razor"] --> BLL["Business logic and percentile engine"]
         BLL --> CACHE["In-process age-partition cache"]
-        BLL --> RULES["Embedded grip and military references, PFT scoring and study cutoffs"]
+        BLL --> RULES["Private reference files and per-dataset caches"]
         BLL --> FILES["Private JSON artifacts and manifest"]
     end
     EDGE <--> MVC
-    SMALL -->|Build time| RULES
+    SMALL -->|Reviewed files| RULES
     VALID -->|"Validated snapshot release"| FILES
     MVC -. Server telemetry .-> MONITOR["Azure Application Insights"]
 ```
@@ -101,8 +101,8 @@ The [Gym Calculator pipeline documentation](https://github.com/danielsar123/gym-
 | `AgeClassHelper` and `WeightClassHelper` | Convert age and measured bodyweight into the canonical artifact keys. |
 | `PercentileSeriesResult` | Returns the percentile, observed values, cumulative percentages and metric sample count. |
 | `PercentileResultViewModel` | Carries the result, comparison metadata, chart data and sufficient-data status to the Razor view. |
-| `GripReference` and `MilitaryComparison` | Load and verify embedded JSON, then evaluate readings and event groups independently of the lifting snapshot. |
-| `RepetitionBenchmarks` | Applies published event point rules or compares counts with four sets of study cutoffs. |
+| `GripReference` and `MilitaryComparison` | Load and verify external JSON, then evaluate readings and event groups independently of the lifting snapshot. |
+| `RepetitionBenchmarks` | Reads the two repetition files together, then scores one PFT event or compares counts with the study quartiles. |
 | `MethodologyController` | Serves methodology and dataset provenance using the configured snapshot manifest. |
 
 ### Percentile request sequence
@@ -229,7 +229,7 @@ GymRanker.Presentation/
 ├── Models/             Input DTOs and view models
 ├── Views/              Calculator, results, methodology and privacy
 ├── wwwroot/            Styles, scripts and static assets
-└── Data/Percentiles/   Locally supplied versioned artifacts
+└── Data/               Local competition, grip, military and repetition folders
 
 GymRanker.BLL/
 ├── Services/           Query engine and business services
@@ -237,7 +237,7 @@ GymRanker.BLL/
 └── Utils/              Cohort normalization
 
 GymRanker.Tests/        Statistical, integrity and controller regression tests
-└── Fixtures/           Small synthetic JSON snapshots
+└── Fixtures/           Synthetic lift curves and frozen reference snapshots
 
 GymRanker.Domain/       Earlier persistence entity and repository abstraction
 GymRanker.DAL/          Earlier EF Core persistence and migrations
@@ -252,7 +252,7 @@ The active .NET 10 solution builds `GymRanker.Presentation`, `GymRanker.BLL` and
 dotnet test GymRanker.sln
 ```
 
-The xUnit suite uses synthetic curves, two small age-specific JSON fixtures and the reviewed reference tables. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
+The xUnit suite uses synthetic curves, two small age-specific JSON fixtures and the reviewed reference tables. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. The default suite uses no operational datasets or external services. A small frozen release in `GymRanker.Tests/Fixtures/References` keeps these tests reproducible on a fresh checkout. Only the test project references it. To exercise installed files, set `GYMRANKER_REFERENCE_DIR` to the absolute path of the folder containing the three reference directories before running the tests. Review snapshot-specific assertions when figures change.
 
 | Area | Coverage |
 | --- | --- |
@@ -273,7 +273,7 @@ dotnet restore GymRanker.sln
 dotnet build GymRanker.sln
 ```
 
-Place the age-specific JSON files and `dataset-manifest.json` under `GymRanker.Presentation/Data/Percentiles`, or configure an external snapshot directory.
+Place the age-specific JSON files and `dataset-manifest.json` under `GymRanker.Presentation/Data/Percentiles`, or configure an external snapshot directory. For the other four tools, install the [reference folders](#fitness-reference-folders) or point `References__BaseDir` at a staged set.
 
 ```powershell
 $env:Precomputed__BaseDir = 'C:\data\percentiles\2026-12-26-a3d94123'
@@ -302,7 +302,34 @@ The default artifact pattern is `precomputed_{ageClass}.json`. The reader substi
 3. Supply the complete snapshot to the application with its matching manifest.
 4. Restart the application to load the new version, then verify representative percentile results, the `/methodology` figures and `/health`.
 
-Grip and military references are small, reviewed aggregates embedded in `GymRanker.BLL/Models`. Regenerate them with the companion project's `grip` and `military` commands, compare normalized SHA-256 values against its `docs/DATA-CONTRACT.md`, and review source changes before updating the resource and corresponding digest together. Rebuild after changes. The repetition tools use published rules and quartiles directly in the BLL. No participant files belong in this repository.
+### Fitness reference folders
+
+The reference files stay outside `wwwroot` and Git, as with powerlifting. Each folder has its own `dataset-manifest.json`. Ranker reads the files on first use and keeps the validated results in memory.
+
+| Directory under `GymRanker.Presentation/Data` | Files alongside the manifest |
+| --- | --- |
+| `GripStrength` | `grip-v1.json` |
+| `Military` | `military-v1.json` |
+| `Repetitions` | `usmc-v1.json` and `norwegian-recruits-v1.json` |
+
+From the sibling Gym Calculator checkout, use the existing CDC inputs and a new staging path. The command leaves the competition data untouched.
+
+```powershell
+dotnet run --project src/DataGenerator -c Release -- references Data/CDC-US artifacts/next/references
+```
+
+Check the sources, thresholds and file hashes using Gym Calculator’s `docs/DATA-CONTRACT.md`. From the Ranker root, the following runs the suite and local app against the staged files without overwriting the installed release.
+
+```powershell
+$env:References__BaseDir = (Resolve-Path -LiteralPath '../gym-calculator/artifacts/next/references').Path
+$env:GYMRANKER_REFERENCE_DIR = $env:References__BaseDir
+dotnet test GymRanker.sln
+dotnet run --project GymRanker.Presentation
+```
+
+For the default installation, copy the three verified directories intact under `GymRanker.Presentation/Data` and clear the two overrides in the launch shell. Keep the previous release available for rollback. A compatible refresh of one folder requires its full file set, matching manifest and a process restart. You can change data without recompiling the web application. If running from build output, refresh its active data directory or use the external root. Keep raw participant files in the offline project.
+
+Missing or incompatible references return HTTP 503 on the affected tool. Both repetition pages rely on the same set. The powerlifting configuration and the other folders remain independent.
 
 ## Documentation
 

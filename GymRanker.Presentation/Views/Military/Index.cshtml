@@ -1,9 +1,10 @@
 @using GymCalculator.BLL.Services
+@inject MilitaryComparison military
 @model MilitaryForm
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
     ViewData["Military"] = true;
-    var reference = MilitaryComparison.Reference;
+    var reference = military.Reference;
     var valid = ViewData.ModelState.IsValid;
     var results = Model.Results;
     var example = ViewData["Example"] is true;
@@ -86,7 +87,7 @@
                 <p>@results.Count(r => r.Status == Outcome.Short) below target · @results.Count(r => r.HasResults && r.Status == Outcome.Incomplete) incomplete · @results.Count(r => !r.HasResults) without results</p>
                 <p>Open a test to see each target. <a href="#inputs">Edit results</a></p>
             }
-            @foreach (var row in results ?? MilitaryComparison.Compare("M", new Dictionary<string, decimal>()))
+            @foreach (var row in results ?? military.Compare("M", new Dictionary<string, decimal>()))
             {
                 <partial name="_Test" model="(row, results != null)" />
             }

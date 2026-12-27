@@ -1,11 +1,14 @@
 using GymCalculator.BLL.Services;
 using GymRanker.Presentation.Controllers;
 using GymRanker.Presentation.Models;
+using GymRanker.Tests.Fixtures;
 
 namespace GymRanker.Tests;
 
 public class RepetitionTests
 {
+    private readonly RepetitionBenchmarks benchmarks = new(ReferenceFixture.Root);
+
     [Theory]
     [InlineData("M", 17, 80, 69, 12, 70)]
     [InlineData("M", 21, 87, 70, 15, 73)]
@@ -15,7 +18,7 @@ public class RepetitionTests
     [InlineData("M", 51, 20, 40, 18, 100)]
     public void ReproducesPublishedPoints(string table, int band, int push, int pushScore, int pull, int pullScore)
     {
-        var row = RepetitionBenchmarks.Marines.Single(g => g.Table == table && g.Start == band);
+        var row = benchmarks.Marines.Single(g => g.Table == table && g.Start == band);
         Assert.Equal(pushScore, row.Push.Points(push));
         Assert.Equal(pullScore, row.Pull.Points(pull));
     }
@@ -25,7 +28,7 @@ public class RepetitionTests
     {
         foreach (var table in new[] { "F", "M" })
         {
-            var groups = RepetitionBenchmarks.Marines.Where(g => g.Table == table).ToArray();
+            var groups = benchmarks.Marines.Where(g => g.Table == table).ToArray();
             for (int age = 17; age <= 100; age++)
                 Assert.Single(groups, g => age >= g.Start && (g.End == null || age <= g.End));
 
@@ -48,7 +51,7 @@ public class RepetitionTests
     [Fact]
     public void OneMoreRepMayNotChangePoints()
     {
-        var scale = RepetitionBenchmarks.Marines.Single(g => g.Table == "M" && g.Start == 21).Push;
+        var scale = benchmarks.Marines.Single(g => g.Table == "M" && g.Start == 21).Push;
         Assert.Equal(69, scale.Points(85));
         Assert.Equal(87, scale.FirstAbove(69));
         Assert.Throws<ArgumentOutOfRangeException>(() => scale.Points(-1));
@@ -58,7 +61,7 @@ public class RepetitionTests
     public void ZeroPullUpsRetainBothReportedCutoffs()
     {
         var form = new RepetitionForm { Pull = 0, Group = "F" };
-        var controller = new RepetitionsController();
+        var controller = new RepetitionsController(benchmarks);
         controller.Benchmark(form);
         Assert.True(controller.ViewData["NoIndex"] is true);
         Assert.Null(form.Pft);
@@ -74,7 +77,7 @@ public class RepetitionTests
     [InlineData(null, 4)]
     public void InvalidBandOrEmptyInputReturnsNoScore(int? band, int? push)
     {
-        var controller = new RepetitionsController();
+        var controller = new RepetitionsController(benchmarks);
         var form = new RepetitionForm { Age = band, Push = push, Group = "M" };
         controller.Score(form);
         Assert.False(controller.ModelState.IsValid);

@@ -3,24 +3,32 @@ namespace GymCalculator.BLL.Services;
 public record GripGroup(string Sex, int Age, int Count, decimal P25, decimal Median, decimal P75);
 public record GripResult(GripGroup Group, decimal CombinedKg, int Quartile);
 
-public static class GripReference
+public sealed class GripReference
 {
-    private record Snapshot(string Version, GripGroup[] Groups);
-    public static IReadOnlyList<GripGroup> Groups { get; } = Load();
+    public int SurveyAdultCount { get; }
+    private record Snapshot(string Version, Dictionary<string, string> Sources, GripGroup[] Groups);
+    public IReadOnlyList<GripGroup> Groups { get; }
+    public int ParticipantCount { get; }
 
-    private static IReadOnlyList<GripGroup> Load()
+    public GripReference(string root)
     {
-        var snapshot = ReviewedReference.Read<Snapshot>("grip-v1.json",
-            "CF9EC1163285900FC4A7442307640FB5B129BB49CC97B4280251E7EAA47FF982");
-        if (snapshot is not { Version: "nhanes-grip-2011-14-v1", Groups.Length: 12 } ||
-            snapshot.Groups.Any(g => g.Sex is not ("F" or "M") || g.Age is < 20 or > 70 || g.Age % 10 != 0 ||
+        const string file = "grip-v1.json";
+        var dataset = new ReferenceDataset(root, "GripStrength", file);
+        SurveyAdultCount = dataset.SurveyAdultCount ?? throw new InvalidDataException("Missing grip survey denominator.");
+        var snapshot = dataset.Read<Snapshot>(file);
+        if (snapshot.Version != "nhanes-grip-2011-14-v1" || snapshot.Groups.Length != 12 ||
+            !snapshot.Sources.Keys.ToHashSet().SetEquals(["DEMO_G", "DEMO_H", "MGX_G", "MGX_H"]) ||
+            snapshot.Sources.Values.Any(hash => hash is not { Length: 64 } || !hash.All(Uri.IsHexDigit)) ||
+            snapshot.Groups.Any(g => g is null || g.Sex is not ("F" or "M") || g.Age is < 20 or > 70 || g.Age % 10 != 0 ||
                 g.Count < 200 || g.P25 <= 0 || g.Median <= g.P25 || g.P75 <= g.Median) ||
+            snapshot.Groups.Sum(g => (long)g.Count) > SurveyAdultCount ||
             snapshot.Groups.DistinctBy(g => (g.Sex, g.Age)).Count() != 12)
             throw new InvalidDataException("Invalid grip reference.");
-        return Array.AsReadOnly(snapshot.Groups);
+        Groups = Array.AsReadOnly(snapshot.Groups);
+        ParticipantCount = Groups.Sum(g => g.Count);
     }
 
-    public static GripResult? Compare(string sex, int ageBand, decimal left, decimal right, string unit)
+    public GripResult? Compare(string sex, int ageBand, decimal left, decimal right, string unit)
     {
         var group = Groups.SingleOrDefault(g => g.Sex == sex && g.Age == ageBand);
         if (group is null || unit is not ("kg" or "lb") || left is < 0.1m or > 999 || right is < 0.1m or > 999)

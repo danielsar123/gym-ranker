@@ -33,11 +33,61 @@ public record TestResult(FitnessTest Test, RequirementResult[] Requirements)
     public int Missing => Requirements.Count(r => r.Status == Outcome.Incomplete);
 }
 
-public static class MilitaryComparison
+public sealed class MilitaryComparison
 {
-    public static MilitarySnapshot Reference { get; } = ReviewedReference.Read<MilitarySnapshot>(
-        "military-v1.json", "90E2FD8E637090969F27A13C39A2EF087583FE4889D063BF0EA4F535EDC8E61F");
-    private static readonly Dictionary<string, Movement> Movements = Reference.Movements.ToDictionary(m => m.Key);
+    public MilitarySnapshot Reference { get; }
+    private readonly Dictionary<string, Movement> _movements = new();
+
+    public MilitaryComparison(string root)
+    {
+        const string file = "military-v1.json";
+        Reference = new ReferenceDataset(root, "Military", file).Read<MilitarySnapshot>(file);
+        if (Reference.Version != "military-v1" || Reference.ReviewedUtc == default ||
+            Reference.Movements.Length != 13 || Reference.Tests.Length != 5)
+            throw new InvalidDataException("Unsupported military reference.");
+
+        foreach (var item in Reference.Movements)
+        {
+            if (item is null || string.IsNullOrWhiteSpace(item.Label) || string.IsNullOrWhiteSpace(item.Protocol)
+                || !MatchesInput(item) || !_movements.TryAdd(item.Key, item))
+                throw new InvalidDataException("Invalid or repeated military movement.");
+        }
+
+        var countries = new HashSet<string> { "US", "GB", "NZ", "ES", "BR" };
+        var used = new HashSet<string>();
+        foreach (var test in Reference.Tests)
+        {
+            if (test is null || !countries.Remove(test.Code) || string.IsNullOrWhiteSpace(test.Name)
+                || string.IsNullOrWhiteSpace(test.Country) || string.IsNullOrWhiteSpace(test.Scope)
+                || string.IsNullOrWhiteSpace(test.Credit) || !ReferenceDataset.IsSource(test.Source)
+                || !ReferenceDataset.IsSource(test.Reuse) || test.Requirements.Length == 0)
+                throw new InvalidDataException("Invalid military test or attribution.");
+
+            var keys = new HashSet<string>();
+            foreach (var group in test.Requirements)
+            {
+                if (group is not { Length: > 0 } || group.Any(t => t is null || !_movements.ContainsKey(t.Key)
+                    || !keys.Add(t.Key) || t.Male <= 0 || t.Female <= 0))
+                    throw new InvalidDataException($"Invalid requirement for {test.Code}.");
+            }
+            used.UnionWith(keys);
+        }
+
+        if (used.Count != _movements.Count)
+            throw new InvalidDataException("Unused military movement.");
+    }
+
+    // These keys and units are also used by the form and its worked example.
+    private static bool MatchesInput(Movement item) => item.Key switch
+    {
+        "run2" or "run24" or "mile" or "swim" => item.Unit == "time",
+        "plank" or "plankES" => item.Unit == "hold",
+        "pull" or "pushUS" or "pushNZ" or "pushES" => item.Unit == "reps",
+        "agility" => item.Unit == "seconds",
+        "throw" => item.Unit == "m",
+        "thigh" => item.Unit == "kg",
+        _ => false
+    };
 
     public static bool TryRead(Movement movement, string raw, out decimal value)
     {
@@ -66,10 +116,10 @@ public static class MilitaryComparison
         return movement.Unit is "m" or "kg";
     }
 
-    public static TestResult[] Compare(string table, IReadOnlyDictionary<string, decimal> inputs)
+    public TestResult[] Compare(string table, IReadOnlyDictionary<string, decimal> inputs)
     {
         if (table is not ("F" or "M")) throw new ArgumentException("Unknown table.", nameof(table));
-        EventResult Evaluate(Target target) => new(Movements[target.Key],
+        EventResult Evaluate(Target target) => new(_movements[target.Key],
             table == "M" ? target.Male : target.Female,
             inputs.TryGetValue(target.Key, out var value) ? value : null);
 

@@ -20,7 +20,7 @@
     }
     @if (Model.Pft != null)
     {
-        <p>Both bars use a 100-point scale. Push-ups stop at 70.</p>
+        <p>Both bars use a 100-point scale. Push-ups stop at @Model.Pft.Push.Cap points.</p>
     }
     @foreach (var item in exercises)
     {
@@ -76,7 +76,7 @@
                 }
                 else
                 {
-                    <text>Push-ups can earn at most 70 points.</text>
+                    <text>Push-ups can earn at most @pft.Push.Cap points.</text>
                 }
             }
         </p>

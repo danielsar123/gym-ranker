@@ -1,4 +1,5 @@
 @using GymCalculator.BLL.Services
+@inject GripReference grip
 @model GripForm
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
@@ -67,7 +68,7 @@
                         <label asp-for="AgeBand">Age group</label>
                         <select asp-for="AgeBand" required aria-describedby="age-error">
                             <option value="">Select age</option>
-                            @foreach (var lower in GripReference.Groups.Select(g => g.Age).Distinct().Order())
+                            @foreach (var lower in grip.Groups.Select(g => g.Age).Distinct().Order())
                             {
                                 <option value="@lower">@Age(lower)</option>
                             }
@@ -104,7 +105,7 @@
         <h2>Combined grip strength by age and sex</h2>
         <p>These U.S. estimates cover 2011–2014. Each value is the sum of two hands in kilograms. The median marks the halfway point. The 25th and 75th percentiles bracket the middle half of the weighted results.</p>
         <div class="norm-tables">
-        @foreach (var sex in GripReference.Groups.GroupBy(g => g.Sex))
+        @foreach (var sex in grip.Groups.GroupBy(g => g.Sex))
         {
             <table>
                 <caption>@(sex.Key == "F" ? "Women" : "Men") · combined kg</caption>
@@ -130,7 +131,7 @@
     </section>
     <section id="source">
         <h2>Who is in the comparison?</h2>
-        <p>RankMyLift calculated these estimates from @GripReference.Groups.Sum(g => g.Count).ToString("N0") adults aged 20 or older with both hands measured in the 2011–2014 U.S. National Health and Nutrition Examination Survey (NHANES). The survey covers the civilian population living outside institutions. Of 10,907 adults in the grip files, 1,113 lacked a usable result. Missing results may affect the comparison. The results describe a historical sample and can’t diagnose health conditions or predict a lift.</p>
+        <p>RankMyLift calculated these estimates from @grip.ParticipantCount.ToString("N0") adults aged 20 or older with both hands measured in the 2011–2014 U.S. National Health and Nutrition Examination Survey (NHANES). The survey covers the civilian population living outside institutions. Of @grip.SurveyAdultCount.ToString("N0") adults in the grip files, @((grip.SurveyAdultCount - grip.ParticipantCount).ToString("N0")) lacked a usable result. Missing results may affect the comparison. The results describe a historical sample and can’t diagnose health conditions or predict a lift.</p>
         <p>People counts are unweighted. For the percentiles, we used half of each person’s two-year exam weight to combine both survey cycles. Each cutoff is the first combined score where the weighted share at or below it reaches 25%, 50% or 75%. A score equal to a cutoff enters the higher band. We convert pounds to kilograms and round the total to 0.1 kg before comparing.</p>
         <p>Free CDC/NCHS survey data and methods are available for
             <a href="https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/MGX_G.htm" target="_blank" rel="noopener noreferrer">2011–2012</a> and

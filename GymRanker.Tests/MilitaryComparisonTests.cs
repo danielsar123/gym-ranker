@@ -1,11 +1,14 @@
 using GymCalculator.BLL.Services;
 using GymRanker.Presentation.Controllers;
 using GymRanker.Presentation.Models;
+using GymRanker.Tests.Fixtures;
 
 namespace GymRanker.Tests;
 
 public class MilitaryComparisonTests
 {
+    private readonly MilitaryComparison military = new(ReferenceFixture.Root);
+
     [Theory]
     [InlineData("run2", "10:15", 615)]
     [InlineData("run24", "0:00", -1)]
@@ -23,7 +26,7 @@ public class MilitaryComparisonTests
     [InlineData("thigh", "NaN", -1)]
     public void ValidatesAccordingToProtocol(string key, string text, double expected)
     {
-        var item = MilitaryComparison.Reference.Movements.Single(m => m.Key == key);
+        var item = military.Reference.Movements.Single(m => m.Key == key);
         var parsed = MilitaryComparison.TryRead(item, text, out var value);
         Assert.Equal((decimal)expected, parsed ? value : -1m);
     }
@@ -31,7 +34,7 @@ public class MilitaryComparisonTests
     [Fact]
     public void OnlyCompatibleResultsCarryBetweenCountries()
     {
-        var rows = MilitaryComparison.Compare("M", new Dictionary<string, decimal>
+        var rows = military.Compare("M", new Dictionary<string, decimal>
             { ["run24"] = 720, ["pushNZ"] = 15, ["run2"] = 616, ["plank"] = 40 })
             .ToDictionary(r => r.Test.Code);
         Assert.Equal(Outcome.Met, rows["NZ"].Status);
@@ -55,7 +58,7 @@ public class MilitaryComparisonTests
         var entries = new Dictionary<string, decimal> { ["mile"] = 810, ["plank"] = 40 };
         if (pulls.HasValue) entries.Add("pull", pulls.Value);
         if (pushes.HasValue) entries.Add("pushUS", pushes.Value);
-        var us = MilitaryComparison.Compare(sex, entries).Single(r => r.Test.Code == "US");
+        var us = military.Compare(sex, entries).Single(r => r.Test.Code == "US");
         Assert.Equal(expected, us.Status);
         Assert.Equal(3, us.Requirements.Length);
     }
@@ -63,7 +66,7 @@ public class MilitaryComparisonTests
     [Fact]
     public void MeasuredZeroComesBeforeUnattemptedTests()
     {
-        var rows = MilitaryComparison.Compare("M", new Dictionary<string, decimal> { ["pushNZ"] = 0 });
+        var rows = military.Compare("M", new Dictionary<string, decimal> { ["pushNZ"] = 0 });
         Assert.Equal("NZ", rows[0].Test.Code);
         Assert.Equal(Outcome.Short, rows[0].Status);
         Assert.True(rows[0].HasResults);
@@ -80,18 +83,18 @@ public class MilitaryComparisonTests
             ["run24"] = 840, ["pushNZ"] = 8, ["pushES"] = 5,
             ["agility"] = 17.1m, ["swim"] = 140
         };
-        var tests = MilitaryComparison.Compare("F", data);
+        var tests = military.Compare("F", data);
         Assert.Equal(5, tests.Length);
         Assert.All(tests, row => Assert.Equal(Outcome.Met, row.Status));
         data["run2"] = 778;
         data["run24"] = 960;
-        var next = MilitaryComparison.Compare("F", data);
+        var next = military.Compare("F", data);
         Assert.Equal(Outcome.Met, next.Single(r => r.Test.Code == "ES").Status);
         Assert.Equal(Outcome.Met, next.Single(r => r.Test.Code == "BR").Status);
         data["run2"]++;
         data["swim"]++;
         data["mile"]++;
-        Assert.All(MilitaryComparison.Compare("F", data), row => Assert.Equal(Outcome.Short, row.Status));
+        Assert.All(military.Compare("F", data), row => Assert.Equal(Outcome.Short, row.Status));
     }
 
     [Theory]
@@ -99,7 +102,7 @@ public class MilitaryComparisonTests
     [InlineData("1:70")]
     public void BadOrEmptyFormKeepsInputOutOfIndex(string time)
     {
-        var controller = new MilitaryController();
+        var controller = new MilitaryController(military);
         var form = new MilitaryForm { Table = "M", Stats = new() { ["run24"] = time } };
         controller.Compare(form);
         Assert.False(controller.ModelState.IsValid);
@@ -111,7 +114,7 @@ public class MilitaryComparisonTests
     [Fact]
     public void ExampleShowsTwoMatchesTwoGapsAndOneMissingEvent()
     {
-        var controller = new MilitaryController();
+        var controller = new MilitaryController(military);
         controller.Compare(new MilitaryForm(), example: true);
         var rows = Assert.IsType<MilitaryForm>(controller.ViewData.Model).Results!.ToDictionary(r => r.Test.Code);
         Assert.Equal(Outcome.Met, rows["US"].Status);

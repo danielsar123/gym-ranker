@@ -39,19 +39,30 @@ The singleton loads `dataset-manifest.json` from the configured artifact directo
 | --- | --- |
 | `Precomputed:BaseDir` | Optional artifact directory. Default is `Data/Percentiles` relative to the web application's content root. |
 | `Precomputed:FilePattern` | Defaults to `precomputed_{ageClass}.json`. The reader substitutes a normalized age key. |
+| `References:BaseDir` | Directory containing GripStrength, Military and Repetitions. Defaults to `Data`. Relative paths resolve against the web content root. |
 | `Logging:LogLevel` | Standard ASP.NET Core logger filters; console and debug logging are configured in startup. |
 
-The project file copies JSON under `Data/Percentiles` into build and publish output. The folder is ignored by Git and is outside the public static-file directory. A refresh should validate generated artifacts, introduce the complete intended snapshot including `dataset-manifest.json`, and restart the process to load the updated manifest and files. Verify the deployment-specific artifact location and restart procedure before a production refresh.
+The web project copies the four private data folders into build and publish output. Each folder carries its own manifest. The operational files are ignored by Git and sit outside the public static-file directory. An external reference root overrides the three fitness directories together. `Precomputed:BaseDir` still selects only the competition snapshot.
 
 The privacy notice at `/privacy` describes Azure hosting, server-side Application Insights monitoring and Cloudflare security/CDN. Verify actual upstream logging, retention and caching rules with the owner before release. Never store credentials or environment-specific secrets in Git.
 
+## External fitness references
+
+`ReferenceServices` registers the three BLL readers as independent singletons. Each loads on demand. Controllers and Razor views use the same singleton, so both the public tables and submitted comparisons reflect the same values. Request handling performs no survey joins or external downloads.
+
+`ReferenceDataset` checks schema version 1, the dataset name and the exact set of expected keys in `ArtifactSha256`. The code selects known filenames. Each file is read once, hashed over its exact bytes and deserialized from that same buffer. The manifest detects incomplete or mixed releases. Its hashes cannot prove the authenticity of a replacement set, so review sources and protect write access to these folders.
+
+- `GripReference` checks the four source digests for format, all 12 group keys, increasing thresholds and a 200-person minimum.
+- `MilitaryComparison` checks country coverage, movement keys and units, required groups, positive targets and HTTPS source links.
+- `RepetitionBenchmarks` verifies both files against the same manifest before exposing either. It checks paired age bands, point scales, sex groups, attribution and ordered quartiles. A zero can be a valid measurement or cutoff.
+
+On missing, corrupt or unsupported data the MVC filter logs the failure and shows a temporary HTTP 503 page with `no-store` and `noindex, follow`. No built-in data is substituted. Other datasets continue working. The health endpoint measures application liveness. Smoke-test each calculator separately. Restart the process after a [refresh](../README.md#fitness-reference-folders) to replace cached values.
+
 ## Shared web experience
 
-The [grip strength calculator](US-FITNESS.md) uses a dedicated GET and POST at `/grip-strength`. The BLL loads the embedded, versioned NHANES quartiles once, independently of the competition manifest. The form posts two hand readings, age band, units and sex category. Its personal responses disable caching and indexing. The public reference tables render without scripts.
+The [grip strength calculator](US-FITNESS.md) uses a dedicated GET and POST at `/grip-strength`. The BLL loads the versioned NHANES quartiles once, independently of the competition manifest. The form posts two hand readings, age band, units and sex category. Its personal responses disable caching and indexing. The public reference tables render without scripts.
 
-The [repetition calculators](PUSH-PULL.md) use published scoring rules and selected research thresholds in the BLL. Their public GET routes serve distinct reference tables, while private POST responses calculate a result for the selected protocol. These small references are independent of the competition snapshot.
-
-The grip and military readers use `ReviewedReference` to compare the embedded content against the expected UTF-8 digest with LF line endings. The grip reader also validates its version, all 12 group keys, increasing thresholds and the 200-person minimum. Use the [refresh checklist](../README.md#local-data-refresh) when data changes.
+The [repetition calculators](PUSH-PULL.md) read published scoring rules and selected research thresholds from `Data/Repetitions`. Their public GET routes serve distinct reference tables, while private POST responses calculate a result for the selected protocol. These small references are independent of the competition snapshot.
 
 - `_RankLayout.cshtml` provides a skip link, responsive navigation, metadata, shared attribution and the footer. `_Explore.cshtml` links to related tools. Each landing page names the relevant source and comparison. See [search strategy](SEO.md) for the canonical routes.
 - `Create.cshtml` keeps the lifting forms at the root. `Result.cshtml` renders the rank and comparison even without JavaScript. The initial target comes from `_LiftTarget.cshtml`. The selector in `lift-target.js` sends a `targetchange` event to `ecdf-chart.js`. A local SVG step plot supports pointer exploration, keyboard input and toggling series without a chart library or CDN request.
@@ -66,7 +77,7 @@ The existing lift result GET URLs include inputs. Browser history, upstream serv
 
 `MilitaryController` serves `/military-fitness-calculator`. The indexable GET includes five expandable standards tables, event instructions, source credits, reuse links and WebApplication structured data. The sitemap and home page link to this URL. The form works without JavaScript. Its POST uses antiforgery protection, form-only input binding and a security cookie. Results, examples and invalid submissions have `noindex, follow`, no canonical link and a no-store response. The action adds no application log of the submitted measurements or persistent user profile.
 
-The BLL embeds `Models/military-v1.json` from Gym Calculator's `military` command. The producer's `docs/MILITARY.md` records the sources, review, limits of reuse and refresh procedure. There is no dependency on record-level fitness data, percentile curves or a request-time external service for this comparison.
+The BLL reads `Military/military-v1.json` from Gym Calculator’s `references` export. The producer's `docs/MILITARY.md` records the sources, review, limits of reuse and refresh procedure. There is no dependency on record-level fitness data, percentile curves or a request-time external service for this comparison.
 
 Times and holds use whole seconds internally. Agility drops hundredths, so 17.19 seconds becomes 17.1. The gap is the excess over a maximum or the shortfall below a minimum, bounded below by zero. A blank leaves the gap unknown. Zero reps is a measurement. The US upper-body group accepts either event. A low result on one with the alternative blank leaves that group incomplete. All required groups must be met to count a test. Any definitely missed group puts a test below target, even if another group is incomplete. The page reports missing groups separately and puts entirely unattempted tests last.
 

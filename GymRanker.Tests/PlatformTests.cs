@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using GymCalculator.BLL.Services;
+using GymRanker.Presentation;
 using GymRanker.Presentation.Controllers;
 using GymRanker.Tests.Fixtures;
 using Microsoft.AspNetCore.Builder;
@@ -22,7 +23,9 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         private readonly WebApplication _app;
         public HttpClient Client { get; } = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false });
 
-        public Site()
+        public Site() : this(ReferenceFixture.Root) { }
+
+        internal Site(string referenceRoot)
         {
             _snapshot.WriteManifest(_snapshot.CreateManifest());
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
@@ -32,6 +35,7 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
             builder.Services.AddControllersWithViews().AddApplicationPart(typeof(GripController).Assembly);
             builder.Services.AddSingleton(_snapshot.CreateReader());
             builder.Services.AddScoped<LiftAnalysisService>();
+            builder.Services.AddFitnessReferences(referenceRoot);
             _app = builder.Build();
             _app.MapControllerRoute("default", "{controller=LiftStats}/{action=Create}/{id?}");
         }

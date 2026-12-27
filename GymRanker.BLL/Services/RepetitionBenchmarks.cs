@@ -46,35 +46,64 @@ public record RepQuartiles(int Lower, int Median, int Upper)
 
 public record RecruitGroup(string Sex, RepQuartiles Push, RepQuartiles Pull);
 
-public static class RepetitionBenchmarks
+public sealed class RepetitionBenchmarks
 {
-    private static PftGroup Group(int start, int? end, string table, int pushMin, int pushMax, int pullMin, int pullMax)
-        => new(start, end, table, new(pushMin, pushMax, 40, 70),
-            new(pullMin, pullMax, table == "M" ? 40 : 60, 100));
+    private sealed record Snapshot<T>(string Version, string Source, string Credit, T[] Groups);
 
-    public static IReadOnlyList<PftGroup> Marines { get; } = Array.AsReadOnly<PftGroup>(
-    [
-        Group(17, 20, "M", 42, 82, 4, 20),
-        Group(21, 25, "M", 40, 87, 5, 23),
-        Group(26, 30, "M", 39, 84, 5, 23),
-        Group(31, 35, "M", 36, 80, 5, 23),
-        Group(36, 40, "M", 34, 76, 5, 21),
-        Group(41, 45, "M", 30, 72, 5, 20),
-        Group(46, 50, "M", 25, 68, 4, 19),
-        Group(51, null, "M", 20, 64, 3, 18),
-        Group(17, 20, "F", 19, 42, 1, 7),
-        Group(21, 25, "F", 18, 48, 3, 11),
-        Group(26, 30, "F", 18, 50, 4, 12),
-        Group(31, 35, "F", 16, 46, 3, 11),
-        Group(36, 40, "F", 14, 43, 3, 10),
-        Group(41, 45, "F", 12, 41, 2, 8),
-        Group(46, 50, "F", 11, 40, 2, 6),
-        Group(51, null, "F", 10, 38, 2, 4)
-    ]);
+    public IReadOnlyList<PftGroup> Marines { get; }
+    public IReadOnlyList<RecruitGroup> Recruits { get; }
+    public string MarineSource { get; }
+    public string MarineCredit { get; }
+    public string RecruitSource { get; }
+    public string RecruitCredit { get; }
 
-    public static IReadOnlyList<RecruitGroup> Recruits { get; } = Array.AsReadOnly<RecruitGroup>(
-    [
-        new("M", new(19, 27, 35), new(4, 8, 12)),
-        new("F", new(3, 10, 16), new(0, 0, 1))
-    ]);
+    public RepetitionBenchmarks(string root)
+    {
+        const string pftFile = "usmc-v1.json";
+        const string studyFile = "norwegian-recruits-v1.json";
+        var dataset = new ReferenceDataset(root, "Repetitions", pftFile, studyFile);
+        var pft = dataset.Read<Snapshot<PftGroup>>(pftFile);
+        var study = dataset.Read<Snapshot<RecruitGroup>>(studyFile);
+        if (pft.Version != "usmc-pft-v1" || study.Version != "norwegian-recruits-v1" ||
+            !ReferenceDataset.IsSource(pft.Source) || !ReferenceDataset.IsSource(study.Source) ||
+            string.IsNullOrWhiteSpace(pft.Credit) || string.IsNullOrWhiteSpace(study.Credit))
+            throw new InvalidDataException("Unsupported repetition reference or missing source.");
+
+        ValidateTables(pft.Groups);
+        if (study.Groups.Length != 2 || study.Groups.Any(g => g is null || g.Sex is not ("M" or "F") ||
+                !ValidQuartiles(g.Push) || !ValidQuartiles(g.Pull)) || study.Groups[0].Sex == study.Groups[1].Sex)
+            throw new InvalidDataException("Invalid recruit benchmarks.");
+
+        Marines = Array.AsReadOnly(pft.Groups);
+        Recruits = Array.AsReadOnly(study.Groups);
+        MarineSource = pft.Source;
+        MarineCredit = pft.Credit;
+        RecruitSource = study.Source;
+        RecruitCredit = study.Credit;
+    }
+
+    private static bool ValidQuartiles(RepQuartiles q) =>
+        q.Lower >= 0 && q.Lower <= q.Median && q.Median <= q.Upper && q.Upper <= 999;
+
+    private static bool ValidScale(EventScale scale) =>
+        scale.Minimum > 0 && scale.Minimum < scale.Maximum && scale.Maximum <= 999 &&
+        scale.Floor > 0 && scale.Floor < scale.Cap && scale.Cap <= 100;
+
+    private static void ValidateTables(PftGroup[] rows)
+    {
+        if (rows.Length != 16 || rows.Any(g => g is null || g.Table is not ("M" or "F") ||
+            !ValidScale(g.Push) || !ValidScale(g.Pull) || g.Push.Cap >= g.Pull.Cap ||
+            g.Push.Cap != rows[0].Push.Cap || g.Pull.Cap != rows[0].Pull.Cap))
+            throw new InvalidDataException("Invalid Marine Corps scoring scale.");
+
+        // Both tables feed one age selector. Require aligned, continuous bands.
+        var male = rows.Where(g => g.Table == "M").ToArray();
+        var female = rows.Where(g => g.Table == "F").ToArray();
+        if (male.Length != 8 || !male.Select(g => (g.Start, g.End)).SequenceEqual(female.Select(g => (g.Start, g.End))) ||
+            male[0].Start != 17 || male[^1].End is not null)
+            throw new InvalidDataException("Missing or inconsistent PFT age bands.");
+        for (int i = 0; i < male.Length - 1; i++)
+            if (male[i].End is not int end || end < male[i].Start || end >= 100 || end + 1 != male[i + 1].Start)
+                throw new InvalidDataException("PFT age bands must have no gaps or overlaps.");
+    }
 }

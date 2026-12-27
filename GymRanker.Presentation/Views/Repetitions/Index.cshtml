@@ -1,4 +1,5 @@
 @using GymCalculator.BLL.Services
+@inject RepetitionBenchmarks benchmarks
 @model RepetitionForm
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
@@ -59,7 +60,7 @@
                             <label asp-for="Age"></label>
                             <select asp-for="Age" required aria-describedby="age-error rep-hint">
                                 <option value="">Select age</option>
-                                @foreach (var band in RepetitionBenchmarks.Marines.Where(x => x.Table == "M"))
+                                @foreach (var band in benchmarks.Marines.Where(x => x.Table == "M"))
                                 {
                                     <option value="@band.Start">@band.Label</option>
                                 }
@@ -97,7 +98,7 @@
                         <caption>@(push ? "2016 push-ups" : "2020 vertical pull-ups")</caption>
                         <thead><tr><th scope="col">Group</th><th scope="col">25th</th><th scope="col">Median</th><th scope="col">75th</th></tr></thead>
                         <tbody>
-                            @foreach (var group in RepetitionBenchmarks.Recruits)
+                            @foreach (var group in benchmarks.Recruits)
                             {
                                 var stats = push ? group.Push : group.Pull;
                                 <tr class="@(Model.Recruit == group ? "selected" : null)"><th scope="row">@(group.Sex == "M" ? "Men" : "Women")</th><td>@stats.Lower</td><td>@stats.Median</td><td>@stats.Upper</td></tr>
@@ -116,7 +117,7 @@
         <section id="source">
             <h2>Who these numbers describe</h2>
             <p>The study included 105,100 Norwegian conscripts with at least one valid test from 2006 to 2020. Selection for service, injuries and missing tests affect the results. The published chart does not give a sample count for each row. These historical comparisons apply to selected recruits and cannot establish national norms.</p>
-            <p>RankMyLift adapted selected cutoffs from figure 4A and 4C in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10100210/#sms14238-fig-0004">Anders Aandstad’s study of Norwegian conscripts</a> (2023), © 2022 the author, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected the latest reported year for each exercise and added comparisons.</p>
+            <p>RankMyLift adapted selected cutoffs from figure 4A and 4C in <a href="@benchmarks.RecruitSource">Anders Aandstad’s study of Norwegian conscripts</a> (2023), © 2022 the author, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected the latest reported year for each exercise and added comparisons.</p>
             <p>For timed push-ups, try the <a href="@Url.RouteUrl("Repetitions")">USMC event calculator</a>.</p>
         </section>
     }
@@ -124,25 +125,31 @@
     {
         <section id="reference">
             <h2>USMC push-up and pull-up standards by age and sex</h2>
-            <p>Each range shows the minimum reps and the reps for maximum credit. Push-ups earn up to 70 points and pull-ups up to 100. Choose one event before testing. Only that event counts toward the full test.</p>
+            <p>Each range shows the minimum reps and the reps for maximum credit. Push-ups earn up to @benchmarks.Marines[0].Push.Cap points and pull-ups up to @benchmarks.Marines[0].Pull.Cap points. Choose one event before testing. Only that event counts toward the full test.</p>
             <div class="norm-tables pft-limits">
-                @foreach (var table in RepetitionBenchmarks.Marines.GroupBy(x => x.Table))
+                @foreach (var table in benchmarks.Marines.GroupBy(x => x.Table))
                 {
                     <table>
                         <caption>@(table.Key == "M" ? "Male" : "Female") scoring table · reps</caption>
-                        <thead><tr><th scope="col">Age</th><th scope="col">Push-ups</th><th scope="col">Pull-ups</th><th scope="col">Pull-ups<br />over 70 pts</th></tr></thead>
+                        <thead><tr><th scope="col">Age</th><th scope="col">Push-ups</th><th scope="col">Pull-ups</th><th scope="col">Pull-ups<br />over @benchmarks.Marines[0].Push.Cap pts</th></tr></thead>
                         <tbody>
                             @foreach (var group in table)
                             {
                                 <tr class="@(Model.Pft == group ? "selected" : null)">
-                                    <th scope="row">@group.Label</th><td>@group.Push.Minimum–@group.Push.Maximum</td><td>@group.Pull.Minimum–@group.Pull.Maximum</td><td>@group.Pull.FirstAbove(70)</td>
+                                    <th scope="row">@group.Label</th><td>@group.Push.Minimum–@group.Push.Maximum</td><td>@group.Pull.Minimum–@group.Pull.Maximum</td><td>@group.Pull.FirstAbove(group.Push.Cap)</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 }
             </div>
-            <p>For example, in the male 21–25 group, 87 push-ups and 14 pull-ups each earn 70 points. One more pull-up earns 73 points. The last column shows the fewest pull-ups that beat even a maximum push-up score.</p>
+            @{
+                var sample = benchmarks.Marines.First(g => g.Table == "M" && g.Start <= 21 && g.End >= 21);
+                var needed = sample.Pull.FirstAbove(sample.Push.Cap)!.Value;
+            }
+            <p>The last column shows the fewest pull-ups that beat a maximum push-up score.
+                For example, in the male @sample.Label group, @sample.Push.Maximum push-ups earn @sample.Push.Cap points.
+                You can beat that with @needed pull-ups for @sample.Pull.Points(needed) points.</p>
         </section>
         <section id="how">
             <h2>Which reps count?</h2>
@@ -152,7 +159,7 @@
         <section id="source">
             <h2>What the points mean</h2>
             <p>This independent calculator covers one event. Points show progress against a scoring standard. They can’t establish your population percentile or whether you pass the entire PFT.</p>
-            <p>Scoring follows <a href="https://www.marines.mil/Portals/1/Publications/MCO%206100.13A%20W%20ADMIN%20CH-5%20%28SECURED%29.pdf?ver=_Cd9D-v4wfAiMrAXq3Y-Mw%3D%3D#page=34">Marine Corps Order 6100.13A, Administrative Change 5, table 2-2</a>. Under the <a href="https://www.marines.mil/News/Press-Releases/Press-Release-Display/Article/4363803/marine-corps-announces-updated-physical-fitness-standards/">2026 update</a>, combat arms Marines use the male age table. Others use the applicable sex and age table. RankMyLift is independent of the Marine Corps.</p>
+            <p>Scoring follows <a href="@benchmarks.MarineSource">@benchmarks.MarineCredit</a>. Under the <a href="https://www.marines.mil/News/Press-Releases/Press-Release-Display/Article/4363803/marine-corps-announces-updated-physical-fitness-standards/">2026 update</a>, combat arms Marines use the male age table. Others use the applicable sex and age table. RankMyLift is independent of the Marine Corps.</p>
             <p>For the separate Initial Strength Test, use the <a href="@Url.RouteUrl("Military")">military entry calculator</a>.</p>
             <p>Looking for observed results? See <a href="@Url.RouteUrl("Recruits")">push-up and pull-up medians for Norwegian recruits</a>. The tests use different rules.</p>
         </section>

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace GymRanker.Presentation.Controllers;
 
 [ExpiredForm]
-public class MilitaryController : Controller
+public class MilitaryController(MilitaryComparison military) : Controller
 {
     [HttpGet("/military-fitness-calculator", Name = "Military")]
     public IActionResult Index() => View(new MilitaryForm { Table = "M" });
@@ -32,7 +32,7 @@ public class MilitaryController : Controller
             };
         }
         var values = new Dictionary<string, decimal>();
-        foreach (var movement in MilitaryComparison.Reference.Movements)
+        foreach (var movement in military.Reference.Movements)
         {
             var input = form.Stats.GetValueOrDefault(movement.Key);
             if (string.IsNullOrWhiteSpace(input)) continue;
@@ -51,7 +51,7 @@ public class MilitaryController : Controller
         if (ModelState.IsValid && values.Count == 0)
             ModelState.AddModelError("", "Enter at least one result to compare.");
         if (ModelState.IsValid)
-            form.Results = MilitaryComparison.Compare(form.Table!, values);
+            form.Results = military.Compare(form.Table!, values);
         return View("Index", form);
     }
 }

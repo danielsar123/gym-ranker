@@ -1,4 +1,5 @@
 using GymCalculator.BLL.Services;
+using GymRanker.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,8 @@ var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
 builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
 
 builder.Services.AddScoped<LiftAnalysisService>();
+builder.Services.AddFitnessReferences(Path.GetFullPath(
+    builder.Configuration["References:BaseDir"] ?? "Data", builder.Environment.ContentRootPath));
 
 builder.Services.AddHealthChecks();
 
