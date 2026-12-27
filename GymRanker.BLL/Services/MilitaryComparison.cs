@@ -66,8 +66,8 @@ public sealed class MilitaryComparison
             var keys = new HashSet<string>();
             foreach (var group in test.Requirements)
             {
-                if (group is not { Length: > 0 } || group.Any(t => t is null || !_movements.ContainsKey(t.Key)
-                    || !keys.Add(t.Key) || t.Male <= 0 || t.Female <= 0))
+                if (group is not { Length: > 0 } || group.Any(t => t is null || !_movements.TryGetValue(t.Key, out var movement)
+                    || !keys.Add(t.Key) || !ValidLimit(movement.Unit, t.Male) || !ValidLimit(movement.Unit, t.Female)))
                     throw new InvalidDataException($"Invalid requirement for {test.Code}.");
             }
             used.UnionWith(keys);
@@ -86,6 +86,16 @@ public sealed class MilitaryComparison
         "agility" => item.Unit == "seconds",
         "throw" => item.Unit == "m",
         "thigh" => item.Unit == "kg",
+        _ => false
+    };
+
+    // An exact qualifying result must be representable by the input and displayed without rounding.
+    private static bool ValidLimit(string unit, decimal value) => value > 0 && unit switch
+    {
+        "time" or "hold" => value <= 5999 && value == decimal.Truncate(value),
+        "reps" => value <= 999 && value == decimal.Truncate(value),
+        "seconds" => value <= 999.9m && value == decimal.Round(value, 1),
+        "m" or "kg" => value <= 999.99m && value == decimal.Round(value, 2),
         _ => false
     };
 

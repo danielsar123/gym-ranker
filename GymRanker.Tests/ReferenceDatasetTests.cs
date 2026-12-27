@@ -99,7 +99,7 @@ public sealed class ReferenceDatasetTests : IDisposable
     }
 
     [Fact]
-    public void RefreshUsesTheNewManifestOnlyOnNextLoad()
+    public async Task RefreshUsesTheNewManifestOnlyOnNextLoad()
     {
         var services = new ServiceCollection();
         services.AddFitnessReferences(Root);
@@ -116,6 +116,30 @@ public sealed class ReferenceDatasetTests : IDisposable
         using var restarted = services.BuildServiceProvider();
         Assert.Equal(previous + 1, restarted.GetRequiredService<RepetitionBenchmarks>()
             .Recruits.Single(g => g.Sex == "M").Pull.Median);
+        await using var site = new PlatformTests.Site(Root);
+        await site.InitializeAsync();
+        var page = await site.Client.GetStringAsync("/push-up-pull-up-calculator/recruits", TestContext.Current.CancellationToken);
+        Assert.Contains($"{previous + 1} overhand pull-ups matched", page);
+    }
+
+    [Theory]
+    [InlineData("run2", "Male", 615.5)]
+    [InlineData("plank", "Female", 6000)]
+    [InlineData("pull", "Female", 2.5)]
+    [InlineData("agility", "Male", 15.41)]
+    [InlineData("throw", "Female", 3.101)]
+    [InlineData("thigh", "Male", 1000)]
+    public void RejectsMilitaryLimitsThatCannotBeEnteredExactly(string key, string table, double limit)
+    {
+        Change("Military", "military-v1.json", data =>
+        {
+            var target = data["Tests"]!.AsArray()
+                .SelectMany(t => t!["Requirements"]!.AsArray())
+                .SelectMany(group => group!.AsArray())
+                .First(t => t!["Key"]!.GetValue<string>() == key);
+            target![table] = (decimal)limit;
+        });
+        Assert.Throws<InvalidDataException>(() => new MilitaryComparison(Root));
     }
 
     [Fact]
