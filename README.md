@@ -24,6 +24,7 @@ Snapshot exported December 26, 2026, revision [`a3d94123`](https://gitlab.com/op
 - Bench press, squat and deadlift percentiles by age, sex, normalized bodyweight band, drug-tested category and equipment.
 - Global Wilks and DOTS percentiles across bodyweight bands within age and sex groups.
 - Kilogram and pound inputs, interactive ECDF charts and metric-specific sample counts.
+- Target percentile calculator showing the weight needed for a chosen percentile and the difference from the submitted lift.
 - Minimum sample-size handling, input validation and transparent comparison methodology.
 - Dataset release attribution, checksum verification, responsive server-rendered pages and a public methodology endpoint.
 - Account-free access, a privacy notice and an application health endpoint.
@@ -91,6 +92,7 @@ The [Gym Calculator pipeline documentation](https://github.com/danielsar123/gym-
 | `LiftStatsController` | Handles specific-lift and global-score requests, validates inputs, normalizes units and cohorts, and builds result view models. |
 | `LiftAnalysisService` | Scoped business service that delegates statistical queries to the shared percentile engine. |
 | `PrecomputedStats` | Singleton snapshot reader, concurrent in-memory cache, cohort resolution and ECDF lookup. |
+| `LiftTargetCalculator` | Finds the minimum qualifying weight for each whole percentile in one pass over the selected lift distribution. |
 | `AgeClassHelper` and `WeightClassHelper` | Convert age and measured bodyweight into the canonical artifact keys. |
 | `PercentileSeriesResult` | Returns the percentile, observed values, cumulative percentages and metric sample count. |
 | `PercentileResultViewModel` | Carries the result, comparison metadata, chart data and sufficient-data status to the Razor view. |
@@ -174,9 +176,13 @@ A query of 125 kg uses the rightmost observed value less than or equal to 125. I
 
 The application resolves the cohort, uses `Array.BinarySearch` on the sorted values and returns the matching cumulative percentage. The result page requires at least 30 metric observations and supplies the chart with the selected distribution. The headline rounds the percentile to a whole number while the chart receives the unrounded percentage.
 
-The example below shows a 120 kg bench press compared with 33,298 eligible competition results in the selected comparison group. The step chart displays the complete empirical distribution and the submitted lift's position within it.
+### Target percentile calculator
 
-![RankMyLift example result showing the 20th percentile, comparison group, sample size and ECDF chart](docs/images/percentile-result.png)
+The calculator walks the sorted distribution once to find a target for each whole percentile from 1 to 100. It rounds each qualifying weight up to a multiple of 2.5 kg or 5 lb and looks up the rank at that weight. The result page uses these targets to update the weight, difference from the submitted lift and chart marker without another request.
+
+The example below compares a 120 kg bench press with 33,298 competition results. The 50th percentile starts at 142.5 kg, which is 22.5 kg above the submitted lift.
+
+![Bench press result at the 20th percentile and a 142.5 kg target marked on the ECDF chart](docs/images/percentile-result.png)
 
 ## Architectural decisions and trade-offs
 
@@ -195,7 +201,7 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 
 - **Provenance.** `dataset-manifest.json` records the original export date and revision, source and artifact SHA-256 hashes, methodology version, generation time and exclusion counts. The public methodology page and dataset attribution use the active manifest.
 - **Data quality.** The paired generator's 31 automated test cases cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The December 2026 snapshot was validated against the suite and independently audited against its source records.
-- **Runtime verification.** Ranker's 87 automated regression cases cover inclusive lookup semantics, age and weight-band boundaries, cohort and metric selection, kg/lb equivalence, insufficient data, input validation, manifest integrity and cache consistency. The tests use small, independent synthetic JSON snapshots. Local HTTP integration checks also cover calculator results, dataset attribution and the methodology route.
+- **Runtime verification.** Ranker's regression tests cover forward and inverse lookups, age and weight-band boundaries, cohort and metric selection, kg/lb equivalence, insufficient data, input validation, manifest integrity and cache consistency. The tests use small, independent synthetic JSON snapshots. Local HTTP integration checks also cover calculator results, dataset attribution and the methodology route.
 - **Observability.** ASP.NET Core logs request method, path and response status. Azure Application Insights provides server-side monitoring, and `/health` exposes application availability.
 - **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts are stored outside `wwwroot`; the [privacy notice](https://rankmylift.com/privacy) describes calculator inputs and diagnostic telemetry.
 
@@ -241,11 +247,12 @@ The active .NET 10 solution builds `GymRanker.Presentation`, `GymRanker.BLL` and
 dotnet test GymRanker.sln
 ```
 
-The xUnit suite executes 87 test cases against two small, synthetic age-specific JSON fixtures. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
+The xUnit suite executes 101 test cases using synthetic curves and two small age-specific JSON fixtures. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
 
 | Area | Coverage |
 | --- | --- |
 | Percentile queries | Exact values, between-value lookups, bounds, all-tied distributions, cohort resolution and metric sample counts |
+| Target weights | First qualifying breakpoint, tied ranks, rounding to 2.5 kg or 5 lb, rank at the rounded weight, goals already reached and all 100 whole percentiles in both units |
 | Cohort normalization | Every age and weight-band transition and strict super-heavyweight boundaries |
 | MVC and validation | Equivalent kg/lb inputs, sparse and unavailable curves, valid zero percentiles and preserved invalid form inputs |
 | Provenance and caching | Matching and modified artifacts, unsupported manifests, missing files, legacy snapshots, cache consistency and active methodology metadata |

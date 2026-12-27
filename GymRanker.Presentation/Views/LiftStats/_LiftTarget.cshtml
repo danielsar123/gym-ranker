@@ -1,0 +1,44 @@
+@using System.Globalization
+@model PercentileResultViewModel
+@{
+    var presets = new[] { 50, 75, 90, 95, 99 };
+    var goal = presets.FirstOrDefault(p => p > Model.Percentile, 100);
+    var targets = Model.LiftTargets!;
+    var initial = targets[goal - 1];
+    var headline = Model.HeadlinePercentile;
+    var gap = initial.Increase switch
+    {
+        0 => "You’ve already reached this goal.",
+        < 0.01m => $"Less than 0.01 {Model.XUnit} more than your lift.",
+        _ => FormattableString.Invariant($"{initial.Increase:0.##} {Model.XUnit} more than your lift.")
+    };
+}
+<section id="lift-target" class="lift-target" aria-labelledby="target-title" data-unit="@Model.XUnit">
+    <div class="target-controls">
+        <div class="target-row">
+            <h2 id="target-title"><label for="target-percentile">Target percentile</label></h2>
+            <strong id="target-ordinal">@(goal)th</strong>
+        </div>
+        <input type="range" id="target-percentile" min="1" max="100" step="1" value="@goal"
+               aria-valuetext="@(goal)th percentile" disabled />
+        <div class="target-presets" role="group" aria-label="Percentile shortcuts">
+            @foreach (var preset in presets)
+            {
+                <button type="button" value="@preset" aria-pressed="@(preset == goal ? "true" : "false")" disabled>@(preset)th</button>
+            }
+        </div>
+    </div>
+    <div class="target-result">
+        <h3>Weight to reach your goal</h3>
+        <div role="status" aria-atomic="true">
+            <strong id="target-weight">@initial.Weight.ToString("0.##", CultureInfo.InvariantCulture) @Model.XUnit</strong>
+            <p id="target-gap">@gap</p>
+            @if (headline > Model.Percentile)
+            {
+                <p id="target-rounding" data-headline="@headline" hidden="@(goal != headline)">Your current rank is just below @headline% and rounds up on screen.</p>
+            }
+        </div>
+    </div>
+    <noscript>Enable JavaScript to change your target percentile.</noscript>
+</section>
+<script id="lift-target-data" type="application/json">@Json.Serialize(targets)</script>

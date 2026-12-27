@@ -14,20 +14,20 @@
         values,
         pcts,
         userX,
+        lbPerKg,
         xUnit,
         xLabel,
         yLabel
     } = JSON.parse(config.textContent);
 
     const toLb = (xUnit || '').toLowerCase() === 'lb';
-    const KG_TO_LB = 2.20462;
 
     const plotValuesFull = (Array.isArray(values) ? values.slice() : [])
-        .map(v => toLb ? +(v * KG_TO_LB).toFixed(2) : v);
+        .map(v => toLb ? v * lbPerKg : v);
 
     const plotUserX = (userX === null || userX === undefined)
         ? null
-        : (toLb ? +(userX * KG_TO_LB).toFixed(6) : +userX);
+        : (toLb ? +(userX * lbPerKg).toFixed(6) : +userX);
 
     let xLabelFinal = xLabel || 'Value';
 
@@ -70,6 +70,23 @@
             }]
             : [];
 
+        const panel = document.getElementById("lift-target");
+        const readTarget = () => ({
+            x: Number(panel.dataset.weight),
+            y: Number(panel.dataset.percentile)
+        });
+        const dsTarget = panel?.dataset.weight ? [{
+            label: 'Target',
+            data: [readTarget()],
+            parsing: false,
+            pointStyle: 'rectRot',
+            pointRadius: 8,
+            hitRadius: 12,
+            backgroundColor: '#00766e',
+            borderColor: '#ffffff',
+            borderWidth: 2
+        }] : [];
+
         const pluginUserLine = {
             id: 'userVerticalLine',
             beforeDatasetsDraw(chart) {
@@ -93,9 +110,9 @@
             }
         };
         
-        new Chart(ecdfCanvas.getContext('2d'), {
+        const chart = new Chart(ecdfCanvas.getContext('2d'), {
             type: 'scatter',
-            data: { datasets: [dsLine, ...dsUser] },
+            data: { datasets: [...dsUser, ...dsTarget, dsLine] },
             options: {
                 responsive: true,
                 animation: false,
@@ -121,9 +138,9 @@
                                 // Remove unit from label
                                 const metricName = xAxisLabel.replace(/\(.*?\)/, "").trim();
 
-                                if (context.dataset.label === "You") {
+                                if (context.dataset.label === "You" || context.dataset.label === "Target") {
                                     return [
-                                        "You",
+                                        context.dataset.label,
                                         unit
                                             ? `${metricName}: ${x} ${unit}`
                                             : `${metricName}: ${x}`,
@@ -165,6 +182,13 @@
             },
             plugins: [pluginUserLine]
         });
+
+        if (dsTarget.length) {
+            panel.addEventListener("targetchange", () => {
+                dsTarget[0].data[0] = readTarget();
+                chart.update("none");
+            });
+        }
     }
 
     renderECDF();

@@ -2,8 +2,6 @@
 using GymRanker.BLL.Utils;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System;
 
 namespace GymCalculator.Presentation.Controllers
 {
@@ -11,7 +9,6 @@ namespace GymCalculator.Presentation.Controllers
     {
         private readonly LiftAnalysisService _service;
         private readonly ILogger<LiftStatsController> _logger;
-        private const decimal LbPerKg = 2.20462m;
 
         public LiftStatsController(LiftAnalysisService service, ILogger<LiftStatsController> logger )
         {
@@ -55,7 +52,7 @@ namespace GymCalculator.Presentation.Controllers
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
             var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
 
-            bool hasReliableData = HasReliableData(result);
+            bool hasReliableData = result.HasReliableData;
             var vm = new PercentileResultViewModel
             {
                 HasReliablePercentileData = hasReliableData,
@@ -98,10 +95,9 @@ namespace GymCalculator.Presentation.Controllers
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            var inLb = dto.Unit.Equals("lb", StringComparison.OrdinalIgnoreCase);
-
-            var bwKg = inLb ? dto.Bodyweight!.Value / LbPerKg : dto.Bodyweight!.Value;
-            var liftKg = inLb ? dto.LiftValue!.Value / LbPerKg : dto.LiftValue!.Value;
+            var unitsPerKg = dto.Unit == "lb" ? WeightClassHelper.LbPerKg : 1m;
+            var bwKg = dto.Bodyweight!.Value / unitsPerKg;
+            var liftKg = dto.LiftValue!.Value / unitsPerKg;
 
             var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
             var weightClassLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
@@ -109,7 +105,7 @@ namespace GymCalculator.Presentation.Controllers
             var result = _service.ComputeLift(
                 ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
 
-            bool hasReliableData = HasReliableData(result);
+            bool hasReliableData = result.HasReliableData;
 
             var vm = new PercentileResultViewModel
             {
@@ -122,6 +118,7 @@ namespace GymCalculator.Presentation.Controllers
                 Percentile = result.Percentile,
                 SampleCount = result.SampleCount,
                 Lift = dto.Lift,
+                LiftTargets = LiftTargetCalculator.BuildTargets(result, dto.LiftValue.Value, dto.Unit),
                 WeightClassLabel = weightClassLabel,
                 Tested = dto.Tested,
                 Equipment = dto.Equipment,
@@ -164,14 +161,5 @@ namespace GymCalculator.Presentation.Controllers
             Equipment = dto.Equipment,
             GlobalMetric = "Wilks" // Preserved default for hidden section
         };
-
-        private static bool HasReliableData(GymRanker.BLL.Models.PercentileSeriesResult result)
-        {
-            return result.Values != null &&
-                   result.Pcts != null &&
-                   result.Values.Any() &&
-                   result.Pcts.Any() &&
-                   result.SampleCount >= 30;
-        }
     }
 }
