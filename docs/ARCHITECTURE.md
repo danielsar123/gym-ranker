@@ -49,10 +49,10 @@ The public privacy notice and earlier project conversations identify Azure hosti
 
 ## Verification workflow
 
-1. Build `GymRanker.sln` and run the application using a known valid artifact directory.
+1. Run `dotnet test GymRanker.sln` and build the application. The `GymRanker.Tests` project uses isolated, synthetic age-specific artifact snapshots and covers the BLL query engine, normalization, manifest integrity, DTO validation and MVC controller actions.
 2. Exercise `/`, `/methodology`, `/privacy` and `/health` plus the global and specific calculator actions through the form. Check the methodology's dataset figures against the active manifest and exercise representative calculator age boundaries, sexes, cohorts, equipment and both units when relevant.
 3. Compare specific and global results with the artifact's expected inclusive ECDF step, metric counts and chart axes. Verify insufficient-data and invalid-input responses.
 4. For changes affecting the artifacts, use the generator's unit, artifact and performance tests and test the consumer with the intended new files. For the corrected December 2026 measured-bodyweight snapshot, local requests at the male 120/120.01 kg and female 84/84.01 kg boundaries and a global DOTS request matched independently calculated results and metric sample counts. Check the cold-file load and subsequently cached-query behavior when performance is relevant.
 5. For public page changes, inspect mobile/desktop rendering, metadata, canonical URLs and indexing directives. Confirm the health route responds when the application starts.
 
-The repository currently has no committed automated test project. Integration and BLL regression coverage are opportunities as the codebase grows.
+The focused Ranker suite contains 87 automated regression cases. The tests exercise the online consumer independently of the raw OpenPowerlifting dataset and complement the generator's unit, artifact and performance validation. Local HTTP and browser checks verify routing, rendered output and indexing metadata.

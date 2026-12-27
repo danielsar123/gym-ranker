@@ -12,6 +12,7 @@ Read [README.md](README.md) for setup, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 - `Controllers/LiftStatsController.cs` handles global and specific percentile GET requests, DTO validation, unit conversions and result view models.
 - `GymRanker.BLL/Services/PrecomputedStats.cs` is the singleton artifact reader and query engine. `LiftAnalysisService.cs` wraps statistical lookups. Both currently use the `GymCalculator.BLL.Services` namespace.
 - `GymRanker.BLL/Models/` mirrors the generator's JSON schema. `Utils/AgeClassHelper.cs` and `WeightClassHelper.cs` normalize cohort selections.
+- `GymRanker.Tests` contains focused BLL, cohort, manifest, input-validation and MVC controller regression tests. Its synthetic JSON fixtures are independent of generated production datasets.
 - The Razor UI lives under `GymRanker.Presentation/Views/LiftStats` and `Views/Shared/_RankLayout.cshtml`. The related scripts and styles are in `wwwroot/js` and `wwwroot/css`.
 - `GymRanker.Domain` and `GymRanker.DAL` contain the older EF Core model and repository. Confirm the active request flow before using them for new features.
 
@@ -26,5 +27,5 @@ Read [README.md](README.md) for setup, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.
 - Maintain the existing RankMyLift visual language and responsive, accessible forms and charts. Preserve form state and server-side validation when expanding user flows.
 - For SEO work, use existing metadata and layout patterns, clean indexable tool/methodology pages, and appropriate sitemap/internal links. Preserve the `noindex, follow` policy for personalized result and invalid-input pages.
 - Consider current privacy disclosures and diagnostics when adding fields, telemetry, cookies or external services. Avoid exposing raw datasets or deployment credentials. Store artifacts outside `wwwroot`.
-- Build the solution and verify changed routes with representative inputs. There is currently no committed Gym Ranker test project; use focused regression coverage when a statistical or integration change needs it.
+- Run `dotnet test GymRanker.sln` for the automated regression suite and verify changed routes with representative inputs. Extend focused regression coverage when statistical, validation or integration behavior changes.
 - Keep production configuration and deployment changes within the requested scope. Update the architecture or roadmap documents if implementation status or assumptions change.

@@ -195,7 +195,7 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 
 - **Provenance.** `dataset-manifest.json` records the original export date and revision, source and artifact SHA-256 hashes, methodology version, generation time and exclusion counts. The public methodology page and dataset attribution use the active manifest.
 - **Data quality.** The paired generator's 31 automated test cases cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The December 2026 snapshot was validated against the suite and independently audited against its source records.
-- **Runtime verification.** Local integration checks cover representative global and individual lift requests, exact weight-band boundaries, dataset attribution, checksum rejection and the methodology route. A dedicated Ranker regression suite is a planned addition.
+- **Runtime verification.** Ranker's 87 automated regression cases cover inclusive lookup semantics, age and weight-band boundaries, cohort and metric selection, kg/lb equivalence, insufficient data, input validation, manifest integrity and cache consistency. The tests use small, independent synthetic JSON snapshots. Local HTTP integration checks also cover calculator results, dataset attribution and the methodology route.
 - **Observability.** ASP.NET Core logs request method, path and response status. Azure Application Insights provides server-side monitoring, and `/health` exposes application availability.
 - **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts are stored outside `wwwroot`; the [privacy notice](https://rankmylift.com/privacy) describes calculator inputs and diagnostic telemetry.
 
@@ -207,7 +207,8 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 | Frontend | HTML, CSS, JavaScript, Chart.js |
 | Data layer | Versioned JSON, `System.Text.Json`, `ConcurrentDictionary`, SHA-256 |
 | Hosting and monitoring | Azure App Service, Azure Application Insights, Cloudflare |
-| Offline processing and tests | .NET 10, CsvHelper, xUnit, FluentAssertions |
+| Offline processing | .NET 10, CsvHelper |
+| Testing | xUnit, synthetic artifact fixtures; FluentAssertions in the offline generator |
 
 ### Repository structure
 
@@ -224,12 +225,30 @@ GymRanker.BLL/
 ├── Models/             Artifact contract and query result types
 └── Utils/              Cohort normalization
 
+GymRanker.Tests/        Statistical, integrity and controller regression tests
+└── Fixtures/           Small synthetic JSON snapshots
+
 GymRanker.Domain/       Earlier persistence entity and repository abstraction
 GymRanker.DAL/          Earlier EF Core persistence and migrations
 docs/                  Architecture, methodology and roadmap
 ```
 
-The active .NET 10 solution builds `GymRanker.Presentation` and `GymRanker.BLL`. The earlier persistence projects are retained separately in the repository.
+The active .NET 10 solution builds `GymRanker.Presentation`, `GymRanker.BLL` and `GymRanker.Tests`. The earlier persistence projects are retained separately in the repository.
+
+## Automated regression tests
+
+```powershell
+dotnet test GymRanker.sln
+```
+
+The xUnit suite executes 87 test cases against two small, synthetic age-specific JSON fixtures. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
+
+| Area | Coverage |
+| --- | --- |
+| Percentile queries | Exact values, between-value lookups, bounds, all-tied distributions, cohort resolution and metric sample counts |
+| Cohort normalization | Every age and weight-band transition and strict super-heavyweight boundaries |
+| MVC and validation | Equivalent kg/lb inputs, sparse and unavailable curves, valid zero percentiles and preserved invalid form inputs |
+| Provenance and caching | Matching and modified artifacts, unsupported manifests, missing files, legacy snapshots, cache consistency and active methodology metadata |
 
 ## Running locally
 

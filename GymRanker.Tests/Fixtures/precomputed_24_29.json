@@ -1,0 +1,90 @@
+{
+  "Global": {
+    "M": {
+      "Count": 205,
+      "Dots": { "Count": 40, "Values": [200, 300, 400], "Pcts": [25, 75, 100] },
+      "Wilks": { "Count": 30, "Values": [210, 320, 430], "Pcts": [20, 50, 100] }
+    },
+    "F": {
+      "Count": 30,
+      "Dots": { "Count": 30, "Values": [100, 200, 300], "Pcts": [10, 50, 100] },
+      "Wilks": null
+    }
+  },
+  "Sex": {
+    "M": {
+      "WeightClasses": {
+        "83": {
+          "Tested": {
+            "Equipment": {
+              "all": { "Count": 30, "Bench": { "Count": 30, "Values": [75, 100, 125], "Pcts": [20, 60, 100] }, "Squat": { "Count": 30, "Values": [100, 150, 200], "Pcts": [20, 60, 100] }, "Deadlift": { "Count": 30, "Values": [140, 180, 220], "Pcts": [20, 60, 100] } },
+              "Raw": { "Count": 30, "Bench": { "Count": 30, "Values": [75, 100, 125], "Pcts": [20, 60, 100] }, "Squat": { "Count": 30, "Values": [100, 150, 200], "Pcts": [20, 60, 100] }, "Deadlift": { "Count": 30, "Values": [140, 180, 220], "Pcts": [20, 60, 100] } }
+            }
+          },
+          "Untested": { "Equipment": { "all": { "Count": 0, "Bench": null, "Squat": null, "Deadlift": null } } }
+        },
+        "93": {
+          "Tested": {
+            "Equipment": {
+              "all": {
+                "Count": 70,
+                "Bench": { "Count": 60, "Values": [80, 100, 150, 200], "Pcts": [10, 50, 80, 100] },
+                "Squat": { "Count": 29, "Values": [150], "Pcts": [100] },
+                "Deadlift": { "Count": 30, "Values": [160, 200, 250], "Pcts": [30, 60, 100] }
+              },
+              "Raw": {
+                "Count": 50,
+                "Bench": { "Count": 40, "Values": [100, 150, 200], "Pcts": [50, 75, 100] },
+                "Squat": { "Count": 29, "Values": [150], "Pcts": [100] },
+                "Deadlift": { "Count": 30, "Values": [160, 200, 250], "Pcts": [30, 60, 100] }
+              },
+              "Single-ply": {
+                "Count": 20,
+                "Bench": { "Count": 20, "Values": [80, 100, 150, 200], "Pcts": [30, 50, 90, 100] },
+                "Squat": null,
+                "Deadlift": null
+              }
+            }
+          },
+          "Untested": {
+            "Equipment": {
+              "all": { "Count": 35, "Bench": { "Count": 35, "Values": [100, 150, 200], "Pcts": [20, 60, 100] }, "Squat": null, "Deadlift": null },
+              "Raw": { "Count": 35, "Bench": { "Count": 35, "Values": [100, 150, 200], "Pcts": [20, 60, 100] }, "Squat": null, "Deadlift": null }
+            }
+          }
+        },
+        "120": {
+          "Tested": {
+            "Equipment": {
+              "all": { "Count": 30, "Bench": { "Count": 30, "Values": [100, 150], "Pcts": [20, 100] }, "Squat": null, "Deadlift": null },
+              "Raw": { "Count": 30, "Bench": { "Count": 30, "Values": [100, 150], "Pcts": [20, 100] }, "Squat": null, "Deadlift": null }
+            }
+          },
+          "Untested": { "Equipment": { "all": { "Count": 0, "Bench": null, "Squat": null, "Deadlift": null } } }
+        },
+        "120+": {
+          "Tested": {
+            "Equipment": {
+              "all": { "Count": 40, "Bench": { "Count": 40, "Values": [100, 150], "Pcts": [80, 100] }, "Squat": null, "Deadlift": null },
+              "Raw": { "Count": 40, "Bench": { "Count": 40, "Values": [100, 150], "Pcts": [80, 100] }, "Squat": null, "Deadlift": null }
+            }
+          },
+          "Untested": { "Equipment": { "all": { "Count": 0, "Bench": null, "Squat": null, "Deadlift": null } } }
+        }
+      }
+    },
+    "F": {
+      "WeightClasses": {
+        "63": {
+          "Tested": {
+            "Equipment": {
+              "all": { "Count": 30, "Bench": { "Count": 30, "Values": [30, 60, 90], "Pcts": [20, 60, 100] }, "Squat": { "Count": 30, "Values": [60, 100, 140], "Pcts": [20, 60, 100] }, "Deadlift": { "Count": 30, "Values": [80, 120, 160], "Pcts": [20, 60, 100] } },
+              "Raw": { "Count": 30, "Bench": { "Count": 30, "Values": [30, 60, 90], "Pcts": [20, 60, 100] }, "Squat": { "Count": 30, "Values": [60, 100, 140], "Pcts": [20, 60, 100] }, "Deadlift": { "Count": 30, "Values": [80, 120, 160], "Pcts": [20, 60, 100] } }
+            }
+          },
+          "Untested": { "Equipment": { "all": { "Count": 0, "Bench": null, "Squat": null, "Deadlift": null } } }
+        }
+      }
+    }
+  }
+}

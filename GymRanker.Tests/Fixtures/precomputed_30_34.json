@@ -1,0 +1,24 @@
+{
+  "Global": {
+    "M": {
+      "Count": 40,
+      "Dots": { "Count": 40, "Values": [200, 300, 400], "Pcts": [10, 25, 100] },
+      "Wilks": { "Count": 40, "Values": [210, 320, 430], "Pcts": [10, 50, 100] }
+    }
+  },
+  "Sex": {
+    "M": {
+      "WeightClasses": {
+        "93": {
+          "Tested": {
+            "Equipment": {
+              "all": { "Count": 40, "Bench": { "Count": 40, "Values": [100, 150, 200], "Pcts": [25, 50, 100] }, "Squat": { "Count": 40, "Values": [100, 150, 200], "Pcts": [25, 50, 100] }, "Deadlift": { "Count": 40, "Values": [160, 200, 250], "Pcts": [25, 50, 100] } },
+              "Raw": { "Count": 40, "Bench": { "Count": 40, "Values": [100, 150, 200], "Pcts": [25, 50, 100] }, "Squat": { "Count": 40, "Values": [100, 150, 200], "Pcts": [25, 50, 100] }, "Deadlift": { "Count": 40, "Values": [160, 200, 250], "Pcts": [25, 50, 100] } }
+            }
+          },
+          "Untested": { "Equipment": { "all": { "Count": 0, "Bench": null, "Squat": null, "Deadlift": null } } }
+        }
+      }
+    }
+  }
+}
