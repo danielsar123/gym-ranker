@@ -47,6 +47,8 @@ The public privacy notice and earlier project conversations identify Azure hosti
 
 ## Frontend and SEO
 
+The [grip strength prototype](US-FITNESS.md) uses a dedicated GET and POST at `/grip-strength`. The BLL loads the embedded, versioned NHANES quartiles once, independently of the competition manifest. The form posts two hand readings, age band, units and sex category. Its personal responses disable caching and indexing. The public reference tables render without scripts.
+
 - `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
 - `Create.cshtml` and `Result.cshtml` implement input and result experiences. The `_LiftTarget.cshtml` partial renders the initial target. `lift-target.js` handles changes independently of Chart.js and sends a `targetchange` event to `ecdf-chart.js`.
 - `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.

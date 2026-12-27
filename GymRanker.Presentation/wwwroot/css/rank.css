@@ -209,6 +209,8 @@ nav button .icon { width: 1.125rem; height: 1.125rem; }
 .lead { max-width: 26rem; color: #e3e4e7; font-size: 1.125rem; line-height: 1.55; text-wrap: pretty; }
 .military-link { display: inline-block; margin-top: 1rem; text-decoration: underline; text-underline-offset: .25em; }
 .military-link:hover { color: #ff9b94; }
+.grip-link { display: inline-block; margin-top: 1rem; text-decoration: underline; text-underline-offset: .25em; }
+.grip-link:hover { color: #ff9b94; }
 .panel, .help {
     background: #fff;
     color: var(--ink);
