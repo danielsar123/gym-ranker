@@ -1,0 +1,149 @@
+@using GymCalculator.BLL.Services
+@model MilitaryForm
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Military"] = true;
+    var reference = MilitaryComparison.Reference;
+    var valid = ViewData.ModelState.IsValid;
+    var results = Model.Results;
+    var example = ViewData["Example"] is true;
+    ViewData["Title"] = !valid ? "Check your test results | RankMyLift" : results != null ?
+        "Your military fitness comparison | RankMyLift" : "Military Fitness Test Calculator for 5 Countries | RankMyLift";
+    ViewData["Description"] = "Check your run times, push-ups, plank and other results against five military fitness tests. Find which standards you meet and how much to improve.";
+    ViewData["CanonicalUrl"] = "https://rankmylift.com/military-fitness-calculator";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/military.css" asp-append-version="true" />
+    @if (ViewData["NoIndex"] is not true)
+    {
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "WebApplication",
+            "name": "Military Fitness Test Calculator",
+            "url": @Json.Serialize(ViewData["CanonicalUrl"]),
+            "description": @Json.Serialize(ViewData["Description"]),
+            "applicationCategory": "SportsApplication",
+            "operatingSystem": "Any",
+            "isAccessibleForFree": true
+        }
+        </script>
+    }
+}
+<div class="military">
+    <header class="intro-tests">
+        <div class="wrap">
+            <p class="eyebrow">Military fitness calculator</p>
+            <h1>Which tests <em>could you pass?</em></h1>
+            <p>Compare your performance with five military fitness tests. See which targets you meet and what’s left to work on.</p>
+        </div>
+    </header>
+    <div class="wrap match-grid">
+        <section class="panel calculator test-form" id="inputs" aria-labelledby="input-title">
+            <div class="card-heading">
+                <h2 id="input-title">@(example ? "Example results" : "Your results")</h2>
+                @if (results != null || !valid)
+                {
+                    <a href="@Url.RouteUrl("Military")">Start over</a>
+                }
+                else
+                {
+                    <form asp-action="Compare" asp-fragment="comparison" method="post">
+                        <button type="submit" name="example" value="true">Try an example</button>
+                    </form>
+                }
+            </div>
+            <p class="mode-note">Enter any results you know. Leave the rest blank. <a href="#protocols">Check test rules</a></p>
+            <form method="post" asp-action="Compare" asp-fragment="comparison">
+                @if (!valid)
+                {
+                    <div asp-validation-summary="All" role="alert" tabindex="-1" autofocus></div>
+                }
+                <fieldset class="table-choice">
+                    <legend>Standards table</legend>
+                    <div class="switch">
+                        <label><input type="radio" asp-for="Table" id="male" value="M" required /><span>Male</span></label>
+                        <label><input type="radio" asp-for="Table" id="female" value="F" required /><span>Female</span></label>
+                    </div>
+                </fieldset>
+                @{
+                    var extra = new[] { "pushES", "plankES", "agility", "throw", "thigh" };
+                }
+                <div class="fields">
+                    @foreach (var item in reference.Movements.Where(m => !extra.Contains(m.Key)))
+                    {
+                        <partial name="_Measurement" model="(item, Model)" />
+                    }
+                </div>
+                <details class="special" open="@(extra.Any(key => !string.IsNullOrWhiteSpace(Model.Stats.GetValueOrDefault(key))))">
+                    <summary>Spain and UK specialist events</summary>
+                    <div class="fields">
+                        @foreach (var item in reference.Movements.Where(m => extra.Contains(m.Key)))
+                        {
+                            <partial name="_Measurement" model="(item, Model)" />
+                        }
+                    </div>
+                </details>
+                <button class="primary" type="submit">Compare my results →</button>
+            </form>
+        </section>
+        <section class="lineup" id="@(valid ? "comparison" : "standards")" aria-labelledby="test-title" tabindex="-1">
+            @if (results is null)
+            {
+                <h2 id="test-title">Five entry tests</h2>
+                <p>Open a country to see its requirements for both tables.</p>
+            }
+            else
+            {
+                <p class="eyebrow">@(example ? "Example" : "Your comparison") · @(Model.Table == "M" ? "Male" : "Female") standards</p>
+                <h2 id="test-title">@results.Count(r => r.Status == Outcome.Met) of @results.Length tests fully met</h2>
+                <p>@results.Count(r => r.Status == Outcome.Short) below target · @results.Count(r => r.HasResults && r.Status == Outcome.Incomplete) incomplete · @results.Count(r => !r.HasResults) without results</p>
+                <p>Open a test to see each target. <a href="#inputs">Edit results</a></p>
+            }
+            @foreach (var row in results ?? MilitaryComparison.Compare("M", new Dictionary<string, decimal>()))
+            {
+                <partial name="_Test" model="(row, results != null)" />
+            }
+            <p class="scope">One test per country. These comparisons cover fitness targets only. They cannot determine whether you qualify to join.</p>
+        </section>
+    </div>
+    <article class="wrap test-guide">
+        <section id="protocols">
+            <h2>How to compare your results</h2>
+            <p>Use results from the specified test. A flat 2 km time from a standing start after an 800 m warm-up can count for both the UK and Spain. A 2.4 km run is about 14 metres shorter than 1.5 miles, so we keep those times separate. Use each service’s rules for push-ups and planks.</p>
+            <p>Times use minutes and seconds. Zero reps is a measured result. A blank means you haven’t provided a result. Meeting the exact limit counts. These standards vary by test and scoring table, with no age adjustment in the selected rules.</p>
+            <dl>
+                @foreach (var item in reference.Movements)
+                {
+                    <div id="rule-@item.Key">
+                        <dt>@item.Label</dt>
+                        <dd>@item.Protocol</dd>
+                    </div>
+                }
+            </dl>
+        </section>
+        <section id="sources">
+            <h2>Standards and sources</h2>
+            <p>Independent comparisons by RankMyLift. Sources reviewed @reference.ReviewedUtc.ToString("d MMMM yyyy", System.Globalization.CultureInfo.InvariantCulture). Each service sets its own rules and may change them. Check the official notice for your role and intake.</p>
+            @foreach (var test in reference.Tests)
+            {
+                <p><strong>@test.Country</strong> · <a href="@test.Source">@test.Credit</a>.
+                    @if (test.Code == "ES")
+                    {
+                        <span lang="es">Basado en datos de la <a href="https://www.boe.es">Agencia Estatal Boletín Oficial del Estado</a>.</span>
+                    }
+                    @if (test.Code == "GB")
+                    {
+                        <a href="https://jobs.army.mod.uk/how-to-join/can-i-apply/fitness/">Test procedure</a>
+                    }
+                    @if (test.Code == "US")
+                    {
+                        <a href="https://www.mcrdpi.marines.mil/Portals/76/Docs/DepotOrders/Current%20Depot%20Orders%20as%20of%2017%20May%202023/A.%20SSIC%201000%20-%20Military%20Personnel/DepO%201513.6H%20Recruit%20Training%20Order.pdf?ver=Q1FbE8r30ONoH_Eb6ZUeZw%3D%3D#page=52">Parris Island procedure, §11</a>
+                    }
+                    <a href="@test.Reuse">Reuse basis</a>
+                </p>
+            }
+            <p>These summaries are independent of the services named here. For competition comparisons, try our <a href="@Url.Content("~/")">powerlifting percentile calculator</a>.</p>
+        </section>
+    </article>
+</div>

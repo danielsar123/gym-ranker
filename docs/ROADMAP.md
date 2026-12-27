@@ -48,6 +48,14 @@ Investigate competition data sources and rules, dataset coverage, reuse rights a
 - **SEO and discoverability.** Build useful, independently indexable tool pages with unique titles, descriptions, canonical URLs and substantial methodology content. Extend navigation and sitemap as stable public routes are introduced. Keep personalized calculations out of the index. Research search intent and competitor coverage before final page planning.
 - **Usability and privacy.** Maintain responsive, accessible interactions, clear units and validation, and appropriate disclosures for calculator inputs and operational telemetry.
 
+## Military fitness comparison prototype
+
+The [five-country calculator](ARCHITECTURE.md#military-fitness-comparison) answers two questions for recreational athletes and prospective applicants. Which published test targets do my current results meet? How much would I need to improve on the rest? It covers one US Marine Corps recruit test, British Army regular infantry, New Zealand Army Induction Day, Spain's 2026 enlisted selection and Brazil's 2026 Naval Academy entrance test. A fitness result cannot predict acceptance.
+
+Search results reviewed on 27 December 2026 UTC included [US service calculators](https://athletecalcs.com/military/), a [UK comparison for a single event](https://projectselection.co.uk/assessment/) and an [international list of tests](https://www.wayofninja.com/army-fitness-tests-worldwide/). These examples suggest calculator and comparison intent. They do not establish keyword volume, ranking potential or incremental visits. The product hypothesis is that reusing compatible times, explaining differences in event rules and showing exact gaps across five countries will make the page useful to revisit after training.
+
+Start with one indexable page. Prioritize the queries “military fitness test calculator”, “which military fitness tests can I pass” and specific test names in useful on-page explanations. Before expanding, have users with just a run time and a rep count check whether they understand which results are missing. Review updated recruitment notices at each intake. If published later, evaluate non-branded search clicks, queries and aggregate completion rates without collecting individual scores. Add further pages only when they serve a distinct need with independently verified standards.
+
 ## Planning practice
 
 Feature planning includes reviewing data availability, defining the intended user experience and statistical methodology, identifying data contract changes and selecting an appropriate verification approach. Priorities and effort estimates evolve as the project develops.

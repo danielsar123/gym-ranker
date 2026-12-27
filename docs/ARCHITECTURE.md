@@ -50,8 +50,22 @@ The public privacy notice and earlier project conversations identify Azure hosti
 - `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
 - `Create.cshtml` and `Result.cshtml` implement input and result experiences. The `_LiftTarget.cshtml` partial renders the initial target. `lift-target.js` handles changes independently of Chart.js and sends a `targetchange` event to `ecdf-chart.js`.
 - `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.
-- `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page, methodology and privacy notice. Personalized results are marked `noindex, follow`.
+- `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page, methodology, military fitness calculator and privacy notice. Personalized results are marked `noindex, follow`.
 - The privacy notice is `/privacy`. Calculator inputs can appear in GET request URLs and diagnostic logs. Browser Application Insights monitoring is described as disabled; server-side monitoring remains enabled. Revisit the notice when the actual data-handling practices change.
+
+## Military fitness comparison
+
+`MilitaryController` serves `/military-fitness-calculator`. The indexable GET includes five expandable standards tables, event instructions, source credits, reuse links and WebApplication structured data. The sitemap and home page link to this URL. The form works without JavaScript. Its POST uses antiforgery protection, form-only input binding and a security cookie. Results, examples and invalid submissions have `noindex, follow`, no canonical link and a no-store response. The action adds no application log of the submitted measurements or persistent user profile.
+
+The BLL embeds `Models/military-v1.json` from Gym Calculator's `military` command. The producer's `docs/MILITARY.md` records the sources, review, limits of reuse and refresh procedure. `MilitaryComparison` verifies the UTF-8 SHA-256 after normalizing line endings to LF before reading the reference. Updates require review of the JSON and digest, a rebuild and tests. There is no dependency on record-level fitness data, percentile curves or a request-time external service for this comparison.
+
+Times and holds use whole seconds internally. Agility drops hundredths, so 17.19 seconds becomes 17.1. The gap is the excess over a maximum or the shortfall below a minimum, bounded below by zero. A blank leaves the gap unknown. Zero reps is a measurement. The US upper-body group accepts either event. A low result on one with the alternative blank leaves that group incomplete. All required groups must be met to count a test. Any definitely missed group puts a test below target, even if another group is incomplete. The page reports missing groups separately and puts entirely unattempted tests last.
+
+### Review examples
+
+- Select **Try an example**. The US and New Zealand meet all targets. The UK needs five seconds off the run and Brazil six off the swim. Spain lacks an agility result. Enter 15.49 there to meet Spain's male limit after truncation.
+- With only a 12:00 run over 2.4 km and 15 NZ press-ups on the male table, New Zealand meets both targets. Brazil still needs a swim. The US 1.5 mile run remains blank.
+- Check malformed times, zero reps, the US fallback, specialist fields and exact boundaries for both tables. Inspect narrow phone layouts and expand the event tables. Recheck that all POST responses keep inputs out of URLs and search indexes.
 
 ## Verification workflow
 

@@ -2,6 +2,7 @@
 @inject GymCalculator.BLL.Services.PrecomputedStats DatasetStats
 @{
     var calculator = ViewData["Calculator"] is true;
+    var military = ViewData["Military"] is true;
     var home = Url.Content("~/");
     var dataset = DatasetStats.Manifest;
 }
@@ -79,6 +80,12 @@
             </a>
             <nav aria-label="Main navigation">
                 <a href="@home" aria-current="@(calculator ? "page" : null)">Calculator</a>
+                @if (military)
+                {
+                    <a class="test-rules" href="#protocols">Test rules</a>
+                }
+                else
+                {
                 <button type="button" data-help>
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="9.5" />
@@ -86,6 +93,7 @@
                     </svg>
                     How it works
                 </button>
+                }
             </nav>
         </div>
     </header>
@@ -98,6 +106,12 @@
             <a class="footer-link" href="@Url.RouteUrl("Methodology")" aria-current="@(ViewData["Methodology"] is true ? "page" : null)">Methodology</a>
             <a class="footer-link" href="@Url.RouteUrl("PrivacyNotice")" aria-current="@(ViewData["Privacy"] is true ? "page" : null)">Privacy</a>
         </div>
+        @if (military)
+        {
+            <a class="footer-link" href="#sources">Military fitness sources</a>
+        }
+        else
+        {
         <details class="data-source" id="competition-data">
             <summary>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -126,7 +140,10 @@
                 <a class="dataset-link" href="https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html" target="_blank" rel="noopener noreferrer">View dataset</a>
             </div>
         </details>
+        }
     </footer>
+    @if (!military)
+    {
     <dialog class="help" id="help" aria-labelledby="help-title">
         <div class="card-heading">
             <h2 id="help-title">How it works</h2>
@@ -144,6 +161,7 @@
         <p>A 75th percentile result means roughly 75% of the competition results in your group are at or below yours. It’s a comparison with competition results, not everyone who goes to the gym.</p>
         <a class="help-methodology" href="@Url.RouteUrl("Methodology")">Read our calculation methodology</a>
     </dialog>
+    }
     <script src="~/js/rank-shell.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

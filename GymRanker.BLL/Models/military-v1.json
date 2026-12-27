@@ -1,0 +1,244 @@
+{
+  "Version": "military-v1",
+  "ReviewedUtc": "2026-12-27",
+  "Movements": [
+    {
+      "Key": "run2",
+      "Label": "2 km run",
+      "Unit": "time",
+      "Protocol": "Flat, measured course. The British Army requires an 800 m warm-up first. Spain uses a standing start."
+    },
+    {
+      "Key": "run24",
+      "Label": "2.4 km run",
+      "Unit": "time",
+      "Protocol": "Use a measured flat course or track. Keep the 1.5 mile result separate."
+    },
+    {
+      "Key": "mile",
+      "Label": "1.5 mile run",
+      "Unit": "time",
+      "Protocol": "Use the full US distance, about 2,414 metres."
+    },
+    {
+      "Key": "plank",
+      "Label": "US forearm plank",
+      "Unit": "hold",
+      "Protocol": "Use your Marine Corps test time. Hold a straight line on forearms and toes with elbows below shoulders."
+    },
+    {
+      "Key": "pull",
+      "Label": "Dead-hang pull-ups",
+      "Unit": "reps",
+      "Protocol": "US recruit assessment. Count complete unassisted reps from a dead hang."
+    },
+    {
+      "Key": "pushUS",
+      "Label": "US push-ups",
+      "Unit": "reps",
+      "Protocol": "Two minutes. At Parris Island, recruits try pull-ups first and may then use push-ups if needed."
+    },
+    {
+      "Key": "pushNZ",
+      "Label": "NZ press-ups",
+      "Unit": "reps",
+      "Protocol": "Use your Army Induction Day count. The entry page gives no time limit for this event."
+    },
+    {
+      "Key": "pushES",
+      "Label": "Spanish push-ups",
+      "Unit": "reps",
+      "Protocol": "Two minutes, legs together, chin touching a 10 cm pad, then full extension. One rest at the top is allowed."
+    },
+    {
+      "Key": "plankES",
+      "Label": "Spanish plank",
+      "Unit": "hold",
+      "Protocol": "Forearms and toes fixed, elbows below shoulders, legs together and straight. A second form warning ends the test."
+    },
+    {
+      "Key": "agility",
+      "Label": "Spanish agility circuit",
+      "Unit": "seconds",
+      "Protocol": "Use the official seated-start slalom, ball pickup and return sprint. Two attempts allowed. Drop hundredths of a second."
+    },
+    {
+      "Key": "swim",
+      "Label": "50 m pool swim",
+      "Unit": "time",
+      "Protocol": "Brazilian Naval Academy. No aids or support. Goggles and cap allowed. At most three seconds at a turn."
+    },
+    {
+      "Key": "throw",
+      "Label": "Seated 4 kg throw",
+      "Unit": "m",
+      "Protocol": "British Army medicine ball throw. Sit against a wall and enter the longest of three throws."
+    },
+    {
+      "Key": "thigh",
+      "Label": "Mid-thigh pull",
+      "Unit": "kg",
+      "Protocol": "British Army dynamometer reading. Use the better of two five-second pulls at a fixed bar. A deadlift weight is not comparable."
+    }
+  ],
+  "Tests": [
+    {
+      "Code": "US",
+      "Country": "United States",
+      "Name": "Marine Corps \u00B7 Initial Strength Test",
+      "Scope": "General recruit standard only. Designated occupations have separate requirements. Either upper-body threshold counts.",
+      "Credit": "U.S. Marine Corps, NAVMC 1200.1M \u00B7 effective 1 October 2026",
+      "Source": "https://www.marines.mil/Portals/1/Publications/NAVMC%201200.1M%20%28SECURED%29.pdf?ver=QvLxU3pzxGuEJ9nrIYZD5A%3D%3D#page=14",
+      "Reuse": "https://www.law.cornell.edu/uscode/text/17/105",
+      "Requirements": [
+        [
+          {
+            "Key": "mile",
+            "Male": 810,
+            "Female": 900
+          }
+        ],
+        [
+          {
+            "Key": "plank",
+            "Male": 40,
+            "Female": 40
+          }
+        ],
+        [
+          {
+            "Key": "pull",
+            "Male": 3,
+            "Female": 1
+          },
+          {
+            "Key": "pushUS",
+            "Male": 34,
+            "Female": 15
+          }
+        ]
+      ]
+    },
+    {
+      "Code": "GB",
+      "Country": "United Kingdom",
+      "Name": "British Army \u00B7 Regular infantry",
+      "Scope": "Regular Infantry Soldier entry. Reserve and other roles have different standards. The thresholds are the same for both tables.",
+      "Credit": "Infantry Soldier, Ministry of Defence \u00A9 Crown Copyright 2026",
+      "Source": "https://jobs.army.mod.uk/roles/infantry/infantry-soldier/",
+      "Reuse": "https://www.gov.uk/government/publications/report-and-impact-assessment-on-copyright-and-artificial-intelligence/report-on-copyright-and-artificial-intelligence",
+      "Requirements": [
+        [
+          {
+            "Key": "run2",
+            "Male": 615,
+            "Female": 615
+          }
+        ],
+        [
+          {
+            "Key": "throw",
+            "Male": 3.1,
+            "Female": 3.1
+          }
+        ],
+        [
+          {
+            "Key": "thigh",
+            "Male": 76,
+            "Female": 76
+          }
+        ]
+      ]
+    },
+    {
+      "Code": "NZ",
+      "Country": "New Zealand",
+      "Name": "Army \u00B7 Induction Day",
+      "Scope": "Entry Fitness Level on Induction Day, after selection. Assessment Day uses a different test.",
+      "Credit": "New Zealand Defence Force, Defence Careers \u00B7 Crown copyright",
+      "Source": "https://www.defencecareers.mil.nz/army/how-do-i-join/the-joining-process/medical-and-health",
+      "Reuse": "https://www.defencecareers.mil.nz/terms-and-conditions",
+      "Requirements": [
+        [
+          {
+            "Key": "run24",
+            "Male": 720,
+            "Female": 840
+          }
+        ],
+        [
+          {
+            "Key": "pushNZ",
+            "Male": 15,
+            "Female": 8
+          }
+        ]
+      ]
+    },
+    {
+      "Code": "ES",
+      "Country": "Spain",
+      "Name": "Armed Forces \u00B7 Enlisted entry",
+      "Scope": "2026 Tropa y Mariner\u00EDa selection, appendix 4. All four events are required.",
+      "Credit": "BOE-A-2026-436 \u00B7 8 January 2026",
+      "Source": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-436",
+      "Reuse": "https://www.boe.es/informacion/aviso_legal/index.php",
+      "Requirements": [
+        [
+          {
+            "Key": "run2",
+            "Male": 714,
+            "Female": 778
+          }
+        ],
+        [
+          {
+            "Key": "plankES",
+            "Male": 40,
+            "Female": 40
+          }
+        ],
+        [
+          {
+            "Key": "pushES",
+            "Male": 9,
+            "Female": 5
+          }
+        ],
+        [
+          {
+            "Key": "agility",
+            "Male": 15.4,
+            "Female": 17.1
+          }
+        ]
+      ]
+    },
+    {
+      "Code": "BR",
+      "Country": "Brazil",
+      "Name": "Naval Academy \u00B7 Entrance test",
+      "Scope": "CPAEN 2026, section 12. The pool swim and run are tested on separate, nonconsecutive days.",
+      "Credit": "Marinha do Brasil, CPAEN 2026 \u00B7 amended notice",
+      "Source": "https://www.inscricao.marinha.mil.br/marinha/home/upload/2026/Escola%20Naval%20%28CPAEN%29/Edital%20CPAEN%202026-005.pdf?id_file=10259#page=35",
+      "Reuse": "https://www.planalto.gov.br/ccivil_03/leis/l9610.htm#art8",
+      "Requirements": [
+        [
+          {
+            "Key": "run24",
+            "Male": 870,
+            "Female": 960
+          }
+        ],
+        [
+          {
+            "Key": "swim",
+            "Male": 90,
+            "Female": 140
+          }
+        ]
+      ]
+    }
+  ]
+}

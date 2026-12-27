@@ -1,0 +1,25 @@
+@using GymRanker.BLL.Models.Military
+@model (Movement Item, MilitaryForm Form)
+@{
+    var item = Model.Item;
+    string name = $"Stats[{item.Key}]";
+    var error = ViewData.ModelState[name]?.Errors.FirstOrDefault()?.ErrorMessage;
+    var (mode, unit, placeholder) = item.Unit switch
+    {
+        "time" or "hold" => ("text", "mm:ss", item.Unit == "hold" ? "1:00" : item.Key == "swim" ? "1:30" : "12:00"),
+        "reps" => ("numeric", "reps", item.Key == "pull" ? "5" : "20"),
+        "seconds" => ("decimal", "sec", "15.4"),
+        "m" => ("decimal", "m", "3.1"),
+        _ => ("decimal", "kg", "76")
+    };
+}
+<div>
+    <label for="@item.Key">@item.Label</label>
+    <div class="with-unit">
+        <input type="text" name="@name" id="@item.Key" value="@Model.Form.Stats.GetValueOrDefault(item.Key)"
+               inputmode="@mode" maxlength="8" placeholder="@placeholder" autocomplete="off"
+               aria-invalid="@(error != null ? "true" : "false")" aria-describedby="@item.Key-unit @item.Key-error" />
+        <span id="@item.Key-unit">@unit</span>
+    </div>
+    <span id="@item.Key-error" class="field-validation-error">@error</span>
+</div>
