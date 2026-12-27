@@ -6,6 +6,7 @@
     var reps = ViewData["Repetitions"] is true;
 
     var power = ViewContext.RouteData.Values["controller"]?.ToString() == "LiftStats";
+    var hasMeasurements = grip || reps || military || Model is PercentileFormViewModel or LiftPage;
     var home = Url.Content("~/");
     var dataset = DatasetStats.Manifest;
 }
@@ -83,6 +84,10 @@
         }
     }
     <link rel="stylesheet" href="~/css/rank.css" asp-append-version="true" />
+    @if (hasMeasurements)
+    {
+        <link rel="stylesheet" href="~/css/keypad.css" asp-append-version="true" />
+    }
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="lift-background">
@@ -190,6 +195,11 @@
         </dialog>
     }
     <script src="~/js/rank-shell.js" asp-append-version="true" defer></script>
+    @if (hasMeasurements)
+    {
+        <partial name="_Keypad" />
+        <script src="~/js/keypad.js" asp-append-version="true" defer></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

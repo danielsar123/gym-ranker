@@ -115,8 +115,18 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         Assert.DoesNotContain("noindex", html);
         Assert.Contains($"rel=\"canonical\" href=\"{url}\"", html);
         Assert.Contains($"property=\"og:url\" content=\"{url}\"", html);
-        if (path is "/methodology" or "/privacy") return;
+        if (path is "/methodology" or "/privacy")
+        {
+            Assert.DoesNotContain("keypad.js", html);
+            Assert.DoesNotContain("entry-pad", html);
+            return;
+        }
 
+        Assert.Contains("src=\"/js/keypad.js", html);
+        Assert.Contains("href=\"/css/keypad.css", html);
+        var keypad = Assert.Single(Regex.Matches(html, @"(?s)<dialog id=""entry-pad"".*?</dialog>"));
+        Assert.DoesNotContain("<form", keypad.Value);
+        Assert.DoesNotContain("type=\"submit\"", keypad.Value);
         Assert.True(response.Headers.CacheControl?.NoStore);
         var forms = Regex.Matches(html, @"(?s)<form\b.*?</form>");
         Assert.NotEmpty(forms);
