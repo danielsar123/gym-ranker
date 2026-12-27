@@ -43,13 +43,14 @@ The public privacy notice and earlier project conversations identify Azure hosti
 
 - `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
 - `Create.cshtml` and `Result.cshtml` implement input and result experiences, with `percentile-form.js`, `ecdf-chart.js` and `rank-shell.js` for client interaction.
-- `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page and privacy notice. Personalized results are marked `noindex, follow`.
+- `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.
+- `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page, methodology and privacy notice. Personalized results are marked `noindex, follow`.
 - The privacy notice is `/privacy`. Calculator inputs can appear in GET request URLs and diagnostic logs. Browser Application Insights monitoring is described as disabled; server-side monitoring remains enabled. Revisit the notice when the actual data-handling practices change.
 
 ## Verification workflow
 
 1. Build `GymRanker.sln` and run the application using a known valid artifact directory.
-2. Exercise `/`, `/privacy` and `/health` plus the global and specific calculator actions through the form. Check representative age boundaries, sexes, cohorts, equipment and both units when relevant.
+2. Exercise `/`, `/methodology`, `/privacy` and `/health` plus the global and specific calculator actions through the form. Check the methodology's dataset figures against the active manifest and exercise representative calculator age boundaries, sexes, cohorts, equipment and both units when relevant.
 3. Compare specific and global results with the artifact's expected inclusive ECDF step, metric counts and chart axes. Verify insufficient-data and invalid-input responses.
 4. For changes affecting the artifacts, use the generator's unit, artifact and performance tests and test the consumer with the intended new files. For the corrected December 2026 measured-bodyweight snapshot, local requests at the male 120/120.01 kg and female 84/84.01 kg boundaries and a global DOTS request matched independently calculated results and metric sample counts. Check the cold-file load and subsequently cached-query behavior when performance is relevant.
 5. For public page changes, inspect mobile/desktop rendering, metadata, canonical URLs and indexing directives. Confirm the health route responds when the application starts.

@@ -51,6 +51,8 @@ The default file pattern is `precomputed_{ageClass}.json`, with age keys normali
 
 ## Methodology
 
+The public [calculation methodology](https://rankmylift.com/methodology) explains record cleaning, comparison groups, percentile calculations, sample-size requirements and data provenance.
+
 RankMyLift uses inclusive empirical cumulative distributions. A displayed 75th percentile means 75% of eligible observations had a value less than or equal to the input. The sample consists of competition records and can include repeat appearances by the same athlete. For individual lifts comparison groups are filtered by age, sex, weight class, tested status and equipment. Global score curves group by age and sex and require eligible complete lifts. The public result requires at least 30 metric observations and a populated curve.
 
 Read [architecture and operations](docs/ARCHITECTURE.md) for the request flow, data contract and verification steps, the [calculation methodology](docs/METHODOLOGY.md) for the comparison populations and statistical definitions, and the [roadmap](docs/ROADMAP.md) for planned development. The producer's [data contract](https://github.com/danielsar123/gym-calculator/blob/main/docs/DATA-CONTRACT.md) documents cohort and serialization semantics.
