@@ -1,6 +1,8 @@
-# How RankMyLift calculates your percentile
+# How RankMyLift compares results
 
-## What does your percentile mean?
+A competition percentile counts records. A survey band describes a weighted sample. A study cutoff describes a selected cohort. A test requirement is a published rule. The tools keep these comparisons separate, even when two use the same units.
+
+## What does a powerlifting percentile mean?
 
 RankMyLift compares your individual lifts or Wilks/DOTS scores with powerlifting competition results from [OpenPowerlifting](https://www.openpowerlifting.org/). Your percentile is the percentage of eligible results in your comparison group that are equal to or below your result.
 
@@ -60,3 +62,32 @@ Every percentile result shows the number of competition observations used in its
 The reference population consists of people who appear in powerlifting competition records. Repeat participation, differences between competitions, missing information and historical coverage can influence the distribution. Your result describes your standing among the eligible competition results, and your gym lifts may differ from competition lifts in technique or rules.
 
 Source data is available from the [OpenPowerlifting Data Service](https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html). Additional details about its fields and scoring are available in the [upstream data documentation](https://gitlab.com/openpowerlifting/opl-data/blob/main/docs/data-readme.md).
+
+## Grip strength
+
+The [grip calculator](US-FITNESS.md) compares the sum of the best dynamometer reading on each side with historical U.S. NHANES data. Use three alternating trials per hand with at least 60 seconds between efforts on the same side. The reference includes both standing and seated participants. The two-hand total, rounded to 0.1 kg, is the unit of analysis.
+
+Across 2011–12 and 2013–14, 9,794 of the 10,907 adults aged 20+ in the grip files had usable combined results. The remaining 1,113 had no usable total. No missing readings were imputed. A home device, different technique, nonresponse or changes since those cycles may affect comparability.
+
+For each of 12 age and sex groups (decades from 20 through 69, then 70+), use [pooled examination weights](https://wwwn.cdc.gov/nchs/nhanes/tutorials/weighting.aspx) of `WTMEC2YR / 2`. Each quartile cutoff is the first combined score at which the cumulative weight reaches 25%, 50% or 75%, including all ties. Equality moves into the higher band. The page shows actual participant counts and never interpolates an individual percentile. The 200-person floor is an engineering safeguard. It does not quantify precision. Review the complex survey design, uncertainty, nonresponse and effort flags before release.
+
+## Push-ups and pull-ups
+
+The [event scoring and recruit study](PUSH-PULL.md) answer different questions.
+
+- **Marine Corps PFT.** Pick the applicable age band and scoring table. Enlisted recruits use the 17–20 band regardless of age. Combat arms Marines use the male table. Score the two-minute push-up and untimed pull-up options independently, including minimums and caps. Show ties and the next improvement. One event counts toward the PFT. This comparison cannot establish a complete test result.
+- **Norwegian entrants.** Compare continuous push-ups in 2016 or overhand vertical pull-ups in 2020 with sex-specific quartiles. Participants were 17–29 across the study, mostly around age 19. A zero is an observed result. For women, zero vertical pull-ups matches both the first quartile and the median. Year-by-sex counts are unavailable, so the page avoids attaching study-wide denominators to those cutoffs. Selection and different protocols preclude generalizing these numbers to adults of every age.
+
+## Military requirements
+
+The [military calculator](ARCHITECTURE.md#military-fitness-comparison) checks one specific test per country against the selected table. It reuses an input only across matching protocols. A missing event stays unknown. A recorded zero participates in scoring. Each required group needs one qualifying alternative. Meeting all groups establishes only that the entered performances met the listed numerical thresholds. There is no estimated rank, age adjustment, sample size, probability of admission, medical assessment or official endorsement.
+
+## Source and reuse review
+
+- **Competition records.** OpenPowerlifting makes the data available under a [public-domain dedication](https://openpowerlifting.gitlab.io/opl-csv/introduction.html). Retain source, snapshot and attribution. The project’s code and website have separate terms.
+- **U.S. survey.** The [NCHS agreement](https://www.cdc.gov/nchs/policy/data-user-agreement.html) limits use to statistical analysis and reporting. Publishing broad cutoffs and counts appears consistent with that purpose. Keep participant records private, never attempt identification and confirm the intended commercial model before monetization or redistribution. Follow [CDC attribution and nonendorsement guidance](https://www.cdc.gov/other/agencymaterials.html). CDC/NCHS data are available free of charge.
+- **Repetitions.** Retain original descriptions of U.S. numerical rules. Credit Anders Aandstad, link the study and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and identify adaptations of Figure 4. The licence covers the published work. The individual records are restricted.
+- **Five military tests.** Retain the source links, review dates, independent wording, Crown acknowledgements and Spanish BOE adaptation credit. The companion Gym Calculator `docs/MILITARY.md` records the basis for each use, including Brazilian official acts and New Zealand’s reproduction conditions. No permission is assumed for logos, official imagery, third-party material or full manuals.
+- **UK limit.** Use three numerical requirements for one role only. No Open Government Licence or express MOD clearance was verified for Army Jobs. Review [MOD licensing guidance](https://www.gov.uk/government/publications/ministry-of-defence-copyright-and-merchandising-information-and-documents/ministry-of-defence-copyright-licensing-information) and confirm the factual-use assessment before commercial release. Seek clearance before broader extraction or reproduction.
+
+These assessments describe the scope of the implementation. Recheck source changes, notices and terms at each refresh.

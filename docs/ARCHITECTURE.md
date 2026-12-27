@@ -1,6 +1,6 @@
 # Architecture and operations
 
-## Request flow
+## Powerlifting request flow
 
 The root route uses `LiftStatsController.Create` with defaults for global calculation. Two GET actions handle calculation queries, `GlobalPercentile(GlobalProfileDto)` and `SpecificPercentile(SpecificProfileDto)`. MVC model validation runs before lookup. Invalid requests reconstruct the form to retain input state.
 
@@ -43,23 +43,30 @@ The singleton loads `dataset-manifest.json` from the configured artifact directo
 
 The project file copies JSON under `Data/Percentiles` into build and publish output. The folder is ignored by Git and is outside the public static-file directory. A refresh should validate generated artifacts, introduce the complete intended snapshot including `dataset-manifest.json`, and restart the process to load the updated manifest and files. Verify the deployment-specific artifact location and restart procedure before a production refresh.
 
-The public privacy notice and earlier project conversations identify Azure hosting, server-side Application Insights monitoring, Cloudflare security/CDN and jsDelivr delivery of Chart.js. Exact Azure resources, deployment procedures, retention settings and Cloudflare configuration should be checked in the current environment when relevant. They are not specified in this checkout. Source control should contain neither credentials nor environment-specific secrets.
+The privacy notice at `/privacy` describes Azure hosting, server-side Application Insights monitoring and Cloudflare security/CDN. Verify actual upstream logging, retention and caching rules with the owner before release. Never store credentials or environment-specific secrets in Git.
 
-## Frontend and SEO
+## Shared web experience
 
-The [grip strength prototype](US-FITNESS.md) uses a dedicated GET and POST at `/grip-strength`. The BLL loads the embedded, versioned NHANES quartiles once, independently of the competition manifest. The form posts two hand readings, age band, units and sex category. Its personal responses disable caching and indexing. The public reference tables render without scripts.
+The [grip strength calculator](US-FITNESS.md) uses a dedicated GET and POST at `/grip-strength`. The BLL loads the embedded, versioned NHANES quartiles once, independently of the competition manifest. The form posts two hand readings, age band, units and sex category. Its personal responses disable caching and indexing. The public reference tables render without scripts.
 
-- `_RankLayout.cshtml` manages common branding, page metadata, canonical links, robots tags, structured data and OpenPowerlifting attribution.
-- `Create.cshtml` and `Result.cshtml` implement input and result experiences. The `_LiftTarget.cshtml` partial renders the initial target. `lift-target.js` handles changes independently of Chart.js and sends a `targetchange` event to `ecdf-chart.js`.
-- `MethodologyController` serves the public `/methodology` page, explaining record eligibility, comparison groups, the inclusive ECDF and sample-size limitations. It passes the active dataset manifest to the Razor view for source version and sequential cleaning counts. The methodology link is available in the footer and calculator help dialog.
-- `wwwroot/robots.txt` and `sitemap.xml` define crawl access and list the root page, methodology, military fitness calculator and privacy notice. Personalized results are marked `noindex, follow`.
-- The privacy notice is `/privacy`. Calculator inputs can appear in GET request URLs and diagnostic logs. Browser Application Insights monitoring is described as disabled; server-side monitoring remains enabled. Revisit the notice when the actual data-handling practices change.
+The [repetition calculators](PUSH-PULL.md) use published scoring rules and selected research thresholds in the BLL. Their public GET routes serve distinct reference tables, while private POST responses calculate a result for the selected protocol. These small references are independent of the competition snapshot.
+
+The grip and military readers use `ReviewedReference` to compare the embedded content against the expected UTF-8 digest with LF line endings. The grip reader also validates its version, all 12 group keys, increasing thresholds and the 200-person minimum. Use the [refresh checklist](../README.md#local-data-refresh) when data changes.
+
+- `_RankLayout.cshtml` provides a skip link, responsive navigation, metadata, shared attribution and the footer. `_Explore.cshtml` links to related tools. Each landing page names the relevant source and comparison. See [search strategy](SEO.md) for the canonical routes.
+- `Create.cshtml` keeps the lifting forms at the root. `Result.cshtml` renders the rank and comparison even without JavaScript. The initial target comes from `_LiftTarget.cshtml`. The selector in `lift-target.js` sends a `targetchange` event to `ecdf-chart.js`. A local SVG step plot supports pointer exploration, keyboard input and toggling series without a chart library or CDN request.
+- `_ResultNote.cshtml` exposes a selectable summary. `rank-shell.js` handles the navigation menu and writes the text to the clipboard only on request. No score is saved to a profile, sent to another service or encoded into a new share link.
+- `MethodologyController` supplies the active competition manifest and cleaning counts to `/methodology`. The same page links to survey protocols, scoring rules and the limitations of the five test comparisons.
+
+### Response privacy
+
+The existing lift result GET URLs include inputs. Browser history, upstream services and diagnostics can retain those URLs even with response caching disabled. The action logs omit score details. The other calculators bind POST fields only, use antiforgery tokens and retain entered values for ordinary validation errors. If a token is missing or stale, `ExpiredFormAttribute` returns a fresh-start link with HTTP 400 and discards submitted values. Personalized responses and form errors set `no-store` and `noindex, follow`, omit public canonical links and omit application and social metadata. Keep request bodies out of logs.
 
 ## Military fitness comparison
 
 `MilitaryController` serves `/military-fitness-calculator`. The indexable GET includes five expandable standards tables, event instructions, source credits, reuse links and WebApplication structured data. The sitemap and home page link to this URL. The form works without JavaScript. Its POST uses antiforgery protection, form-only input binding and a security cookie. Results, examples and invalid submissions have `noindex, follow`, no canonical link and a no-store response. The action adds no application log of the submitted measurements or persistent user profile.
 
-The BLL embeds `Models/military-v1.json` from Gym Calculator's `military` command. The producer's `docs/MILITARY.md` records the sources, review, limits of reuse and refresh procedure. `MilitaryComparison` verifies the UTF-8 SHA-256 after normalizing line endings to LF before reading the reference. Updates require review of the JSON and digest, a rebuild and tests. There is no dependency on record-level fitness data, percentile curves or a request-time external service for this comparison.
+The BLL embeds `Models/military-v1.json` from Gym Calculator's `military` command. The producer's `docs/MILITARY.md` records the sources, review, limits of reuse and refresh procedure. There is no dependency on record-level fitness data, percentile curves or a request-time external service for this comparison.
 
 Times and holds use whole seconds internally. Agility drops hundredths, so 17.19 seconds becomes 17.1. The gap is the excess over a maximum or the shortfall below a minimum, bounded below by zero. A blank leaves the gap unknown. Zero reps is a measurement. The US upper-body group accepts either event. A low result on one with the alternative blank leaves that group incomplete. All required groups must be met to count a test. Any definitely missed group puts a test below target, even if another group is incomplete. The page reports missing groups separately and puts entirely unattempted tests last.
 
@@ -71,10 +78,10 @@ Times and holds use whole seconds internally. Agility drops hundredths, so 17.19
 
 ## Verification workflow
 
-1. Run `dotnet test GymRanker.sln` and build the application. The `GymRanker.Tests` project uses isolated, synthetic age-specific artifact snapshots and covers the BLL query engine, normalization, manifest integrity, DTO validation and MVC controller actions.
+1. Run `dotnet test GymRanker.sln` and build the application. The `GymRanker.Tests` project uses isolated, synthetic age-specific artifact snapshots and covers the BLL query engine, normalization, manifest integrity, DTO validation and MVC controller actions. `PlatformTests` starts the app locally against fixtures, checks rendered metadata, verifies both successful and rejected form submissions and checks indexing and cache headers.
 2. Exercise `/`, `/methodology`, `/privacy` and `/health` plus the global and specific calculator actions through the form. Check the methodology's dataset figures against the active manifest and exercise representative calculator age boundaries, sexes, cohorts, equipment and both units when relevant.
 3. Compare specific and global results with the artifact's expected inclusive ECDF step, metric counts and chart axes. Verify insufficient-data and invalid-input responses.
 4. For changes affecting the artifacts, use the generator's unit, artifact and performance tests and test the consumer with the intended new files. For the corrected December 2026 measured-bodyweight snapshot, local requests at the male 120/120.01 kg and female 84/84.01 kg boundaries and a global DOTS request matched independently calculated results and metric sample counts. Check the cold-file load and subsequently cached-query behavior when performance is relevant.
-5. For public page changes, inspect mobile/desktop rendering, metadata, canonical URLs and indexing directives. Confirm the health route responds when the application starts.
+5. Check the [grip examples](US-FITNESS.md#what-the-page-does), [repetition examples](PUSH-PULL.md#local-review) and military examples above. Follow the [page checks](SEO.md#verification). On phone and desktop, test the skip link, keyboard menu and Escape, validation, chart arrows and Home/End, load changes, copy fallback and form recovery. Inspect the text and tables with scripts off.
 
 The Ranker regression suite exercises the online consumer independently of the raw OpenPowerlifting dataset and complements the generator's unit, artifact and performance validation. Local HTTP and browser checks verify routing, rendered output and indexing metadata. For each target, the tests verify that the displayed weight reaches the requested percentile and that one increment less (2.5 kg or 5 lb) falls short.

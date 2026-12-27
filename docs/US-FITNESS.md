@@ -1,8 +1,8 @@
 # U.S. fitness tools and organic search
 
-## First choice · grip strength by age and sex
+## Grip strength by age and sex
 
-The local prototype at `/grip-strength` serves adults who have a hand dynamometer and want to interpret both readings or repeat the same test. A person can also look up a median without submitting a form. It fits the existing interest in strength comparisons while introducing a survey population separate from competitive lifting. The companion Gym Calculator document `docs/US-FITNESS.md` covers all 17 files, cohort counts, licensing and statistical limitations.
+The calculator at `/grip-strength` serves adults who have a hand dynamometer and want to interpret both readings or repeat the same test. A person can also look up a median without submitting a form. It fits the existing interest in strength comparisons while introducing a survey population separate from competitive lifting. The companion Gym Calculator document `docs/US-FITNESS.md` covers all 17 files, cohort counts, licensing and statistical limitations.
 
 Search evidence is a qualitative sample of current results for the queries below. The linked pages show existing offers and plausible intent. No keyword volume, Search Console export, conversion baseline or ranking forecast was available for this assessment. Priorities reflect product judgment. Existing tools also indicate competition.
 
@@ -17,17 +17,14 @@ Search evidence is a qualitative sample of current results for the queries below
 
 The indexable GET includes a descriptive title, canonical URL, description, WebApplication structured data and two server-rendered tables. The home page, navigation and sitemap point to that one route. Avoid thin variants for each age, sex or unit. Keep measurement instructions and source context visible alongside the tables. This follows [Google Search Essentials](https://developers.google.com/search/docs/essentials). Structured data helps describe the application and carries no promise of enhanced search results.
 
-The POST uses a verification token, a security cookie, a no-store response and `noindex, follow` for results and validation errors. Age bands avoid collecting precise ages. Readings stay out of query strings. Check upstream request-body logging before any public use. Preserve the privacy notice. No new analytics service is needed for this experiment.
+The POST uses a verification token, a security cookie, a no-store response and `noindex, follow` for results and validation errors. Age bands avoid collecting precise ages. Readings stay out of query strings. Check upstream request-body logging before any public use. Preserve the privacy notice.
 
 A combined result of 32 + 35 kg for women aged 20–29 reaches the highest band at 66.5 kg (858 observations). For men aged 70+, 78 + 78 lb rounds to 70.8 kg, just above the 70.7 kg median (704 observations). The calculator multiplies total pounds by 0.45359237 and rounds once to a tenth of a kilogram, with midpoint ties rounded up. It accepts 0.1 through 999 per hand as form bounds, which do not establish a physiologically plausible range. All four bands describe weighted observations in a historical survey. They do not indicate medical risk, athletic potential or a competition rank.
 
 The application embeds `GymRanker.BLL/Models/grip-v1.json` from Gym Calculator. Each age and sex group contains only three thresholds and a count. The source hashes and version travel with the file. The app uses no participant records. Run `dotnet test GymRanker.sln` and `dotnet run --project GymRanker.Presentation --no-launch-profile --urls http://127.0.0.1:5278` to review locally. Compare the table, exact cutoffs, invalid entries and both units. Check a small phone and desktop width and confirm ordinary lift requests still work.
 
-## Criteria for the next decision
+## Publication review
 
-1. Have a survey analyst check the weighted cutoffs, confidence intervals, effort flags and lower completion rates before public use. Ask a small group of dynamometer users to identify which readings to enter, interpret their band and repeat the calculation. Watch for accidental entry of an already combined score in both fields.
-2. If the owner later releases the page, verify indexing and the selected canonical. Compare the first two complete 28-day periods after indexing in [Search Console](https://support.google.com/webmasters/answer/7576553?hl=en). Filter by page and separate branded queries from grip, age-chart and calculator queries. Check impressions, clicks, click-through rate, device and country. Compare sitewide nonbrand clicks with a prior matched period and existing lift pages to spot traffic shifting between pages. Review seasonality and ranking changes.
-3. Search clicks are visits, not unique people. Where existing aggregate diagnostics allow, compare successful calculations and page requests, with invalid submissions separate. Treat the ratio as an engagement signal because people may calculate repeatedly or only consult the table. Do not log readings or introduce tracking identifiers. If completion counts are unavailable, use the usability review and report that gap.
-4. If visibility grows but clicks lag, review titles and query fit. If visitors confuse single and combined grip, fix instructions before adding more dimensions. Expand only when useful comparisons and evidence of demand coincide.
+Have a survey analyst check the weighted cutoffs, uncertainty, effort flags and lower completion rates. Ask dynamometer users to identify which readings to enter, interpret their band and repeat the calculation. Watch for accidental entry of an already combined score in both fields. Use the [shared evaluation plan](SEO.md#measurement) to assess discovery separately from comprehension.
 
 Source data and reference materials are freely available from CDC/NCHS. The analysis is independent. Use of the data or links implies no endorsement by CDC, ATSDR, HHS or the U.S. government.

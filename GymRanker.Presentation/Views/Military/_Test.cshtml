@@ -3,12 +3,7 @@
 @{
     var row = Model.Row;
     var test = row.Test;
-    var status = row.Status switch
-    {
-        Outcome.Met => "Met",
-        Outcome.Short => "Below target",
-        _ => row.HasResults ? "Incomplete" : "No results"
-    };
+    var status = row.StatusLabel;
     var gaps = row.Requirements.Where(g => g.Status != Outcome.Met).ToArray();
 }
 <details class="country">

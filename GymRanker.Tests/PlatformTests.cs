@@ -1,0 +1,166 @@
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using GymCalculator.BLL.Services;
+using GymRanker.Presentation.Controllers;
+using GymRanker.Tests.Fixtures;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace GymRanker.Tests;
+
+// Exercise the production controllers, Razor views and model binding without a production snapshot.
+public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<PlatformTests.Site>
+{
+    public sealed class Site : IAsyncLifetime
+    {
+        private readonly TestSnapshot _snapshot = new();
+        private readonly WebApplication _app;
+        public HttpClient Client { get; } = new(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false });
+
+        public Site()
+        {
+            _snapshot.WriteManifest(_snapshot.CreateManifest());
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+            builder.Logging.ClearProviders();
+            builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
+            builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+            builder.Services.AddControllersWithViews().AddApplicationPart(typeof(GripController).Assembly);
+            builder.Services.AddSingleton(_snapshot.CreateReader());
+            builder.Services.AddScoped<LiftAnalysisService>();
+            _app = builder.Build();
+            _app.MapControllerRoute("default", "{controller=LiftStats}/{action=Create}/{id?}");
+        }
+
+        public async ValueTask InitializeAsync()
+        {
+            await _app.StartAsync();
+            Client.BaseAddress = new Uri(_app.Urls.Single());
+        }
+
+        public async ValueTask DisposeAsync()
+        {
+            Client.Dispose();
+            await _app.DisposeAsync();
+            _snapshot.Dispose();
+        }
+    }
+
+    private const string Grip = "/grip-strength";
+    private const string Reps = "/push-up-pull-up-calculator";
+    private const string Recruits = Reps + "/recruits";
+    private const string Military = "/military-fitness-calculator";
+    private const string TokenName = "__RequestVerificationToken";
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData(Grip)]
+    [InlineData(Reps)]
+    [InlineData(Recruits)]
+    [InlineData(Military)]
+    [InlineData("/methodology")]
+    [InlineData("/privacy")]
+    public async Task PublicPagesExposeNavigationAndCanonicalMetadata(string path)
+    {
+        var html = await site.Client.GetStringAsync(path, TestContext.Current.CancellationToken);
+        var nav = Regex.Match(html, @"(?s)<nav\b.*?</nav>").Value;
+        foreach (var href in new[] { "/", Grip, Reps, Military, "/methodology" })
+            Assert.Contains($"href=\"{href}\"", nav);
+        if (path == Reps) Assert.Contains($"href=\"{Recruits}\"", html);
+
+        var url = "https://rankmylift.com" + path;
+        Assert.DoesNotContain("noindex", html);
+        Assert.Contains($"rel=\"canonical\" href=\"{url}\"", html);
+        Assert.Contains($"property=\"og:url\" content=\"{url}\"", html);
+        if (path is "/methodology" or "/privacy") return;
+
+        var script = StructuredData(html);
+        Assert.True(script.Success);
+        using var data = JsonDocument.Parse(script.Groups[1].Value);
+        var app = Assert.Single(data.RootElement.GetProperty("@graph").EnumerateArray(),
+            item => item.GetProperty("@type").GetString() == "WebApplication");
+        Assert.Equal(url, app.GetProperty("url").GetString());
+        Assert.True(app.GetProperty("isAccessibleForFree").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(Grip, "Sex=M&AgeBand=70&Left=78&Right=78&Unit=lb", "156 lb before conversion", "AgeBand=19")]
+    [InlineData(Reps, "Group=M&Age=21&Push=87&Pull=15", "73 / 100 points", "Age=22")]
+    [InlineData(Recruits, "Group=F&Pull=0", "Matches both", "Pull=-1")]
+    [InlineData(Military, "Table=M&Stats[run24]=12:00&Stats[pushNZ]=15", "1 of 5 tests fully met", "Stats[run24]=12:60")]
+    public async Task FormRequiresTokenAndProtectsResultsAndErrors(string path, string inputs, string result, string badField)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        var html = await site.Client.GetStringAsync(path, cancellation);
+        var token = Regex.Match(html, """<input\b[^>]*name="__RequestVerificationToken"[^>]*value="([^"]+)"[^>]*>""");
+        Assert.True(token.Success);
+
+        var form = QueryHelpers.ParseQuery(inputs).ToDictionary(x => x.Key, x => x.Value.ToString());
+        using var missingToken = await site.Client.PostAsync(path, new FormUrlEncodedContent(form), cancellation);
+        Assert.Equal(HttpStatusCode.BadRequest, missingToken.StatusCode);
+        Assert.True(missingToken.Headers.CacheControl?.NoStore);
+        var recover = await missingToken.Content.ReadAsStringAsync(cancellation);
+        AssertPrivate(recover);
+        Assert.Contains("Reopen calculator", recover);
+        Assert.DoesNotContain(result, recover);
+
+        form[TokenName] = token.Groups[1].Value;
+        var success = await Submit();
+        Assert.Contains(result, success);
+        Assert.Contains("class=\"result-note\"", success);
+        var change = QueryHelpers.ParseQuery(badField).Single();
+        form[change.Key] = change.Value.ToString();
+        var invalid = await Submit();
+        Assert.DoesNotContain(result, invalid);
+        Assert.Matches("field-validation-error|validation-summary-errors", invalid);
+
+        async Task<string> Submit()
+        {
+            using var response = await site.Client.PostAsync(path, new FormUrlEncodedContent(form), cancellation);
+            response.EnsureSuccessStatusCode();
+            Assert.True(response.Headers.CacheControl?.NoStore);
+            var page = await response.Content.ReadAsStringAsync(cancellation);
+            AssertPrivate(page);
+            return page;
+        }
+    }
+
+    [Theory]
+    [InlineData("GlobalPercentile?Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300", "75th percentile")]
+    [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All", "125 kg")]
+    [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=90&Unit=kg&Lift=Squat&LiftValue=150&Tested=Tested&Equipment=All", "Not enough results")]
+    [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=-1&Tested=Tested&Equipment=All", "field-validation-error")]
+    [InlineData("GlobalPercentile?Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=bad", "field-validation-error")]
+    public async Task LiftQueriesRenderResultsAndErrorsOutsideSearchIndex(string query, string expected)
+    {
+        using var response = await site.Client.GetAsync("/LiftStats/" + query, TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        AssertPrivate(html);
+        Assert.Contains(expected, html);
+        Assert.DoesNotContain("cdn.jsdelivr.net", html);
+        if (html.Contains("id=\"ecdf-data\""))
+        {
+            Assert.Contains("id=\"ecdfChart\"", html);
+            Assert.Contains("/js/ecdf-chart.js", html);
+            Assert.Contains("class=\"result-note\"", html);
+        }
+    }
+
+    private static void AssertPrivate(string html)
+    {
+        Assert.Contains("noindex, follow", html);
+        Assert.DoesNotContain("rel=\"canonical\"", html);
+        Assert.False(StructuredData(html).Success);
+        Assert.DoesNotContain("og:url", html);
+    }
+
+    // Razor can encode the plus sign in the media type as an HTML character reference.
+    private static Match StructuredData(string html) =>
+        Regex.Match(html, """(?s)<script[^>]*type="application/ld(?:\+|&#x2B;)json"[^>]*>(.*?)</script>""");
+}

@@ -2,6 +2,7 @@
     "use strict";
     const dialog = document.getElementById("help");
     if (!dialog) return;
+    for (const trigger of document.querySelectorAll("[data-help]")) trigger.hidden = false;
     dialog.querySelector(".close-button").addEventListener("click", () => dialog.close());
     document.querySelectorAll("[data-help]").forEach(button => {
         button.addEventListener("click", () => dialog.showModal());
@@ -52,4 +53,45 @@
         if (source.contains(document.activeElement)) label.focus({ preventScroll: true });
         close();
     });
+})();
+
+// With scripts disabled the same links stay visible at every width.
+(() => {
+    "use strict";
+    const toggle = document.querySelector(".menu-toggle");
+    const links = document.getElementById("main-links");
+    if (!toggle || !links) return;
+    toggle.hidden = false;
+    const expanded = () => toggle.getAttribute("aria-expanded") === "true";
+    const setOpen = open => toggle.setAttribute("aria-expanded", String(open));
+    toggle.addEventListener("click", () => setOpen(!expanded()));
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && expanded()) {
+            setOpen(false);
+            toggle.focus();
+        }
+    });
+    document.addEventListener("click", event => {
+        if (!toggle.contains(event.target)) setOpen(false);
+    });
+    window.addEventListener("pageshow", () => setOpen(false));
+})();
+
+// Leave a selectable, visible summary even without clipboard support.
+(() => {
+    "use strict";
+    const note = document.querySelector(".result-note");
+    if (!note || !navigator.clipboard?.writeText) return;
+    const button = note.querySelector("button");
+    const status = note.querySelector("[role=status]");
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(note.querySelector("blockquote").textContent.trim());
+            status.textContent = "Copied";
+        } catch {
+            status.textContent = "Select the summary above and copy it manually.";
+        }
+    });
+    note.addEventListener("toggle", () => { status.textContent = ""; });
 })();

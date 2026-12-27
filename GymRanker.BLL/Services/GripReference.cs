@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GymCalculator.BLL.Services;
 
 public record GripGroup(string Sex, int Age, int Count, decimal P25, decimal Median, decimal P75);
@@ -12,9 +10,8 @@ public static class GripReference
 
     private static IReadOnlyList<GripGroup> Load()
     {
-        using var file = typeof(GripReference).Assembly.GetManifestResourceStream("grip-v1.json")
-            ?? throw new InvalidDataException("Grip reference missing.");
-        var snapshot = JsonSerializer.Deserialize<Snapshot>(file);
+        var snapshot = ReviewedReference.Read<Snapshot>("grip-v1.json",
+            "CF9EC1163285900FC4A7442307640FB5B129BB49CC97B4280251E7EAA47FF982");
         if (snapshot is not { Version: "nhanes-grip-2011-14-v1", Groups.Length: 12 } ||
             snapshot.Groups.Any(g => g.Sex is not ("F" or "M") || g.Age is < 20 or > 70 || g.Age % 10 != 0 ||
                 g.Count < 200 || g.P25 <= 0 || g.Median <= g.P25 || g.P75 <= g.Median) ||

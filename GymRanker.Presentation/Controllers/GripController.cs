@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GymRanker.Presentation.Controllers;
 
+[ExpiredForm]
 public class GripController : Controller
 {
     [HttpGet("/grip-strength", Name = "Grip")]

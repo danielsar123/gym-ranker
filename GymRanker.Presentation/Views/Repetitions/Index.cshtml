@@ -1,0 +1,160 @@
+@using GymCalculator.BLL.Services
+@model RepetitionForm
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Repetitions"] = true;
+    var study = Model.Study;
+    var result = Model.Pft != null || Model.Recruit != null;
+    var title = study ? "Push-Up and Pull-Up Benchmarks for Norwegian Recruits" : "USMC PFT Push-Up and Pull-Up Calculator by Age and Sex";
+    ViewData["ApplicationName"] = title;
+    ViewData["CanonicalUrl"] = "https://rankmylift.com/push-up-pull-up-calculator" + (study ? "/recruits" : "");
+    ViewData["Title"] = (result ? "Your rep comparison" : ViewData.ModelState.IsValid ? title : "Check your rep counts") + " | RankMyLift";
+    ViewData["Description"] = study
+        ? "Compare continuous push-ups or overhand pull-ups with published medians and quartiles from Norwegian military recruits. See how each test was performed."
+        : "Compare USMC two-minute push-ups and untimed pull-ups. Check event points, minimum reps and how many more you need to improve your score.";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/repetitions.css" asp-append-version="true" />
+}
+<div class="gym-stage rep-stage">
+    <div class="wrap calculator-layout">
+        <header class="intro">
+            <h1>
+                <span class="eyebrow">@(study ? "Norwegian recruit benchmarks" : "USMC PFT event calculator")</span>
+                <span class="intro-title">Push-ups <em>&amp; pull-ups</em></span>
+            </h1>
+            <p class="lead">@(study
+                ? "Compare your reps with young Norwegian recruits. See where you stand against their median and the middle half of their results."
+                : "Which event earns you more points? Compare both options for the Marine Corps Physical Fitness Test and find your next target.")</p>
+            <a class="intro-link" href="#reference">@(study ? "See the study results" : "See the standards by age") ↓</a>
+        </header>
+        <div class="panel calculator" id="compare" tabindex="-1">
+            @if (result)
+            {
+                <partial name="_RepResult" model="Model" />
+            }
+            <h2 id="rep-title">@(result ? "Try another set" : "Compare your reps")</h2>
+            <div class="rep-tabs" role="group" aria-label="Choose a comparison">
+                <a href="@Url.RouteUrl("Repetitions")" aria-current="@(!study ? "page" : null)">USMC points</a>
+                <a href="@Url.RouteUrl("Recruits")" aria-current="@(study ? "page" : null)">Recruit results</a>
+            </div>
+            <form method="post" asp-controller="Repetitions" asp-action="@(study ? "Benchmark" : "Score")" asp-fragment="compare" aria-labelledby="rep-title">
+                <p class="mode-note">Enter one or both counts. @(study
+                    ? "Use continuous push-ups and overhand pull-ups."
+                    : "Count push-ups in two minutes and pull-ups in one untimed set.") <a href="#how">Check form</a></p>
+                <div asp-validation-summary="ModelOnly" role="alert"></div>
+                <div class="fields">
+                    <div class="@(study ? "full-row" : null)">
+                        <label asp-for="Group">@(study ? "Recruit group" : "Scoring table")</label>
+                        <select asp-for="Group" required aria-describedby="group-error">
+                            <option value="">Select group</option>
+                            <option value="M">@(study ? "Men" : "Male")</option>
+                            <option value="F">@(study ? "Women" : "Female")</option>
+                        </select>
+                        <span asp-validation-for="Group" id="group-error"></span>
+                    </div>
+                    @if (!study)
+                    {
+                        <div>
+                            <label asp-for="Age"></label>
+                            <select asp-for="Age" required aria-describedby="age-error rep-hint">
+                                <option value="">Select age</option>
+                                @foreach (var band in RepetitionBenchmarks.Marines.Where(x => x.Table == "M"))
+                                {
+                                    <option value="@band.Start">@band.Label</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Age" id="age-error"></span>
+                        </div>
+                    }
+                    <div>
+                        <label asp-for="Push"></label>
+                        <input type="number" asp-for="Push" min="0" max="999" step="1" inputmode="numeric" placeholder="e.g. 40" aria-describedby="push-error" />
+                        <span asp-validation-for="Push" id="push-error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Pull"></label>
+                        <input type="number" asp-for="Pull" min="0" max="999" step="1" inputmode="numeric" placeholder="e.g. 8" aria-describedby="pull-error" />
+                        <span asp-validation-for="Pull" id="pull-error"></span>
+                    </div>
+                </div>
+                <p class="hint" id="rep-hint">@(study ? "The study covered recruits aged 17–29, mostly around 19." : "Enlisted recruits use ages 17–20 regardless of age. Combat arms Marines use the male table.")</p>
+                <button class="primary" type="submit">@(study ? "Compare with recruits" : "Calculate event points")</button>
+            </form>
+        </div>
+    </div>
+</div>
+<article class="wrap guide">
+    @if (study)
+    {
+        <section id="reference">
+            <h2>How many reps did recruits complete?</h2>
+            <p>The middle half of recorded results falls between the 25th and 75th percentile cutoffs. The two tests come from different years and groups of recruits.</p>
+            <div class="norm-tables">
+                @foreach (var push in new[] { true, false })
+                {
+                    <table>
+                        <caption>@(push ? "2016 push-ups" : "2020 vertical pull-ups")</caption>
+                        <thead><tr><th scope="col">Group</th><th scope="col">25th</th><th scope="col">Median</th><th scope="col">75th</th></tr></thead>
+                        <tbody>
+                            @foreach (var group in RepetitionBenchmarks.Recruits)
+                            {
+                                var stats = push ? group.Push : group.Pull;
+                                <tr class="@(Model.Recruit == group ? "selected" : null)"><th scope="row">@(group.Sex == "M" ? "Men" : "Women")</th><td>@stats.Lower</td><td>@stats.Median</td><td>@stats.Upper</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+            <p>For example, 8 overhand pull-ups matched the men’s median in 2020. Among women that year, 72% recorded zero vertical pull-ups. Many results can share one count.</p>
+        </section>
+        <section id="how">
+            <h2>How the recruits were tested</h2>
+            <p><strong>Push-ups.</strong> With hands shoulder-width apart and the body straight, recruits extended their arms and lowered their chest to the examiner’s flat hand on the floor. They continued without a time limit.</p>
+            <p><strong>Pull-ups.</strong> Recruits hung vertically from a beam with straight arms and legs and an overhand grip. They raised their chin over the beam and returned to full extension. Anyone unable to complete one could try a horizontal version. Only vertical reps belong here.</p>
+        </section>
+        <section id="source">
+            <h2>Who these numbers describe</h2>
+            <p>The study included 105,100 Norwegian conscripts with at least one valid test from 2006 to 2020. Selection for service, injuries and missing tests affect the results. The published chart does not give a sample count for each row. These historical comparisons apply to selected recruits and cannot establish national norms.</p>
+            <p>RankMyLift adapted selected cutoffs from figure 4A and 4C in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10100210/#sms14238-fig-0004">Anders Aandstad’s study of Norwegian conscripts</a> (2023), © 2022 the author, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We selected the latest reported year for each exercise and added comparisons.</p>
+            <p>For timed push-ups, try the <a href="@Url.RouteUrl("Repetitions")">USMC event calculator</a>.</p>
+        </section>
+    }
+    else
+    {
+        <section id="reference">
+            <h2>USMC push-up and pull-up standards by age and sex</h2>
+            <p>Each range shows the minimum reps and the reps for maximum credit. Push-ups earn up to 70 points and pull-ups up to 100. Choose one event before testing. Only that event counts toward the full test.</p>
+            <div class="norm-tables pft-limits">
+                @foreach (var table in RepetitionBenchmarks.Marines.GroupBy(x => x.Table))
+                {
+                    <table>
+                        <caption>@(table.Key == "M" ? "Male" : "Female") scoring table · reps</caption>
+                        <thead><tr><th scope="col">Age</th><th scope="col">Push-ups</th><th scope="col">Pull-ups</th><th scope="col">Pull-ups<br />over 70 pts</th></tr></thead>
+                        <tbody>
+                            @foreach (var group in table)
+                            {
+                                <tr class="@(Model.Pft == group ? "selected" : null)">
+                                    <th scope="row">@group.Label</th><td>@group.Push.Minimum–@group.Push.Maximum</td><td>@group.Pull.Minimum–@group.Pull.Maximum</td><td>@group.Pull.FirstAbove(70)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+            <p>For example, in the male 21–25 group, 87 push-ups and 14 pull-ups each earn 70 points. One more pull-up earns 73 points. The last column shows the fewest pull-ups that beat even a maximum push-up score.</p>
+        </section>
+        <section id="how">
+            <h2>Which reps count?</h2>
+            <p><strong>Push-ups · two minutes.</strong> Keep your body straight from shoulders to ankles. Lower until your upper arms are at least parallel to the ground, then fully extend your arms. Rest only at the top with hands and feet planted.</p>
+            <p><strong>Pull-ups · one untimed set.</strong> Start from a motionless hang. Both palms can face you or both can face away. Clear the bar with your chin and return to straight arms. Leave out kicks, kips and assisted reps.</p>
+        </section>
+        <section id="source">
+            <h2>What the points mean</h2>
+            <p>This independent calculator covers one event. Points show progress against a scoring standard. They can’t establish your population percentile or whether you pass the entire PFT.</p>
+            <p>Scoring follows <a href="https://www.marines.mil/Portals/1/Publications/MCO%206100.13A%20W%20ADMIN%20CH-5%20%28SECURED%29.pdf?ver=_Cd9D-v4wfAiMrAXq3Y-Mw%3D%3D#page=34">Marine Corps Order 6100.13A, Administrative Change 5, table 2-2</a>. Under the <a href="https://www.marines.mil/News/Press-Releases/Press-Release-Display/Article/4363803/marine-corps-announces-updated-physical-fitness-standards/">2026 update</a>, combat arms Marines use the male age table. Others use the applicable sex and age table. RankMyLift is independent of the Marine Corps.</p>
+            <p>For the separate Initial Strength Test, use the <a href="@Url.RouteUrl("Military")">military entry calculator</a>.</p>
+            <p>Looking for observed results? See <a href="@Url.RouteUrl("Recruits")">push-up and pull-up medians for Norwegian recruits</a>. The tests use different rules.</p>
+        </section>
+    }
+</article>

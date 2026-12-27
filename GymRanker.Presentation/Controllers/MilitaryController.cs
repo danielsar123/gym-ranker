@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace GymRanker.Presentation.Controllers;
 
+[ExpiredForm]
 public class MilitaryController : Controller
 {
     [HttpGet("/military-fitness-calculator", Name = "Military")]

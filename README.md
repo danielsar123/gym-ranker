@@ -1,12 +1,10 @@
 # RankMyLift
 
-RankMyLift is a fitness benchmarking web application that compares individual powerlifting results and strength scores against empirical distributions of competition performances. The project combines statistical data processing, an ASP.NET Core MVC application and reproducible dataset releases in a two-repository architecture.
+RankMyLift is an account-free fitness benchmarking application built with .NET 10, MVC and Razor. Lifters can find their competition percentile and set a loadable target. Other tools compare hand strength with a U.S. survey, repetitions with published scores or research, and individual events with five military tests. Each result names its comparison group and explains what it measures.
 
 [Live application](https://rankmylift.com/) · [Calculation methodology](https://rankmylift.com/methodology) · [Gym Calculator data pipeline](https://github.com/danielsar123/gym-calculator)
 
-![RankMyLift single-lift calculator with example bench press inputs](docs/images/calculator.png)
-
-## Project at a glance
+## Powerlifting snapshot
 
 | Audited OpenPowerlifting snapshot | Scale |
 | --- | ---: |
@@ -27,7 +25,10 @@ Snapshot exported December 26, 2026, revision [`a3d94123`](https://gitlab.com/op
 - Target percentile calculator showing the weight needed for a chosen percentile and the difference from the submitted lift.
 - Minimum sample-size handling, input validation and transparent comparison methodology.
 - Dataset release attribution, checksum verification, responsive server-rendered pages and a public methodology endpoint.
-- Account-free access, a privacy notice and an application health endpoint.
+- Combined grip strength with age and sex tables for U.S. adults aged 20+.
+- Separate push-up and pull-up comparisons for Marine Corps PFT points and Norwegian recruit quartiles.
+- Event-by-event gaps for five military tests, with alternatives and missing results shown separately.
+- Plain-text training notes to copy on request. No account or server-side workout history.
 
 ## High-level system design
 
@@ -40,15 +41,19 @@ flowchart TB
         CSV["OpenPowerlifting CSV"] --> GEN[".NET data generator"]
         GEN --> SNAP["Versioned JSON snapshot"]
         SNAP --> VALID["Schema and integrity validation"]
+        REFS["NHANES files and reviewed military rules"] --> GEN
+        GEN --> SMALL["Two reviewed JSON references"]
     end
-    BROWSER["Browser · HTML and Chart.js"] <-->|HTTPS| EDGE["Cloudflare · CDN and security"]
+    BROWSER["Browser · HTML and inline SVG"] <-->|HTTPS| EDGE["Cloudflare · CDN and security"]
     subgraph ONLINE["Online application · Azure App Service"]
         direction TB
         MVC["ASP.NET Core MVC and Razor"] --> BLL["Business logic and percentile engine"]
         BLL --> CACHE["In-process age-partition cache"]
+        BLL --> RULES["Embedded grip and military references, PFT scoring and study cutoffs"]
         BLL --> FILES["Private JSON artifacts and manifest"]
     end
     EDGE <--> MVC
+    SMALL -->|Build time| RULES
     VALID -->|"Validated snapshot release"| FILES
     MVC -. Server telemetry .-> MONITOR["Azure Application Insights"]
 ```
@@ -96,6 +101,8 @@ The [Gym Calculator pipeline documentation](https://github.com/danielsar123/gym-
 | `AgeClassHelper` and `WeightClassHelper` | Convert age and measured bodyweight into the canonical artifact keys. |
 | `PercentileSeriesResult` | Returns the percentile, observed values, cumulative percentages and metric sample count. |
 | `PercentileResultViewModel` | Carries the result, comparison metadata, chart data and sufficient-data status to the Razor view. |
+| `GripReference` and `MilitaryComparison` | Load and verify embedded JSON, then evaluate readings and event groups independently of the lifting snapshot. |
+| `RepetitionBenchmarks` | Applies published event point rules or compares counts with four sets of study cutoffs. |
 | `MethodologyController` | Serves methodology and dataset provenance using the configured snapshot manifest. |
 
 ### Percentile request sequence
@@ -180,9 +187,7 @@ The application resolves the cohort, uses `Array.BinarySearch` on the sorted val
 
 The calculator walks the sorted distribution once to find a target for each whole percentile from 1 to 100. It rounds each qualifying weight up to a multiple of 2.5 kg or 5 lb and looks up the rank at that weight. The result page uses these targets to update the weight, difference from the submitted lift and chart marker without another request.
 
-The example below compares a 120 kg bench press with 33,298 competition results. The 50th percentile starts at 142.5 kg, which is 22.5 kg above the submitted lift.
-
-![Bench press result at the 20th percentile and a 142.5 kg target marked on the ECDF chart](docs/images/percentile-result.png)
+For example, a 30-year-old male at 80 kg benching 100 kg in the Tested group with All equipment ranks at 6.65% across 21,222 competition results in the audited release. A 75th-percentile goal gives 162.5 kg. Entering equivalent pound measurements gives the same rank and a target of 360 lb after rounding to the next five pounds.
 
 ## Architectural decisions and trade-offs
 
@@ -200,7 +205,7 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 ## Reliability and operations
 
 - **Provenance.** `dataset-manifest.json` records the original export date and revision, source and artifact SHA-256 hashes, methodology version, generation time and exclusion counts. The public methodology page and dataset attribution use the active manifest.
-- **Data quality.** The paired generator's 31 automated test cases cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The December 2026 snapshot was validated against the suite and independently audited against its source records.
+- **Data quality.** The generator's regression tests cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The local December 2026 snapshot passed validation of all 15 age partitions and their manifest hashes. Regenerating those partitions requires the separate source CSV.
 - **Runtime verification.** Ranker's regression tests cover forward and inverse lookups, age and weight-band boundaries, cohort and metric selection, kg/lb equivalence, insufficient data, input validation, manifest integrity and cache consistency. The tests use small, independent synthetic JSON snapshots. Local HTTP integration checks also cover calculator results, dataset attribution and the methodology route.
 - **Observability.** ASP.NET Core logs request method, path and response status. Azure Application Insights provides server-side monitoring, and `/health` exposes application availability.
 - **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts are stored outside `wwwroot`; the [privacy notice](https://rankmylift.com/privacy) describes calculator inputs and diagnostic telemetry.
@@ -210,11 +215,11 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 | Area | Technology |
 | --- | --- |
 | Application | C#, .NET 10, ASP.NET Core MVC, Razor |
-| Frontend | HTML, CSS, JavaScript, Chart.js |
+| Frontend | Server-rendered HTML, CSS, JavaScript and an interactive SVG step chart |
 | Data layer | Versioned JSON, `System.Text.Json`, `ConcurrentDictionary`, SHA-256 |
 | Hosting and monitoring | Azure App Service, Azure Application Insights, Cloudflare |
 | Offline processing | .NET 10, CsvHelper |
-| Testing | xUnit, synthetic artifact fixtures; FluentAssertions in the offline generator |
+| Testing | xUnit, synthetic artifact fixtures and in-process MVC checks |
 
 ### Repository structure
 
@@ -247,7 +252,7 @@ The active .NET 10 solution builds `GymRanker.Presentation`, `GymRanker.BLL` and
 dotnet test GymRanker.sln
 ```
 
-The xUnit suite executes 101 test cases using synthetic curves and two small age-specific JSON fixtures. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
+The xUnit suite uses synthetic curves, two small age-specific JSON fixtures and the reviewed reference tables. It exercises the BLL's actual artifact reader and query methods, DTO data-annotation validation, and MVC controller actions with the real business service. Production dataset files and external services are unnecessary for the test run.
 
 | Area | Coverage |
 | --- | --- |
@@ -256,6 +261,8 @@ The xUnit suite executes 101 test cases using synthetic curves and two small age
 | Cohort normalization | Every age and weight-band transition and strict super-heavyweight boundaries |
 | MVC and validation | Equivalent kg/lb inputs, sparse and unavailable curves, valid zero percentiles and preserved invalid form inputs |
 | Provenance and caching | Matching and modified artifacts, unsupported manifests, missing files, legacy snapshots, cache consistency and active methodology metadata |
+| Reference tools | Grip thresholds, score steps, recruit ties, test alternatives, missing entries, time precision and country boundaries |
+| Rendered pages | Navigation, canonical links, metadata, form safety, input validation and private responses |
 
 ## Running locally
 
@@ -280,24 +287,36 @@ The default artifact pattern is `precomputed_{ageClass}.json`. The reader substi
 | `GET /` | Strength percentile calculator |
 | `GET /LiftStats/SpecificPercentile` | Individual lift calculation |
 | `GET /LiftStats/GlobalPercentile` | Wilks or DOTS calculation |
+| `GET/POST /grip-strength` | Bilateral grip bands and tables |
+| `GET/POST /push-up-pull-up-calculator` | Marine Corps event options by age and scoring table |
+| `GET/POST /push-up-pull-up-calculator/recruits` | Continuous push-ups and vertical pull-ups in young Norwegian recruits |
+| `GET/POST /military-fitness-calculator` | Five independent fitness tests |
 | `GET /methodology` | Calculation methodology and active dataset provenance |
 | `GET /privacy` | Privacy notice |
 | `GET /health` | Application health endpoint |
 
-### Dataset release workflow
+### Local data refresh
 
 1. Generate a complete dated snapshot from an official OpenPowerlifting export using Gym Calculator.
 2. Validate its schema, metric counts, manifest hashes and deserialization performance.
-3. Supply the complete snapshot to the application and publish it with its matching manifest.
+3. Supply the complete snapshot to the application with its matching manifest.
 4. Restart the application to load the new version, then verify representative percentile results, the `/methodology` figures and `/health`.
+
+Grip and military references are small, reviewed aggregates embedded in `GymRanker.BLL/Models`. Regenerate them with the companion project's `grip` and `military` commands, compare normalized SHA-256 values against its `docs/DATA-CONTRACT.md`, and review source changes before updating the resource and corresponding digest together. Rebuild after changes. The repetition tools use published rules and quartiles directly in the BLL. No participant files belong in this repository.
 
 ## Documentation
 
 - [Architecture and operations](docs/ARCHITECTURE.md)
 - [Statistical methodology](docs/METHODOLOGY.md)
+- [Grip protocols and candidate U.S. sources](docs/US-FITNESS.md)
+- [Push-up and pull-up scoring, research and attribution](docs/PUSH-PULL.md)
+- [Five military tests and refresh checks](docs/ARCHITECTURE.md#military-fitness-comparison)
+- [Search strategy and evaluation](docs/SEO.md)
 - [Product and engineering roadmap](docs/ROADMAP.md)
 - [Offline data pipeline and artifact contract](https://github.com/danielsar123/gym-calculator)
 
 ## Attribution
 
 RankMyLift uses publicly available powerlifting competition data from the [OpenPowerlifting project](https://www.openpowerlifting.org/). The [OpenPowerlifting Data Service](https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html) provides the source exports and documentation.
+
+[Source and reuse notes](docs/METHODOLOGY.md#source-and-reuse-review) distinguish the public-domain competition data, survey reporting conditions, licensed study adaptation and factual use of official rules.

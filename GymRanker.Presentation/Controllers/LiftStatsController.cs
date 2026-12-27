@@ -36,13 +36,10 @@ namespace GymCalculator.Presentation.Controllers
         // 2. GLOBAL CALCULATION
         // -----------------------------
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult GlobalPercentile([FromQuery] GlobalProfileDto dto)
         {
-            _logger.LogInformation("Global percentile requested. Sex={Sex}, Age={Age}, Metric={Metric}, Value={Value}",
-                dto.Sex,
-                dto.Age,
-                dto.GlobalMetric,
-                dto.GlobalValue); 
+            _logger.LogInformation("Global percentile requested.");
 
             if (!ModelState.IsValid)
             {
@@ -77,17 +74,10 @@ namespace GymCalculator.Presentation.Controllers
         // 3. SPECIFIC CALCULATION
         // -----------------------------
         [HttpGet]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult SpecificPercentile([FromQuery] SpecificProfileDto dto)
         {
-            _logger.LogInformation("Specific percentile requested. Sex={Sex}, Age={Age}, Bodyweight={BW}, LiftValue={Value}, Unit={Unit}, Equipment={Equipment}, Lift={Lift}, Tested={Tested}",
-                dto.Sex,
-                dto.Age,
-                dto.Bodyweight,
-                dto.LiftValue,
-                dto.Unit,
-                dto.Equipment,
-                dto.Lift,
-                dto.Tested); 
+            _logger.LogInformation("Specific percentile requested.");
 
             if (!ModelState.IsValid)
             {

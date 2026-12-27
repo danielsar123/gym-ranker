@@ -6,9 +6,9 @@ Develop RankMyLift into a free, transparent and evidence-based fitness benchmark
 
 ## Research baseline
 
-The December 2026 RankMyLift research assessed 21 candidate data resources and 24 feature concepts, including five technical designs, SEO and competitor analysis, and development plans spanning a 50-hour sprint, three months and six months. The assessment identified OpenPowerlifting as the strongest immediate data asset and Statistics Canada's Canadian Health Measures Survey as a promising first expansion into general-population fitness benchmarks.
+The December 2026 RankMyLift research assessed 21 candidate data resources and 24 feature concepts, including five technical designs, SEO and competitor analysis, and development plans spanning a 50-hour sprint, three months and six months. The assessment identified OpenPowerlifting as the strongest immediate data asset and Statistics Canada's Canadian Health Measures Survey as a candidate for expansion into general-population fitness benchmarks.
 
-The five highest-ranked concepts form the proposed feature sequence. Scores and development effort are qualitative estimates subject to source review and implementation planning.
+The five highest-ranked concepts from the original review are shown below. Actual delivery also depends on protocol quality and reuse permissions. Scores and development effort are qualitative estimates subject to source review and implementation planning.
 
 | Rank | Concept | Research score | Estimated effort |
 | --- | --- | ---: | ---: |
@@ -20,6 +20,8 @@ The five highest-ranked concepts form the proposed feature sequence. Scores and 
 
 ## Feature progress
 
+The current platform connects lifting targets, adult grip, repetition comparisons and five military tests. The [push-up and pull-up tools](PUSH-PULL.md) compare event scores under Marine Corps standards and observed quartiles from a Norwegian conscript study. Broader age-specific population rankings require further evidence.
+
 ### 1. Target percentile calculator
 
 Implemented on the single-lift result page. Lifters choose a percentile from 1 to 100 to see a target weight and how much more they need to lift. Targets round up automatically to a multiple of 2.5 kg or 5 lb. The chart marks that weight in the same comparison group as the original lift.
@@ -30,9 +32,9 @@ Show how common meaningful thresholds and combinations of milestones are, such a
 
 ### 3. Grip strength percentile calculator
 
-The [U.S. grip prototype and search assessment](US-FITNESS.md) cover adults aged 20 and over. The local page combines each hand’s best reading and reports a survey-weighted percentile band. Priorities before public use include review of uncertainty, measurement comprehension and monitoring plans.
+The [U.S. grip calculator and search assessment](US-FITNESS.md) cover adults aged 20 and over. The local page combines each hand’s best reading and reports a survey-weighted percentile band. Priorities before public use include review of uncertainty, measurement comprehension and monitoring plans.
 
-Evaluate Canadian Health Measures Survey published norms for the first additional data source. Establish measurement protocol, age/sex reference groups, units, reuse terms, statistical method and how to handle missing benchmark groups. Keep comparison populations explicit, particularly for a general-population survey versus competition records. Related published norms for vertical jumping, flexibility and aerobic fitness are candidates for future investigation.
+Consider Canadian Health Measures Survey published norms as a separate comparison after reviewing NHANES results. Establish measurement protocol, age/sex reference groups, units, reuse terms, statistical method and how to handle missing benchmark groups. Keep comparison populations explicit, particularly for a general-population survey versus competition records. Related published norms for vertical jumping, flexibility and aerobic fitness are candidates for future investigation.
 
 ### 4. Combined lift balance dashboard
 
@@ -50,13 +52,17 @@ Investigate competition data sources and rules, dataset coverage, reuse rights a
 - **SEO and discoverability.** Build useful, independently indexable tool pages with unique titles, descriptions, canonical URLs and substantial methodology content. Extend navigation and sitemap as stable public routes are introduced. Keep personalized calculations out of the index. Research search intent and competitor coverage before final page planning.
 - **Usability and privacy.** Maintain responsive, accessible interactions, clear units and validation, and appropriate disclosures for calculator inputs and operational telemetry.
 
-## Military fitness comparison prototype
+## Military fitness comparison
 
 The [five-country calculator](ARCHITECTURE.md#military-fitness-comparison) answers two questions for recreational athletes and prospective applicants. Which published test targets do my current results meet? How much would I need to improve on the rest? It covers one US Marine Corps recruit test, British Army regular infantry, New Zealand Army Induction Day, Spain's 2026 enlisted selection and Brazil's 2026 Naval Academy entrance test. A fitness result cannot predict acceptance.
 
-Search results reviewed on 27 December 2026 UTC included [US service calculators](https://athletecalcs.com/military/), a [UK comparison for a single event](https://projectselection.co.uk/assessment/) and an [international list of tests](https://www.wayofninja.com/army-fitness-tests-worldwide/). These examples suggest calculator and comparison intent. They do not establish keyword volume, ranking potential or incremental visits. The product hypothesis is that reusing compatible times, explaining differences in event rules and showing exact gaps across five countries will make the page useful to revisit after training.
+Review updated recruitment notices at each intake. Ask users with only a run time and a rep count to interpret incomplete results. Retain the limited UK scope pending clarification of broader reuse. See [search strategy](SEO.md) for competitor evidence and measurement.
 
-Start with one indexable page. Prioritize the queries “military fitness test calculator”, “which military fitness tests can I pass” and specific test names in useful on-page explanations. Before expanding, have users with just a run time and a rep count check whether they understand which results are missing. Review updated recruitment notices at each intake. If published later, evaluate non-branded search clicks, queries and aggregate completion rates without collecting individual scores. Add further pages only when they serve a distinct need with independently verified standards.
+## Next priorities
+
+1. Resolve the [source review items](METHODOLOGY.md#source-and-reuse-review), particularly survey uncertainty and commercial use. Check the latest military notices and age-table exceptions.
+2. Test whether users can explain which population or standard produced their result. Verify mobile and screen-reader use with representative participants.
+3. Evaluate search queries and usage before expanding. Prioritize the competition milestone explorer if the existing population and questions support it. Keep youth, treadmill and generic adult repetition rankings out until a defensible and reusable comparison exists.
 
 ## Planning practice
 

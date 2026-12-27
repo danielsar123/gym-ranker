@@ -2,8 +2,8 @@
 @model GymRanker.BLL.Models.DatasetManifest?
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
-    ViewData["Title"] = "Strength Percentile Methodology | RankMyLift";
-    ViewData["Description"] = "How RankMyLift calculates strength percentiles using OpenPowerlifting competition results, record cleaning, comparison groups and empirical percentile distributions.";
+    ViewData["Title"] = "Strength Percentile Methodology & Fitness Standards | RankMyLift";
+    ViewData["Description"] = "How RankMyLift calculates powerlifting percentiles and target weights, combines grip readings and compares exercise results with research and military standards.";
     ViewData["CanonicalUrl"] = "https://rankmylift.com/methodology";
     ViewData["Methodology"] = true;
 
@@ -21,8 +21,9 @@
 <div class="methodology-stage">
     <article class="wrap methodology-article">
         <header class="methodology-heading">
-            <a class="methodology-back" href="@Url.Content("~/")">← Back to calculator</a>
-            <h1>How RankMyLift calculates your percentile</h1>
+            <a class="methodology-back" href="@Url.Content("~/")">← Powerlifting calculator</a>
+            <h1>How we compare your results</h1>
+            <p>Looking for <a href="#benchmarks">grip strength, push-ups, pull-ups or military tests</a>? Each uses a different reference.</p>
             <p>Our strength percentiles are based on real powerlifting competition results. We clean the data, organize it into comparison groups and calculate the proportion of results at or below your performance.</p>
         </header>
 
@@ -158,7 +159,7 @@
 
         <section aria-labelledby="limitations-heading">
             <h2 id="limitations-heading">Sample size and limitations</h2>
-            <p>For every calculation we display the number of eligible competition results in your selected comparison group. At least 30 eligible results are required to display a percentile. Group size, repeat participation and the distribution of observed values affect how precisely a percentile distinguishes different performances.</p>
+            <p>For each powerlifting percentile we display the number of eligible competition results in your selected comparison group. At least 30 eligible results are required to display a percentile. Group size, repeat participation and the distribution of observed values affect how precisely a percentile distinguishes different performances.</p>
             <p>The dataset represents powerlifting competition results. Differences in competition rules, missing information, historical coverage and selection into competitive powerlifting influence the recorded distribution. A gym lift may be performed under different conditions from a competition lift.</p>
         </section>
 
@@ -166,6 +167,15 @@
             <h2 id="source-heading">Data source and updates</h2>
             <p>Each versioned dataset records its source export version and SHA-256 checksums of the original dataset and generated percentile files. RankMyLift verifies the generated files against those checksums before loading their distributions.</p>
             <p>Access the original data from the <a href="https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html" target="_blank" rel="noopener noreferrer">OpenPowerlifting Data Service</a> and read the <a href="https://gitlab.com/openpowerlifting/opl-data/blob/main/docs/data-readme.md" target="_blank" rel="noopener noreferrer">OpenPowerlifting data documentation</a> for the source field definitions and scoring methods.</p>
+        </section>
+        <section id="benchmarks" aria-labelledby="benchmark-heading">
+            <h2 id="benchmark-heading">Other fitness comparisons</h2>
+            <h3>Grip strength</h3>
+            <p>The <a href="@Url.RouteUrl("Grip")#reference">grip strength tables</a> use survey weights to estimate the 25th, 50th and 75th percentiles of combined hand strength. A band shows how the sum of your best readings compares with U.S. adults aged 20 or older in 2011–2014.</p>
+            <h3>Push-ups and pull-ups</h3>
+            <p>The <a href="@Url.RouteUrl("Repetitions")#reference">Marine Corps PFT calculator</a> scores a single event by age and scoring table. The <a href="@Url.RouteUrl("Recruits")#reference">Norwegian recruit tables</a> compare your count with published quartiles for specific tests. The push-up protocols differ, so check the movement and time limit before comparing.</p>
+            <h3>Military entry tests</h3>
+            <p>The <a href="@Url.RouteUrl("Military")#protocols">five-country comparison</a> checks your results against the requirements of five named tests. Every required event must meet its target. A blank is unknown, while zero reps is a recorded attempt. A fitness comparison cannot determine eligibility to join.</p>
         </section>
     </article>
 </div>

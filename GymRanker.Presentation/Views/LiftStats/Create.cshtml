@@ -1,7 +1,7 @@
 @model PercentileFormViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
-    ViewData["Calculator"] = true;
+    ViewData["ApplicationName"] = "RankMyLift Strength Percentile Calculator";
     var specific = Model.Mode == "Specific";
 
     // Both calculation actions return this view when validation fails.
@@ -26,13 +26,20 @@
                 <span class="eyebrow">Powerlifting percentile calculator</span>
                 <span class="intro-title">How strong <em>are you?</em></span>
             </h1>
-            <p class="lead">Compare your bench press, squat or deadlift within your weight class. Rank Wilks or DOTS scores across classes.</p>
-            <a class="military-link" href="@Url.RouteUrl("Military")">Compare military fitness tests across five countries →</a>
-            <a class="grip-link" href="@Url.RouteUrl("Grip")">Compare your grip strength by age →</a>
+            <p class="lead">Rank your bench press, squat or deadlift and find your next target weight. Compare Wilks or DOTS scores across weight classes.</p>
+            <button type="button" class="intro-link" data-help hidden>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9h.01"/></svg>
+                How percentiles work
+            </button>
+            <noscript><a class="intro-link" href="@Url.RouteUrl("Methodology")">How percentiles work</a></noscript>
         </header>
         <section class="panel calculator" id="calculator" aria-labelledby="form-title">
             <h2 id="form-title">Find your percentile</h2>
 
+            <noscript>
+                <style>.mode-switch { display: none; } #calculator form[hidden] { display: block !important; } #lift-form { margin-top: 2rem; }</style>
+                <p>Use either the points form or the single-lift form below. Enable JavaScript for the chart and adjustable targets.</p>
+            </noscript>
             <fieldset class="mode-switch switch">
                 <legend class="visually-hidden">Ranking method</legend>
                 <label>
@@ -102,7 +109,7 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="9.5" /><path d="M12 11v5m0-9h.01" />
                     </svg>
-                    <span>Enter your <span data-metric>@(Model.GlobalMetric == "Dots" ? "DOTS" : "Wilks")</span> points, not the weight you lifted.</span>
+                    <span>Enter your <span data-metric>@(Model.GlobalMetric == "Dots" ? "DOTS" : "Wilks")</span> points. For kg or lb, choose Single lift.</span>
                 </p>
                 <button class="primary" type="submit">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">

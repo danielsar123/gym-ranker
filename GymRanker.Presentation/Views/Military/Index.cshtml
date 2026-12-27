@@ -10,32 +10,18 @@
     ViewData["Title"] = !valid ? "Check your test results | RankMyLift" : results != null ?
         "Your military fitness comparison | RankMyLift" : "Military Fitness Test Calculator for 5 Countries | RankMyLift";
     ViewData["Description"] = "Check your run times, push-ups, plank and other results against five military fitness tests. Find which standards you meet and how much to improve.";
+    ViewData["ApplicationName"] = "Military Fitness Test Calculator";
     ViewData["CanonicalUrl"] = "https://rankmylift.com/military-fitness-calculator";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/military.css" asp-append-version="true" />
-    @if (ViewData["NoIndex"] is not true)
-    {
-        <script type="application/ld+json">
-        {
-            "@@context": "https://schema.org",
-            "@@type": "WebApplication",
-            "name": "Military Fitness Test Calculator",
-            "url": @Json.Serialize(ViewData["CanonicalUrl"]),
-            "description": @Json.Serialize(ViewData["Description"]),
-            "applicationCategory": "SportsApplication",
-            "operatingSystem": "Any",
-            "isAccessibleForFree": true
-        }
-        </script>
-    }
 }
 <div class="military">
     <header class="intro-tests">
         <div class="wrap">
             <p class="eyebrow">Military fitness calculator</p>
             <h1>Which tests <em>could you pass?</em></h1>
-            <p>Compare your performance with five military fitness tests. See which targets you meet and what’s left to work on.</p>
+            <p>Check your results against one entry test per country. See which targets you meet and what’s left to work on.</p>
         </div>
     </header>
     <div class="wrap match-grid">
@@ -104,6 +90,13 @@
             {
                 <partial name="_Test" model="(row, results != null)" />
             }
+            @if (results != null && !example)
+            {
+                var note = $"Military fitness targets · {(Model.Table == "M" ? "male" : "female")} table\n"
+                    + string.Join("\n", results.Select(r => $"{r.Test.Country} · {r.Test.Name} · {r.Met}/{r.Requirements.Length} met ({r.StatusLabel})"))
+                    + "\nFitness comparison only. Eligibility is separate.";
+                <partial name="_ResultNote" model="note" />
+            }
             <p class="scope">One test per country. These comparisons cover fitness targets only. They cannot determine whether you qualify to join.</p>
         </section>
     </div>
@@ -143,7 +136,7 @@
                     <a href="@test.Reuse">Reuse basis</a>
                 </p>
             }
-            <p>These summaries are independent of the services named here. For competition comparisons, try our <a href="@Url.Content("~/")">powerlifting percentile calculator</a>.</p>
+            <p>These summaries are independent of the services named here. For Marine Corps PFT points, use the <a href="@Url.RouteUrl("Repetitions")">push-up and pull-up calculator</a>.</p>
         </section>
     </article>
 </div>

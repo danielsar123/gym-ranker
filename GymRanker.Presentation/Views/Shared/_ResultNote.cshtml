@@ -1,0 +1,14 @@
+@model string
+<details class="result-note">
+    <summary>Save a result summary</summary>
+    <div>
+        <p>Copy this text to your training log to compare next time.</p>
+        <blockquote>RankMyLift · @DateTime.UtcNow.ToString("d MMM yyyy", System.Globalization.CultureInfo.InvariantCulture) UTC
+@Model</blockquote>
+        <button type="button" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+            Copy text
+        </button>
+        <span role="status"></span>
+    </div>
+</details>

@@ -1,0 +1,101 @@
+@using GymCalculator.BLL.Services
+@model RepetitionForm
+@{
+    string Reps(int n) => n == 1 ? "1 rep" : $"{n} reps";
+    var exercises = new[]
+    {
+        (Name: "Push-ups", Count: Model.Push, Scale: Model.Pft?.Push, Stats: Model.Recruit?.Push, Year: 2016),
+        (Name: "Pull-ups", Count: Model.Pull, Scale: Model.Pft?.Pull, Stats: Model.Recruit?.Pull, Year: 2020)
+    };
+}
+<section class="rep-result" aria-labelledby="result-heading">
+    <h2 id="result-heading">@(Model.Study ? "Your comparison" : "Your event scores")</h2>
+    @if (Model.Pft is { } table)
+    {
+        <p>@(table.Table == "M" ? "Male" : "Female") table · @table.Label years · Choose one event</p>
+    }
+    else
+    {
+        <p>Norwegian recruits · @(Model.Group == "M" ? "Men" : "Women") · Ages 17–29 across the study</p>
+    }
+    @if (Model.Pft != null)
+    {
+        <p>Both bars use a 100-point scale. Push-ups stop at 70.</p>
+    }
+    @foreach (var item in exercises)
+    {
+        if (item.Count is not int count) continue;
+        <div class="rep-event">
+            <h3>@item.Name · @Reps(count)</h3>
+            @if (item.Scale is { } scale)
+            {
+                if (scale.Points(count) is int points)
+                {
+                    <strong>@points / @scale.Cap points</strong>
+                    <div class="point-bar" aria-hidden="true"><span style="width: @(points)%"></span></div>
+                    @if (scale.FirstAbove(points) is int next)
+                    {
+                        <p>@Reps(next - count) more for @scale.Points(next) points at @Reps(next).</p>
+                    }
+                    else
+                    {
+                        <p>Maximum credit starts at @Reps(scale.Maximum).</p>
+                    }
+                }
+                else
+                {
+                    <strong>Below the event minimum</strong>
+                    <p>@Reps(scale.Minimum - count) more to reach @Reps(scale.Minimum) for @scale.Floor points.</p>
+                }
+            }
+            else if (item.Stats is { } stats)
+            {
+                <strong>@stats.Position(count)</strong>
+                <p>@item.Year median · @Reps(stats.Median). The middle half spans @stats.Lower–@stats.Upper reps.</p>
+            }
+        </div>
+    }
+    @if (Model.Pft is { } pft && Model.Push is int push && Model.Pull is int pull)
+    {
+        var pushScore = pft.Push.Points(push);
+        var pullScore = pft.Pull.Points(pull);
+        <p class="rep-summary">
+            @if (pushScore == pullScore)
+            {
+                @(pushScore is null ? "Both counts fall below their event minimum." : "Both events earn the same points.")
+            }
+            else
+            {
+                bool pushWins = (pushScore ?? 0) > (pullScore ?? 0);
+                var alternative = pushWins ? pft.Pull : pft.Push;
+                var target = alternative.FirstAbove(Math.Max(pushScore ?? 0, pullScore ?? 0));
+                <b>@(pushWins ? "Push-ups" : "Pull-ups") score higher.</b>
+                @if (target is int reps)
+                {
+                    <text>To beat that score, you’d need @reps @(pushWins ? "pull-ups" : "push-ups").</text>
+                }
+                else
+                {
+                    <text>Push-ups can earn at most 70 points.</text>
+                }
+            }
+        </p>
+    }
+    @if (Model.Study)
+    {
+        <p class="rep-summary">These are published cutoffs. Ties and gaps between cutoffs prevent an exact rank.</p>
+    }
+    @{
+        var group = Model.Group == "M" ? "Male" : "Female";
+        var note = Model.Pft is { } band ? $"USMC PFT event options · {group} · {band.Label}" : $"Norwegian recruit benchmarks · {group}";
+        foreach (var item in exercises)
+        {
+            if (item.Count is not int n) continue;
+            var comparison = item.Scale is { } scale
+                ? (scale.Points(n) is int score ? $"{score} points" : "Below minimum")
+                : $"{item.Stats!.Position(n)} ({item.Year})";
+            note += $"\n{item.Name} · {Reps(n)} · {comparison}";
+        }
+    }
+    <partial name="_ResultNote" model="note" />
+</section>
