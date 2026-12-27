@@ -262,7 +262,8 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         Assert.Contains(MaxResult, html);
         var result = html[html.IndexOf(MaxResult, StringComparison.Ordinal)..];
         var text = WebUtility.HtmlDecode(Regex.Replace(result, "<[^>]+>", " "));
-        Assert.Matches(@"\b90\.01\s*kg\b", text);
+        Assert.Matches(@"\b90\s*kg\b", text);
+        Assert.DoesNotContain("90.01 kg", text);
         Assert.Matches(@"\b85\s*kg\b", text);
         Assert.Matches(@"\b3\s*(?:reps|repetitions)\b", text);
     }

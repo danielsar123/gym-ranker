@@ -31,7 +31,7 @@ public sealed class RepMaxEstimateTests
     [Fact]
     public void TargetMatchesTheDisplayedChartAndDoesNotExtrapolate()
     {
-        Assert.Equal(90.01m, new RepMaxEstimate(80m, 5).OneRepMax);
+        Assert.Equal(90m, new RepMaxEstimate(80m, 5).OneRepMax);
         Assert.Equal(3, new RepMaxEstimate(80m, 5, 85m).TargetReps);
         Assert.Equal(2, new RepMaxEstimate(80m, 5, 85.01m).TargetReps);
         Assert.Equal(1, new RepMaxEstimate(100m, 1, 100m).TargetReps);
@@ -39,6 +39,27 @@ public sealed class RepMaxEstimateTests
         Assert.Equal(10, new RepMaxEstimate(100m, 1, 74.98m).TargetReps);
         Assert.Equal(9, new RepMaxEstimate(100m, 1, 75m).TargetReps);
         Assert.Null(new RepMaxEstimate(100m, 1, 74.97m).TargetReps);
+    }
+
+    [Fact]
+    public void RoundsOnlyEstimatedSinglesToTheNearestHalfWithMidpointsUp()
+    {
+        Assert.Equal(112.5m, new RepMaxEstimate(100m, 5).OneRepMax);
+        Assert.Equal(84.5m, new RepMaxEstimate(75m, 5).OneRepMax);
+        Assert.Equal(194m, new RepMaxEstimate(150.66m, 9).OneRepMax); // exactly 193.75
+        Assert.Equal(135.25m, new RepMaxEstimate(135.25m, 1).OneRepMax);
+        Assert.Equal(87.51m, new RepMaxEstimate(80m, 5).LoadFor(2));
+        Assert.Equal(1.5m, new RepMaxEstimate(1.1m, 2).OneRepMax);
+        Assert.True(new RepMaxEstimate(0.01m, 10).OneRepMax > 0);
+    }
+
+    [Fact]
+    public void RoundedSingleMatchesTheFirstRowAndTheTargetLimit()
+    {
+        var set = new RepMaxEstimate(75m, 5, 84.5m);
+        Assert.Equal(set.OneRepMax, set.LoadFor(1));
+        Assert.Equal(1, set.TargetReps);
+        Assert.Null(new RepMaxEstimate(80m, 5, 90.01m).TargetReps);
     }
 
     [Fact]

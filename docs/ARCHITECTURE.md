@@ -79,7 +79,7 @@ The [repetition calculators](PUSH-PULL.md) read published scoring rules and sele
 
 `RepMaxEstimate` in the BLL uses the [Brzycki equation](METHODOLOGY.md#one-rep-max-and-rep-chart). It requires no reference file, generator step or remote call. The public example and personal results use the same calculation. The server renders the form, chart, explanation and optional training note. The shared keypad enhances the native fields.
 
-For local verification, try 80 kg for 5 reps and a second weight of 85 kg. Expect 90.01 kg and 3 reps. Check a single in pounds, omitted and out-of-range second weights, and rejection of 11 reps. Confirm the initial page shows an example and the result has no canonical URL.
+For local verification, try 80 kg for 5 reps and a second weight of 85 kg. Expect 90 kg and 3 reps. A 100 kg set of 5 should give a 112.5 kg single. Check a single in pounds, omitted and out-of-range second weights, and rejection of 11 reps. Confirm the initial page shows an example and the result has no canonical URL.
 
 ### Response privacy
 

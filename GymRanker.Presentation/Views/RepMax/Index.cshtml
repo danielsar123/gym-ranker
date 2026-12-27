@@ -161,7 +161,8 @@
             {
                 <p>For @SetReps(chart.Reps), divide @Load(chart.Weight) by @RepMaxEstimate.Fraction(chart.Reps).ToString("0.####", CultureInfo.InvariantCulture) to get about @Load(chart.OneRepMax).</p>
             }
-            <p>Each row uses the unrounded 1RM. We show up to two decimal places to match the weight inputs. The formula can’t predict performance that precisely.</p>
+            <p>We round the estimated single to the nearest 0.5 @unit. For light weights we round up if needed to keep it at least as heavy as the two-rep estimate. We keep a recorded single exactly as entered.</p>
+            <p>The other rows use the unrounded calculation and show up to two decimal places to match your inputs. Actual performance can vary.</p>
             <p>For another weight, we find the highest rep count in the chart that still covers that weight. We only estimate reps within the chart’s range.</p>
         </section>
         <section>
