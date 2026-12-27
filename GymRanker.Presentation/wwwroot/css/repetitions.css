@@ -24,8 +24,7 @@
 .rep-event { margin-top: 1rem; }
 .rep-event h3 { font-size: .9rem; }
 .rep-event strong { color: #ad2418; font-size: 1.2rem; }
-.point-bar { height: .55rem; border-radius: 1rem; background: #e0e4ea; margin-top: .4rem; }
-.point-bar span { display: block; background: var(--action); height: 100%; border-radius: inherit; }
+.point-bar { display: block; width: 100%; height: .55rem; border-radius: 1rem; background: #e0e4ea; fill: var(--action); margin-top: .4rem; }
 .rep-result .rep-summary { background: #eff2f6; border-radius: .65rem; padding: .85rem; margin-top: 1.125rem; color: var(--ink); }
 @media (max-width: 56rem) {
     .rep-stage .intro-title { font-size: clamp(2.7rem, 12vw, 4rem); }

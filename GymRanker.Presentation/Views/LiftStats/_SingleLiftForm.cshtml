@@ -1,5 +1,5 @@
 @model PercentileFormViewModel
-<form id="lift-form" action="@Url.Action("SpecificPercentile", "LiftStats")" method="get"
+<form id="lift-form" asp-controller="LiftStats" asp-action="SpecificPercentile" method="post"
       aria-label="@(Model.FixedLiftLabel ?? "Single lift")" hidden="@(Model.Mode != "Specific")">
     <input type="hidden" name="Mode" value="Specific" />
     <div class="lift-caption">
@@ -11,7 +11,6 @@
         </fieldset>
     </div>
     <noscript>
-        <style>#lift-form [data-unit] { display: none; }</style>
         <p class="mode-note">Use the selected unit for both bodyweight and weight lifted.</p>
     </noscript>
     <span asp-validation-for="Unit"></span>

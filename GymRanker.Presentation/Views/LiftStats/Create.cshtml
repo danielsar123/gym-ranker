@@ -22,6 +22,7 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/standards.css" asp-append-version="true" />
+    <noscript><link rel="stylesheet" href="~/css/lift-noscript.css" asp-append-version="true" /></noscript>
 }
 <div class="gym-stage">
     <div class="wrap calculator-layout">
@@ -41,7 +42,6 @@
             <h2 id="form-title">Find your percentile</h2>
 
             <noscript>
-                <style>.mode-switch { display: none; } #calculator form[hidden] { display: block !important; } #lift-form { margin-top: 2rem; }</style>
                 <p>Use either the points form or the single-lift form below. Enable JavaScript for the chart and adjustable targets.</p>
             </noscript>
             <fieldset class="mode-switch switch">
@@ -68,7 +68,7 @@
                 </label>
             </fieldset>
 
-            <form id="score-form" action="@Url.Action("GlobalPercentile", "LiftStats")" method="get"
+            <form id="score-form" asp-controller="LiftStats" asp-action="GlobalPercentile" method="post"
                   aria-label="Wilks or DOTS score" hidden="@specific">
                 <input type="hidden" name="Mode" value="Global" />
                 <p class="mode-note">Compare your score across weight classes.</p>

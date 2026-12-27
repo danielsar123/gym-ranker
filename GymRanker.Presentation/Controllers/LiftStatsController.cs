@@ -1,10 +1,13 @@
 ﻿using GymCalculator.BLL.Services;
 using GymRanker.BLL.Utils;
+using GymRanker.Presentation;
+using GymRanker.Presentation.Controllers;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GymCalculator.Presentation.Controllers
 {
+    [ExpiredForm]
     public class LiftStatsController : Controller
     {
         private readonly LiftAnalysisService _service;
@@ -43,22 +46,20 @@ namespace GymCalculator.Presentation.Controllers
 
         private IActionResult Guide(LiftGuide lift, LiftStandards standards)
         {
-            try
-            {
-                return View("LiftGuide", new LiftPage(lift, standards.For(lift.Key)));
-            }
-            catch (Exception error) when (error is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
-            {
-                _logger.LogError(error, "Standards unavailable for {Lift}", lift.Key);
-                Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
-                Response.Headers.CacheControl = "no-store";
-                return View("ReferenceUnavailable");
-            }
+            var table = ReferenceServices.Load(() => standards.For(lift.Key));
+            return View("LiftGuide", new LiftPage(lift, table));
         }
 
         // -----------------------------
         // 2. GLOBAL CALCULATION
         // -----------------------------
+        // New submissions use form fields only. Keep GET for previously saved result links.
+        [HttpPost]
+        [ActionName(nameof(GlobalPercentile))]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult SubmitGlobal([FromForm] GlobalProfileDto dto) => GlobalPercentile(dto);
+
         [HttpGet]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult GlobalPercentile([FromQuery] GlobalProfileDto dto)
@@ -71,7 +72,9 @@ namespace GymCalculator.Presentation.Controllers
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            var result = _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, (double)dto.GlobalValue!.Value);
+            var score = (double)dto.GlobalValue!.Value;
+            var result = ReferenceServices.Load(() =>
+                _service.ComputeGlobal(ageClass, dto.Sex, dto.GlobalMetric, score));
 
             bool hasReliableData = result.HasReliableData;
             var vm = new PercentileResultViewModel
@@ -87,7 +90,7 @@ namespace GymCalculator.Presentation.Controllers
                 GlobalMetric = dto.GlobalMetric,
                 SeriesValues = result.Values,
                 SeriesPcts = result.Pcts,
-                UserX = (double)dto.GlobalValue.Value,
+                UserX = score,
                 XLabel = dto.GlobalMetric
             };
 
@@ -97,6 +100,12 @@ namespace GymCalculator.Presentation.Controllers
         // -----------------------------
         // 3. SPECIFIC CALCULATION
         // -----------------------------
+        [HttpPost]
+        [ActionName(nameof(SpecificPercentile))]
+        [ValidateAntiForgeryToken]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult SubmitSpecific([FromForm] SpecificProfileDto dto) => SpecificPercentile(dto);
+
         [HttpGet]
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public IActionResult SpecificPercentile([FromQuery] SpecificProfileDto dto)
@@ -116,8 +125,8 @@ namespace GymCalculator.Presentation.Controllers
             var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
             var weightClassLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
 
-            var result = _service.ComputeLift(
-                ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg);
+            var result = ReferenceServices.Load(() => _service.ComputeLift(
+                ageClass, dto.Sex, weightClass, dto.Tested, dto.Equipment, dto.Lift, (double)liftKg));
 
             bool hasReliableData = result.HasReliableData;
 

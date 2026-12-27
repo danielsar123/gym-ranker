@@ -2,7 +2,7 @@
 
 ## Powerlifting request flow
 
-The root route uses `LiftStatsController.Create` with defaults for global calculation. Two GET actions handle calculation queries, `GlobalPercentile(GlobalProfileDto)` and `SpecificPercentile(SpecificProfileDto)`. MVC model validation runs before lookup. Invalid requests reconstruct the form to retain input state.
+The root route uses `LiftStatsController.Create` with defaults for global calculation. The two lift forms post to `GlobalPercentile` and `SpecificPercentile`. Their POST actions bind only form fields and share calculation logic with the GET actions for existing result links. MVC model validation runs before lookup. Invalid requests reconstruct the form to retain input state.
 
 The specific-lift action converts pounds using `2.20462 lb/kg`, maps the user's age and bodyweight to bucket keys, and resolves the selected tested group, equipment and lift. The global action uses age, sex, metric and supplied Wilks/DOTS value. Both call `LiftAnalysisService`, which delegates to `PrecomputedStats` and returns `PercentileSeriesResult` containing the percentile, arrays and metric sample count. The controller produces `PercentileResultViewModel` and checks for nonempty arrays and a sample count of at least 30. `Result.cshtml` and `ecdf-chart.js` render the result.
 
@@ -74,7 +74,13 @@ The [repetition calculators](PUSH-PULL.md) read published scoring rules and sele
 
 ### Response privacy
 
-The existing lift result GET URLs include inputs. Browser history, upstream services and diagnostics can retain those URLs even with response caching disabled. The action logs omit score details. The other calculators bind POST fields only, use antiforgery tokens and retain entered values for ordinary validation errors. If a token is missing or stale, `ExpiredFormAttribute` returns a fresh-start link with HTTP 400 and discards submitted values. Personalized responses and form errors set `no-store` and `noindex, follow`, omit public canonical links and omit application and social metadata. Keep request bodies out of logs.
+All calculator forms use POST and antiforgery tokens. New submissions keep inputs out of the URL. Older lift result GET links can expose measurements in browser history and upstream diagnostics. Use the selectable training note to share a new result. Keep request bodies, query strings and cookies out of logs. Verify edge cache rules respect `no-store` on forms and results. The app sets `Referrer-Policy: no-referrer`.
+
+Use HTTPS outside Development. Antiforgery cookies use HttpOnly, SameSite Strict and Secure, with an exception for HTTP in Development. The host must pass the original HTTPS scheme correctly to ASP.NET Core. Ordinary validation errors retain form fields. With a missing or stale token, `ExpiredFormAttribute` returns HTTP 400 and a link to a fresh form. Personalized responses and errors use `no-store` and `noindex, follow` without public canonical, application or social metadata.
+
+`CalculatorSecurity` applies response headers before redirects and static files. The content security policy allows local assets, rejects framing and restricts form submissions to the same origin. A fresh nonce in each HTML response policy supports [Cloudflare JavaScript Detections](https://developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/). Verify the effective policy, challenge behavior, chart and forms at the edge. No report collector receives page URLs.
+
+For missing or damaged data during a request, the affected calculator returns a temporary 503. Unexpected production errors use a standalone 500 page that depends on neither MVC nor the active dataset. A malformed startup manifest can still prevent application startup. Check all manifests and test an actual calculation on each tool, since `/health` checks only liveness.
 
 ## Military fitness comparison
 

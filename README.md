@@ -116,7 +116,7 @@ sequenceDiagram
     participant Stats as PrecomputedStats
     participant Cache as Age partition cache
     participant Disk as Private snapshot files
-    Browser->>Controller: GET percentile query
+    Browser->>Controller: POST calculator form with antiforgery token
     Controller->>Controller: Validate DTO and normalize inputs
     alt Invalid input
         Controller-->>Browser: Form with validation feedback
@@ -209,7 +209,7 @@ The cached binary search is O(log U). Cold loads scale with the size of the sele
 - **Data quality.** The generator's regression tests cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The local December 2026 snapshot passed validation of all 15 age partitions and their manifest hashes. Regenerating those partitions requires the separate source CSV.
 - **Runtime verification.** Ranker's regression tests cover forward and inverse lookups, age and weight-band boundaries, cohort and metric selection, kg/lb equivalence, insufficient data, input validation, manifest integrity and cache consistency. The tests use small, independent synthetic JSON snapshots. Local HTTP integration checks also cover calculator results, dataset attribution and the methodology route.
 - **Observability.** ASP.NET Core logs request method, path and response status. Azure Application Insights provides server-side monitoring, and `/health` exposes application availability.
-- **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts are stored outside `wwwroot`; the [privacy notice](https://rankmylift.com/privacy) describes calculator inputs and diagnostic telemetry.
+- **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts stay outside `wwwroot`. All calculator forms submit by POST. Legacy powerlifting links can still contain measurements. See [response privacy](docs/ARCHITECTURE.md#response-privacy) and the [privacy notice](https://rankmylift.com/privacy).
 
 ## Technology stack
 
@@ -289,8 +289,8 @@ The default artifact pattern is `precomputed_{ageClass}.json`. The reader substi
 | `GET /bench-press-percentile-calculator` | Bench press calculator, competition targets and paused bench guidance |
 | `GET /squat-percentile-calculator` | Squat calculator, competition targets and depth guidance |
 | `GET /deadlift-percentile-calculator` | Deadlift calculator, competition targets and stance coverage |
-| `GET /LiftStats/SpecificPercentile` | Individual lift calculation |
-| `GET /LiftStats/GlobalPercentile` | Wilks or DOTS calculation |
+| `POST /LiftStats/SpecificPercentile` | Individual lift calculation, with GET support for saved links |
+| `POST /LiftStats/GlobalPercentile` | Wilks or DOTS calculation, with GET support for saved links |
 | `GET/POST /grip-strength` | Bilateral grip bands and tables |
 | `GET/POST /push-up-pull-up-calculator` | Marine Corps event options by age and scoring table |
 | `GET/POST /push-up-pull-up-calculator/recruits` | Continuous push-ups and vertical pull-ups in young Norwegian recruits |

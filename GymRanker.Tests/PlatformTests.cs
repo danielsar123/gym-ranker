@@ -28,17 +28,24 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         internal Site(string referenceRoot)
         {
             _snapshot.WriteManifest(_snapshot.CreateManifest());
-            var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory });
+            // The fixture runs on HTTP loopback. Test the production policy separately.
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                ContentRootPath = AppContext.BaseDirectory,
+                EnvironmentName = "Development"
+            });
             builder.Logging.ClearProviders();
             builder.WebHost.ConfigureKestrel(server => server.Listen(IPAddress.Loopback, 0));
             builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
             builder.Services.AddControllersWithViews().AddApplicationPart(typeof(GripController).Assembly);
+            builder.Services.AddCalculatorSecurity(builder.Environment);
             builder.Services.AddSingleton(_snapshot.CreateReader());
             builder.Services.AddScoped<LiftAnalysisService>();
             builder.Services.AddSingleton<LiftStandards>();
             builder.Services.AddHealthChecks();
             builder.Services.AddFitnessReferences(referenceRoot);
             _app = builder.Build();
+            _app.UseCalculatorSecurity();
             _app.UseCanonicalPublicPaths();
             _app.MapHealthChecks("/health");
             _app.MapControllerRoute("default", "{controller=LiftStats}/{action=Create}/{id?}");
@@ -93,7 +100,12 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     [InlineData("/privacy")]
     public async Task PublicPagesExposeNavigationAndCanonicalMetadata(string path)
     {
-        var html = await site.Client.GetStringAsync(path, TestContext.Current.CancellationToken);
+        using var response = await site.Client.GetAsync(path, TestContext.Current.CancellationToken);
+        response.EnsureSuccessStatusCode();
+        AssertSecurityHeaders(response);
+        var html = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        Assert.DoesNotMatch(@"(?i)<style\b|\sstyle\s*=|\son(?:click|load|error)\s*=", html);
+        if (path == "/privacy") Assert.Contains("free, noncommercial personal project", html);
         var nav = Regex.Match(html, @"(?s)<nav\b.*?</nav>").Value;
         foreach (var href in new[] { "/", Grip, Reps, Military, "/methodology" })
             Assert.Contains($"href=\"{href}\"", nav);
@@ -104,6 +116,15 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         Assert.Contains($"rel=\"canonical\" href=\"{url}\"", html);
         Assert.Contains($"property=\"og:url\" content=\"{url}\"", html);
         if (path is "/methodology" or "/privacy") return;
+
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        var forms = Regex.Matches(html, @"(?s)<form\b.*?</form>");
+        Assert.NotEmpty(forms);
+        foreach (Match form in forms)
+        {
+            Assert.Contains("method=\"post\"", form.Value);
+            Assert.Single(Regex.Matches(form.Value, $"name=\"{TokenName}\""));
+        }
 
         var script = StructuredData(html);
         Assert.True(script.Success);
@@ -149,10 +170,18 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     [InlineData(Reps, "Group=M&Age=21&Push=87&Pull=15", "73 / 100 points", "Age=22")]
     [InlineData(Recruits, "Group=F&Pull=0", "Matches both", "Pull=-1")]
     [InlineData(Military, "Table=M&Stats[run24]=12:00&Stats[pushNZ]=15", "1 of 5 tests fully met", "Stats[run24]=12:60")]
-    public async Task FormRequiresTokenAndProtectsResultsAndErrors(string path, string inputs, string result, string badField)
+    [InlineData("/LiftStats/GlobalPercentile", "Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300", "<strong>75<sup>th</sup></strong> percentile", "GlobalValue=bad", "/")]
+    [InlineData("/LiftStats/SpecificPercentile", "Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All", "125 kg", "LiftValue=-1", "/")]
+    [InlineData("/LiftStats/SpecificPercentile", "Sex=M&Age=32&Bodyweight=85&Unit=kg&Lift=Bench&LiftValue=150&Tested=Tested&Equipment=Raw", "<strong>50<sup>th</sup></strong> percentile", "LiftValue=bad", "/bench-press-percentile-calculator")]
+    public async Task FormRequiresTokenAndProtectsResultsAndErrors(string path, string inputs, string result, string badField, string? source = null)
     {
         var cancellation = TestContext.Current.CancellationToken;
-        var html = await site.Client.GetStringAsync(path, cancellation);
+        var html = await site.Client.GetStringAsync(source ?? path, cancellation);
+        if (source != null)
+        {
+            html = Assert.Single(Regex.Matches(html, @"(?s)<form\b.*?</form>"),
+                match => match.Value.Contains($"action=\"{path}\"")).Value;
+        }
         var token = Regex.Match(html, """<input\b[^>]*name="__RequestVerificationToken"[^>]*value="([^"]+)"[^>]*>""");
         Assert.True(token.Success);
 
@@ -163,6 +192,8 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         var recover = await missingToken.Content.ReadAsStringAsync(cancellation);
         AssertPrivate(recover);
         Assert.Contains("Reopen calculator", recover);
+        if (source != null)
+            Assert.Contains(path.EndsWith("GlobalPercentile") ? "href=\"/#score-form\"" : "href=\"/#lift-form\"", recover);
         Assert.DoesNotContain(result, recover);
 
         form[TokenName] = token.Groups[1].Value;
@@ -179,6 +210,9 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         {
             using var response = await site.Client.PostAsync(path, new FormUrlEncodedContent(form), cancellation);
             response.EnsureSuccessStatusCode();
+            AssertSecurityHeaders(response);
+            Assert.Equal("noindex, follow", Assert.Single(response.Headers.GetValues("X-Robots-Tag")));
+            Assert.Equal(string.Empty, response.RequestMessage!.RequestUri!.Query);
             Assert.True(response.Headers.CacheControl?.NoStore);
             var page = await response.Content.ReadAsStringAsync(cancellation);
             AssertPrivate(page);
@@ -187,7 +221,25 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     }
 
     [Theory]
-    [InlineData("GlobalPercentile?Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300", "75th percentile")]
+    [InlineData("/LiftStats/GlobalPercentile", "Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300")]
+    [InlineData("/LiftStats/SpecificPercentile", "Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All")]
+    public async Task LiftPostsIgnoreMeasurementsInTheQueryString(string path, string inputs)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        var home = await site.Client.GetStringAsync("/", cancellation);
+        var token = Regex.Match(home, """name="__RequestVerificationToken"[^>]*value="([^"]+)"[^>]*>""");
+        Assert.True(token.Success);
+        var fields = new Dictionary<string, string> { [TokenName] = token.Groups[1].Value };
+        using var response = await site.Client.PostAsync($"{path}?{inputs}", new FormUrlEncodedContent(fields), cancellation);
+        response.EnsureSuccessStatusCode();
+        var html = await response.Content.ReadAsStringAsync(cancellation);
+        AssertPrivate(html);
+        Assert.Contains("field-validation-error", html);
+        Assert.DoesNotContain("id=\"ecdf-data\"", html);
+    }
+
+    [Theory]
+    [InlineData("GlobalPercentile?Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300", "<strong>75<sup>th</sup></strong> percentile")]
     [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All", "125 kg")]
     [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=90&Unit=kg&Lift=Squat&LiftValue=150&Tested=Tested&Equipment=All", "Not enough results")]
     [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=-1&Tested=Tested&Equipment=All", "field-validation-error")]
@@ -215,6 +267,18 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         Assert.DoesNotContain("rel=\"canonical\"", html);
         Assert.False(StructuredData(html).Success);
         Assert.DoesNotContain("og:url", html);
+    }
+
+    internal static void AssertSecurityHeaders(HttpResponseMessage response)
+    {
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        var csp = Assert.Single(response.Headers.GetValues("Content-Security-Policy"));
+        foreach (var directive in new[] { "default-src 'self'", "script-src 'self'", "style-src 'self'",
+            "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'", "base-uri 'none'" })
+            Assert.Contains(directive, csp);
+        Assert.DoesNotContain("unsafe-", csp);
     }
 
     // Razor can encode the plus sign in the media type as an HTML character reference.

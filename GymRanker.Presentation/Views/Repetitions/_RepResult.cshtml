@@ -32,7 +32,9 @@
                 if (scale.Points(count) is int points)
                 {
                     <strong>@points / @scale.Cap points</strong>
-                    <div class="point-bar" aria-hidden="true"><span style="width: @(points)%"></span></div>
+                    <svg class="point-bar" aria-hidden="true" focusable="false">
+                        <rect width="@(points)%" height="100%" rx="4" />
+                    </svg>
                     @if (scale.FirstAbove(points) is int next)
                     {
                         <p>@Reps(next - count) more for @scale.Points(next) points at @Reps(next).</p>

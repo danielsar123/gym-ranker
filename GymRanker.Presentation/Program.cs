@@ -10,6 +10,7 @@ builder.Logging.AddDebug();
 
 // MVC
 builder.Services.AddControllersWithViews();
+builder.Services.AddCalculatorSecurity(builder.Environment);
 
 // Precomputed config
 var pre = builder.Configuration.GetSection("Precomputed");
@@ -33,17 +34,7 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-// Error handling
-if (app.Environment.IsDevelopment())
-{
-    app.UseDeveloperExceptionPage();
-}
-else
-{
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
-}
-
+app.UseCalculatorSecurity();
 app.UseHttpsRedirection();
 app.UseCanonicalPublicPaths();
 app.UseStaticFiles();

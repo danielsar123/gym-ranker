@@ -17,9 +17,10 @@ public static class ReferenceServices
         services.Configure<MvcOptions>(options => options.Filters.Add(new ReferenceErrorFilter()));
     }
 
-    private static T Load<T>(Func<T> create)
+    // Wrap only reference reads. Unrelated application failures must reach the 500 handler.
+    internal static T Load<T>(Func<T> read)
     {
-        try { return create(); }
+        try { return read(); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or InvalidDataException or JsonException)
         {
             throw new ReferenceLoadException(typeof(T).Name, error);
