@@ -4,7 +4,7 @@
     Layout = "~/Views/Shared/_RankLayout.cshtml";
     ViewData["Title"] = "Strength Percentile Methodology & Fitness Standards | RankMyLift";
     ViewData["Description"] = "How RankMyLift calculates powerlifting percentiles and target weights, combines grip readings and compares exercise results with research and military standards.";
-    ViewData["CanonicalUrl"] = "https://rankmylift.com/methodology";
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + CalculatorConstants.MethodologyPath;
     ViewData["Methodology"] = true;
 
     var dataset = Model;
@@ -105,7 +105,7 @@
             <h2 id="groups-heading">How we choose your comparison group</h2>
             <p>Individual lift percentiles account for your age group, sex category, measured bodyweight band, drug-tested category and equipment. Wilks and DOTS compare results within the same age and sex group across bodyweight bands, testing categories and equipment.</p>
             <h3>Age groups</h3>
-            <p>We use the age on the competition date and round approximate ages down to the lower whole year. Comparison groups are 5–13, 14–18, 19–23, 24–29, 30–34, 35–39, 40–44, 45–49, 50–54, 55–59, 60–64, 65–69, 70–74, 75–79 and 80+. The youngest group includes retained ages up to 13, and the calculator accepts input ages from 8 to 100.</p>
+            <p>We use the age on the competition date and round approximate ages down to the lower whole year. Comparison groups are 5–13, 14–18, 19–23, 24–29, 30–34, 35–39, 40–44, 45–49, 50–54, 55–59, 60–64, 65–69, 70–74, 75–79 and 80+. The youngest group includes retained ages up to 13, and the calculator accepts input ages from @CalculatorConstants.MinAge to @(CalculatorConstants.MaxAge).</p>
             <h3>Bodyweight bands</h3>
             <p>Measured competition bodyweight and your entered bodyweight are grouped using the same standardized boundaries. Each upper limit is inclusive. This aligns comparisons across different federations and historical competition weight classes.</p>
             <table class="methodology-table weight-table">
@@ -154,13 +154,13 @@
         <section aria-labelledby="targets-heading">
             <h2 id="targets-heading">How we find your target weight</h2>
             <p>See targets by weight class for the <a href="@Url.RouteUrl("BenchPercentile")#standards">bench press</a>, <a href="@Url.RouteUrl("SquatPercentile")#standards">squat</a> and <a href="@Url.RouteUrl("DeadliftPercentile")#standards">deadlift</a>. Each table shows raw, tested competition results for ages 30–34. The calculator lets you choose your own comparison group.</p>
-            <p>We find the lightest recorded lift in your group that reaches your chosen percentile, then round up to a multiple of 2.5 kg or 5 lb. In the example above, the 75th percentile starts at 150 kg. That’s just over 330 lb, so the target is 150 kg or 335 lb.</p>
+            <p>We find the lightest recorded lift in your group that reaches your chosen percentile, then round up to a multiple of @CalculatorConstants.TargetStepKg.ToString(CultureInfo.InvariantCulture) kg or @CalculatorConstants.TargetStepLb lb. In the example above, the 75th percentile starts at 150 kg. That’s just over 330 lb, so the target is 150 kg or 335 lb.</p>
             <p>The chart shows the percentile at the rounded weight. We use your unrounded percentile to check whether you’ve already reached your goal.</p>
         </section>
 
         <section aria-labelledby="limitations-heading">
             <h2 id="limitations-heading">Sample size and limitations</h2>
-            <p>For each powerlifting percentile we display the number of eligible competition results in your selected comparison group. At least 30 eligible results are required to display a percentile. Group size, repeat participation and the distribution of observed values affect how precisely a percentile distinguishes different performances.</p>
+            <p>For each powerlifting percentile we display the number of eligible competition results in your selected comparison group. At least @CalculatorConstants.MinimumSampleCount eligible results are required to display a percentile. Group size, repeat participation and the distribution of observed values affect how precisely a percentile distinguishes different performances.</p>
             <p>The dataset represents powerlifting competition results. Differences in competition rules, missing information, historical coverage and selection into competitive powerlifting influence the recorded distribution. A gym lift may be performed under different conditions from a competition lift.</p>
         </section>
 
@@ -172,7 +172,7 @@
         <section id="benchmarks" aria-labelledby="benchmark-heading">
             <h2 id="benchmark-heading">Other fitness comparisons</h2>
             <h3>One-rep max</h3>
-            <p>The <a href="@Url.RouteUrl("RepMax")">one-rep max calculator</a> uses the Brzycki equation for sets of 1 to 10 reps. It estimates the weight for a single and other rep counts for the same exercise. The calculation uses only your set. We keep these estimates separate from competition records and percentile ranks.</p>
+            <p>The <a href="@Url.RouteUrl("RepMax")">one-rep max calculator</a> uses the Brzycki equation for sets of @CalculatorConstants.MinSetReps to @CalculatorConstants.MaxSetReps reps. It estimates the weight for a single and other rep counts for the same exercise. The calculation uses only your set. We keep these estimates separate from competition records and percentile ranks.</p>
             <h3>Grip strength</h3>
             <p>The <a href="@Url.RouteUrl("Grip")#reference">grip strength tables</a> use survey weights to estimate the 25th, 50th and 75th percentiles of combined hand strength. A band shows how the sum of your best readings compares with U.S. adults aged 20 or older in 2011–2014.</p>
             <h3>Push-ups and pull-ups</h3>

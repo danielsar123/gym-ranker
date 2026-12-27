@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using GymRanker.BLL.Models.Military;
+using static GymRanker.BLL.CalculatorConstants;
 
 namespace GymCalculator.BLL.Services;
 
@@ -40,8 +41,7 @@ public sealed class MilitaryComparison
 
     public MilitaryComparison(string root)
     {
-        const string file = "military-v1.json";
-        Reference = new ReferenceDataset(root, "Military", file).Read<MilitarySnapshot>(file);
+        Reference = new ReferenceDataset(root, "Military", MilitaryFile).Read<MilitarySnapshot>(MilitaryFile);
         if (Reference.Version != "military-v1" || Reference.ReviewedUtc == default ||
             Reference.Movements.Length != 13 || Reference.Tests.Length != 5)
             throw new InvalidDataException("Unsupported military reference.");
@@ -85,7 +85,7 @@ public sealed class MilitaryComparison
         "pull" or "pushUS" or "pushNZ" or "pushES" => item.Unit == "reps",
         "agility" => item.Unit == "seconds",
         "throw" => item.Unit == "m",
-        "thigh" => item.Unit == "kg",
+        "thigh" => item.Unit == Kilograms,
         _ => false
     };
 
@@ -93,9 +93,9 @@ public sealed class MilitaryComparison
     private static bool ValidLimit(string unit, decimal value) => value > 0 && unit switch
     {
         "time" or "hold" => value <= 5999 && value == decimal.Truncate(value),
-        "reps" => value <= 999 && value == decimal.Truncate(value),
+        "reps" => value <= MaxEventReps && value == decimal.Truncate(value),
         "seconds" => value <= 999.9m && value == decimal.Round(value, 1),
-        "m" or "kg" => value <= 999.99m && value == decimal.Round(value, 2),
+        "m" or Kilograms => value <= MaxMilitaryMeasurement && value == decimal.Round(value, 2),
         _ => false
     };
 
@@ -103,7 +103,7 @@ public sealed class MilitaryComparison
     {
         value = 0;
         raw = raw.Trim();
-        if (raw.Length > 8) return false;
+        if (raw.Length > MilitaryInputLength) return false;
         if (movement.Unit is "time" or "hold")
         {
             if (!Regex.IsMatch(raw, @"^[0-9]{1,2}:[0-5][0-9]$")) return false;
@@ -114,16 +114,18 @@ public sealed class MilitaryComparison
 
         if (movement.Unit == "reps")
             return Regex.IsMatch(raw, @"^[0-9]{1,3}$") &&
-                decimal.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+                decimal.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out value) &&
+                value is >= MinEventReps and <= MaxEventReps;
 
         if (!Regex.IsMatch(raw, @"^[0-9]{1,3}([.,][0-9]{1,2})?$")) return false;
         value = decimal.Parse(raw.Replace(',', '.'), CultureInfo.InvariantCulture);
+        if (value > MaxMilitaryMeasurement) return false;
         if (movement.Unit == "seconds")
         {
-            value = decimal.Truncate(value * 10) / 10;
-            return value > 0;
+            value = decimal.Truncate(value / MinMilitarySeconds) * MinMilitarySeconds;
+            return value >= MinMilitarySeconds;
         }
-        return movement.Unit is "m" or "kg";
+        return movement.Unit is "m" or Kilograms;
     }
 
     public TestResult[] Compare(string table, IReadOnlyDictionary<string, decimal> inputs)

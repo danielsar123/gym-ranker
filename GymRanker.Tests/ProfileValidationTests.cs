@@ -40,6 +40,30 @@ public sealed class ProfileValidationTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Profiles_Reject_Fractional_Values_Outside_The_Advertised_Ranges(bool aboveMaximum)
+    {
+        var specific = new SpecificProfileDto
+        {
+            Sex = "M",
+            Age = aboveMaximum ? 101 : 7,
+            Bodyweight = aboveMaximum ? 700.01m : 29.99m,
+            LiftValue = aboveMaximum ? 1200.01m : 19.99m
+        };
+        var global = new GlobalProfileDto { Sex = "F", Age = 30, GlobalValue = aboveMaximum ? 900.01m : 39.99m };
+        var errors = new List<ValidationResult>();
+
+        Assert.False(Validator.TryValidateObject(specific, new ValidationContext(specific), errors, validateAllProperties: true));
+        Assert.False(Validator.TryValidateObject(global, new ValidationContext(global), errors, validateAllProperties: true));
+        var messages = errors.ToDictionary(error => error.MemberNames.Single(), error => error.ErrorMessage);
+        Assert.Equal("Please enter an age between 8 and 100.", messages[nameof(specific.Age)]);
+        Assert.Equal("Please enter a bodyweight between 30 and 700.", messages[nameof(specific.Bodyweight)]);
+        Assert.Equal("Please enter a lift between 20 and 1200.", messages[nameof(specific.LiftValue)]);
+        Assert.Equal("Please enter a score between 40 and 900.", messages[nameof(global.GlobalValue)]);
+    }
+
+    [Theory]
     [InlineData(8, 30, 20, 40, "kg")]
     [InlineData(100, 700, 1200, 900, "lb")]
     public void Profiles_Accept_The_Supported_Input_Boundaries(int age, int bodyweight, int liftValue, int score, string unit)

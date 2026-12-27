@@ -1,4 +1,5 @@
 ﻿using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.BLL.Utils;
 using GymRanker.Presentation;
 using GymRanker.Presentation.Controllers;
@@ -28,20 +29,20 @@ namespace GymCalculator.Presentation.Controllers
             return View(new PercentileFormViewModel
             {
                 Mode = "Global",
-                Unit = "kg",
+                Unit = CalculatorConstants.Kilograms,
                 Tested = "Tested",
                 Equipment = "All",
                 GlobalMetric = "Wilks"
             });
         }
 
-        [AcceptVerbs("GET", "HEAD", Route = "/bench-press-percentile-calculator", Name = "BenchPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.BenchPath, Name = "BenchPercentile")]
         public IActionResult BenchPress([FromServices] LiftStandards standards) => Guide(LiftGuide.Bench, standards);
 
-        [AcceptVerbs("GET", "HEAD", Route = "/squat-percentile-calculator", Name = "SquatPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.SquatPath, Name = "SquatPercentile")]
         public IActionResult Squat([FromServices] LiftStandards standards) => Guide(LiftGuide.Squat, standards);
 
-        [AcceptVerbs("GET", "HEAD", Route = "/deadlift-percentile-calculator", Name = "DeadliftPercentile")]
+        [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.DeadliftPath, Name = "DeadliftPercentile")]
         public IActionResult Deadlift([FromServices] LiftStandards standards) => Guide(LiftGuide.Deadlift, standards);
 
         private IActionResult Guide(LiftGuide lift, LiftStandards standards)
@@ -118,11 +119,11 @@ namespace GymCalculator.Presentation.Controllers
             }
 
             var ageClass = AgeClassHelper.ToAgeClass(dto.Age!.Value);
-            var unitsPerKg = dto.Unit == "lb" ? WeightClassHelper.LbPerKg : 1m;
+            var unitsPerKg = CalculatorConstants.UnitsPerKg(dto.Unit);
             var bwKg = dto.Bodyweight!.Value / unitsPerKg;
             var liftKg = dto.LiftValue!.Value / unitsPerKg;
 
-            var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex, "kg");
+            var weightClass = WeightClassHelper.Bucket(bwKg, dto.Sex);
             var weightClassLabel = WeightClassHelper.RangeLabel(bwKg, dto.Sex, dto.Unit);
 
             var result = ReferenceServices.Load(() => _service.ComputeLift(
@@ -166,7 +167,7 @@ namespace GymCalculator.Presentation.Controllers
             Age = dto.Age,
             GlobalMetric = dto.GlobalMetric,
             GlobalValue = dto.GlobalValue,
-            Unit = "kg",          // Preserved defaults for hidden section
+            Unit = CalculatorConstants.Kilograms,          // Preserved defaults for hidden section
             Tested = "Tested",
             Equipment = "All"
         };

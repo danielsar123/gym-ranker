@@ -9,7 +9,7 @@
     {
         ViewData["Title"] = "Strength Percentile Calculator for Powerlifting | RankMyLift";
         ViewData["Description"] = "Find your bench press, squat or deadlift percentile by age, sex and weight class. Compare your Wilks or DOTS score with real powerlifting meet results.";
-        ViewData["CanonicalUrl"] = "https://rankmylift.com/";
+        ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + "/";
         ViewData["HomePage"] = true;
     }
     else
@@ -86,7 +86,8 @@
                         <label for="score-age">Age</label>
                         <div class="with-unit">
                             <input asp-for="Age" id="score-age" type="number" inputmode="numeric" required
-                                   min="8" max="100" step="1" placeholder="e.g. 24" aria-describedby="score-age-error" />
+                                   min="@CalculatorConstants.MinAge" max="@CalculatorConstants.MaxAge" step="1"
+                                   placeholder="e.g. 24" aria-describedby="score-age-error" />
                             <span>years</span>
                         </div>
                         <span asp-validation-for="Age" id="score-age-error"></span>
@@ -103,7 +104,8 @@
                         <label for="GlobalValue">Your score</label>
                         <div class="with-unit">
                             <input asp-for="GlobalValue" type="number" inputmode="decimal" required
-                                   min="40" max="900" step="any" placeholder="e.g. 350" aria-describedby="score-error score-hint" />
+                                   min="@CalculatorConstants.MinScore" max="@CalculatorConstants.MaxScore" step="any"
+                                   placeholder="e.g. 350" aria-describedby="score-error score-hint" />
                             <span>pts</span>
                         </div>
                         <span asp-validation-for="GlobalValue" id="score-error"></span>

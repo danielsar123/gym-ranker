@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using GymRanker.BLL;
 
 namespace GymCalculator.BLL.Services;
 
@@ -24,7 +25,7 @@ internal sealed class ReferenceDataset
     internal ReferenceDataset(string root, string dataset, params string[] files)
     {
         _directory = Path.Combine(root, dataset);
-        _manifest = Parse<Manifest>(File.ReadAllBytes(Path.Combine(_directory, "dataset-manifest.json")));
+        _manifest = Parse<Manifest>(File.ReadAllBytes(Path.Combine(_directory, CalculatorConstants.ManifestFileName)));
         if (_manifest.SchemaVersion != 1 || _manifest.Dataset != dataset ||
             _manifest.ArtifactSha256.Count != files.Length ||
             files.Any(file => !_manifest.ArtifactSha256.ContainsKey(file)))

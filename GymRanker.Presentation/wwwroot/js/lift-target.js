@@ -7,6 +7,7 @@
     const presets = panel.querySelectorAll("button");
     const rounding = document.getElementById("target-rounding");
     const unit = panel.dataset.unit;
+    const minimumGap = Number(panel.dataset.minimumGap);
     const format = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 
     function ordinal(n) {
@@ -25,7 +26,7 @@
         }
 
         document.getElementById("target-weight").textContent = format.format(target.weight) + " " + unit;
-        const gap = target.increase < 0.01 ? "Less than 0.01" : format.format(target.increase);
+        const gap = target.increase < minimumGap ? "Less than " + panel.dataset.minimumGap : format.format(target.increase);
         document.getElementById("target-gap").textContent = target.increase === 0
             ? "You’ve already reached this goal."
             : `${gap} ${unit} more than your lift.`;

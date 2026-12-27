@@ -8,7 +8,7 @@
         : ViewData.ModelState.IsValid ? "Grip Strength Percentile Calculator by Age and Sex | RankMyLift" : "Check your grip readings | RankMyLift";
     ViewData["Description"] = "Add the best reading from each hand. Compare your combined grip in kg or lb with U.S. NHANES percentile bands for adults aged 20 and older.";
     ViewData["ApplicationName"] = "Grip Strength Calculator";
-    ViewData["CanonicalUrl"] = "https://rankmylift.com/grip-strength";
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + CalculatorConstants.GripPath;
     string Age(int lower) => lower == 70 ? "70+" : $"{lower}–{lower + 9}";
     string[] bands = ["Below the 25th percentile", "25th to below the 50th percentile", "50th to below the 75th percentile", "At or above the 75th percentile"];
 }
@@ -57,8 +57,8 @@
                     <h2 id="grip-form">@(Model.Result is null ? "Compare your grip" : "Try another reading")</h2>
                     <fieldset class="units switch">
                         <legend class="visually-hidden">Unit for both readings</legend>
-                        <label><input asp-for="Unit" type="radio" value="kg" id="kg" required /><span>kg</span></label>
-                        <label><input asp-for="Unit" type="radio" value="lb" id="lb" required /><span>lb</span></label>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Kilograms" id="kg" required /><span>kg</span></label>
+                        <label><input asp-for="Unit" type="radio" value="@CalculatorConstants.Pounds" id="lb" required /><span>lb</span></label>
                     </fieldset>
                 </div>
                 <span asp-validation-for="Unit"></span>
@@ -86,12 +86,12 @@
                     </div>
                     <div>
                         <label asp-for="Left">Best left hand</label>
-                        <input asp-for="Left" type="number" min="0.1" max="999" step="any" inputmode="decimal" required placeholder="e.g. 32" aria-describedby="left-error" />
+                        <input asp-for="Left" type="number" min="@CalculatorConstants.MinGrip" max="@CalculatorConstants.MaxGrip" step="any" inputmode="decimal" required placeholder="e.g. 32" aria-describedby="left-error" />
                         <span asp-validation-for="Left" id="left-error"></span>
                     </div>
                     <div>
                         <label asp-for="Right">Best right hand</label>
-                        <input asp-for="Right" type="number" min="0.1" max="999" step="any" inputmode="decimal" required placeholder="e.g. 35" aria-describedby="right-error" />
+                        <input asp-for="Right" type="number" min="@CalculatorConstants.MinGrip" max="@CalculatorConstants.MaxGrip" step="any" inputmode="decimal" required placeholder="e.g. 35" aria-describedby="right-error" />
                         <span asp-validation-for="Right" id="right-error"></span>
                     </div>
                 </div>

@@ -311,6 +311,22 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         }
     }
 
+    [Theory]
+    [InlineData("GlobalPercentile?Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300", 1, 0)]
+    [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All", 1, 2.5)]
+    [InlineData("SpecificPercentile?Sex=M&Age=25&Bodyweight=176&Unit=lb&Lift=Bench&LiftValue=220&Tested=Tested&Equipment=All", 2.20462, 5)]
+    public async Task ChartReceivesConversionAndTargetStepForTheSelectedUnit(string query, double units, double step)
+    {
+        var html = await site.Client.GetStringAsync("/LiftStats/" + query, TestContext.Current.CancellationToken);
+        var config = Regex.Match(html, """(?s)<script id="ecdf-data"[^>]*>(.*?)</script>""");
+        Assert.True(config.Success);
+        using var data = JsonDocument.Parse(config.Groups[1].Value);
+        Assert.Equal(units, data.RootElement.GetProperty("unitsPerKg").GetDouble());
+        Assert.Equal(step, data.RootElement.GetProperty("targetStep").GetDouble());
+        Assert.Equal(100, data.RootElement.GetProperty("maxPercentile").GetInt32());
+        if (step > 0) Assert.Contains("data-minimum-gap=\"0.01\"", html);
+    }
+
     private static void AssertPrivate(string html)
     {
         Assert.Contains("noindex, follow", html);

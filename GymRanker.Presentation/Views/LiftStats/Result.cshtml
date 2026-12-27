@@ -1,6 +1,5 @@
 @using System.Text.Json
 @using System.Globalization
-@using GymRanker.BLL.Utils
 @model GymRanker.Presentation.Models.PercentileResultViewModel
 @{
     Layout = "~/Views/Shared/_RankLayout.cshtml";
@@ -21,7 +20,8 @@
         ? "See your strength percentile, your comparison group and the number of competition results used to calculate your ranking."
         : "There are too few competition results in this group to calculate a reliable percentile.";
     var sex = Model.Sex switch { "M" => "Male", "F" => "Female", _ => Model.Sex };
-    var value = Model.XUnit == "lb" ? Model.UserX * (double)WeightClassHelper.LbPerKg : Model.UserX;
+    var unitsPerKg = CalculatorConstants.UnitsPerKg(Model.XUnit);
+    var value = Model.UserX * (double)unitsPerKg;
     var formatted = value?.ToString("0.##", CultureInfo.InvariantCulture);
     var unit = isLift ? Model.XUnit : "pts";
     var pct = Model.HeadlinePercentile;
@@ -106,7 +106,9 @@
             values = Model.SeriesValues ?? Array.Empty<double>(),
             pcts = Model.SeriesPcts ?? Array.Empty<double>(),
             userX = Model.UserX,
-            lbPerKg = WeightClassHelper.LbPerKg,
+            unitsPerKg,
+            targetStep = Model.LiftTargets is null ? 0m : CalculatorConstants.TargetStep(Model.XUnit),
+            maxPercentile = CalculatorConstants.MaxPercentile,
             xUnit = Model.XUnit ?? ""
         });
         <script id="ecdf-data" type="application/json">@Html.Raw(config)</script>

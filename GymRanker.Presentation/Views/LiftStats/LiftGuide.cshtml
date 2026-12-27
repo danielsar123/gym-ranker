@@ -8,12 +8,12 @@
     var toolName = $"{name} Percentile Calculator";
     ViewData["Title"] = $"{toolName} by Age & Bodyweight | RankMyLift";
     ViewData["Description"] = lift.Description;
-    ViewData["CanonicalUrl"] = "https://rankmylift.com" + Url.RouteUrl(lift.Route);
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + Url.RouteUrl(lift.Route);
     ViewData["ApplicationName"] = toolName;
     ViewData["Breadcrumb"] = lift.Name;
     var form = new PercentileFormViewModel
     {
-        Mode = "Specific", Unit = "kg", Lift = lift.Key, FixedLiftLabel = lift.Name,
+        Mode = "Specific", Unit = CalculatorConstants.Kilograms, Lift = lift.Key, FixedLiftLabel = lift.Name,
         Equipment = "Raw", Tested = "Tested"
     };
 }
@@ -67,7 +67,7 @@
                 </table>
             }
         </div>
-        <p class="source-line">Bodyweight classes include the upper limit. The lower limit is excluded. Targets round up independently to 2.5 kg or 5 lb, so the two loads can differ slightly. Groups with fewer than 30 results are omitted.</p>
+        <p class="source-line">Bodyweight classes include the upper limit. The lower limit is excluded. Targets round up independently to @CalculatorConstants.TargetStepKg.ToString(CultureInfo.InvariantCulture) kg or @CalculatorConstants.TargetStepLb lb, so the two loads can differ slightly. Groups with fewer than @CalculatorConstants.MinimumSampleCount results are omitted.</p>
     }
     else
     {

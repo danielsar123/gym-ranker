@@ -1,4 +1,5 @@
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,18 +8,18 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class RepetitionsController(RepetitionBenchmarks benchmarks) : Controller
 {
-    [AcceptVerbs("GET", "HEAD", Route = "/push-up-pull-up-calculator", Name = "Repetitions")]
+    [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.RepetitionsPath, Name = "Repetitions")]
     public IActionResult Index() => View(new RepetitionForm());
 
-    [AcceptVerbs("GET", "HEAD", Route = "/push-up-pull-up-calculator/recruits", Name = "Recruits")]
+    [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.RecruitsPath, Name = "Recruits")]
     public IActionResult Recruits() => View("Index", new RepetitionForm { Study = true });
 
-    [HttpPost("/push-up-pull-up-calculator")]
+    [HttpPost(CalculatorConstants.RepetitionsPath)]
     [ValidateAntiForgeryToken]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Score([FromForm] RepetitionForm form) => Compare(form, false);
 
-    [HttpPost("/push-up-pull-up-calculator/recruits")]
+    [HttpPost(CalculatorConstants.RecruitsPath)]
     [ValidateAntiForgeryToken]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Benchmark([FromForm] RepetitionForm form) => Compare(form, true);

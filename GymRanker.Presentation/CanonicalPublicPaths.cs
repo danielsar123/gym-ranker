@@ -1,3 +1,5 @@
+using GymRanker.BLL;
+
 namespace GymRanker.Presentation;
 
 public static class CanonicalPublicPaths
@@ -6,16 +8,16 @@ public static class CanonicalPublicPaths
     // original routing, validation, caching and indexing rules.
     private static readonly HashSet<string> Pages = new(StringComparer.OrdinalIgnoreCase)
     {
-        "/bench-press-percentile-calculator",
-        "/squat-percentile-calculator",
-        "/deadlift-percentile-calculator",
-        "/one-rep-max-calculator",
-        "/grip-strength",
-        "/military-fitness-calculator",
-        "/push-up-pull-up-calculator",
-        "/push-up-pull-up-calculator/recruits",
-        "/methodology",
-        "/privacy"
+        CalculatorConstants.BenchPath,
+        CalculatorConstants.SquatPath,
+        CalculatorConstants.DeadliftPath,
+        CalculatorConstants.RepMaxPath,
+        CalculatorConstants.GripPath,
+        CalculatorConstants.MilitaryPath,
+        CalculatorConstants.RepetitionsPath,
+        CalculatorConstants.RecruitsPath,
+        CalculatorConstants.MethodologyPath,
+        CalculatorConstants.PrivacyPath
     };
 
     public static IApplicationBuilder UseCanonicalPublicPaths(this IApplicationBuilder app) =>
@@ -23,13 +25,13 @@ public static class CanonicalPublicPaths
         {
             var request = context.Request;
             var path = request.Path.Value?.TrimEnd('/') ?? "";
-            if (path.Equals("/health", StringComparison.OrdinalIgnoreCase))
+            if (path.Equals(CalculatorConstants.HealthPath, StringComparison.OrdinalIgnoreCase))
                 context.Response.Headers["X-Robots-Tag"] = "noindex";
 
             if (!HttpMethods.IsGet(request.Method) && !HttpMethods.IsHead(request.Method))
                 return next(context);
 
-            var useApex = request.Host.Host.Equals("www.rankmylift.com", StringComparison.OrdinalIgnoreCase);
+            var useApex = request.Host.Host.Equals(CalculatorConstants.WwwHost, StringComparison.OrdinalIgnoreCase);
             string? target;
             if (path.Length == 0
                 || path.Equals("/LiftStats", StringComparison.OrdinalIgnoreCase)
@@ -49,7 +51,7 @@ public static class CanonicalPublicPaths
 
             var destination = request.PathBase.Add(new PathString(target)).ToUriComponent();
             if (useApex)
-                destination = "https://rankmylift.com" + destination;
+                destination = CalculatorConstants.SiteOrigin + destination;
             context.Response.Redirect(destination + request.QueryString.ToUriComponent(), permanent: true, preserveMethod: true);
             return Task.CompletedTask;
         });

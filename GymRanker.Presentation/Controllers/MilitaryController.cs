@@ -1,16 +1,17 @@
 using GymCalculator.BLL.Services;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
+using static GymRanker.BLL.CalculatorConstants;
 
 namespace GymRanker.Presentation.Controllers;
 
 [ExpiredForm]
 public class MilitaryController(MilitaryComparison military) : Controller
 {
-    [AcceptVerbs("GET", "HEAD", Route = "/military-fitness-calculator", Name = "Military")]
+    [AcceptVerbs("GET", "HEAD", Route = MilitaryPath, Name = "Military")]
     public IActionResult Index() => View(new MilitaryForm { Table = "M" });
 
-    [HttpPost("/military-fitness-calculator")]
+    [HttpPost(MilitaryPath)]
     [ValidateAntiForgeryToken]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Compare([FromForm] MilitaryForm form, [FromForm] bool example = false)
@@ -43,9 +44,9 @@ public class MilitaryController(MilitaryComparison military) : Controller
                 {
                     "time" => "Use m:ss or mm:ss above zero.",
                     "hold" => "Use m:ss or mm:ss.",
-                    "reps" => "Enter 0 to 999 whole reps.",
-                    "seconds" => "Enter seconds from 0.1 to 999.99.",
-                    _ => "Enter 0 to 999.99."
+                    "reps" => $"Enter {MinEventReps} to {MaxEventReps} whole reps.",
+                    "seconds" => FormattableString.Invariant($"Enter seconds from {MinMilitarySeconds} to {MaxMilitaryMeasurement}."),
+                    _ => FormattableString.Invariant($"Enter 0 to {MaxMilitaryMeasurement}.")
                 });
         }
         if (ModelState.IsValid && values.Count == 0)

@@ -6,8 +6,8 @@
         <p class="mode-note">Compare within your weight class.</p>
         <fieldset class="units switch">
             <legend class="visually-hidden">Weight unit</legend>
-            <label><input type="radio" asp-for="Unit" id="unit-kg" value="kg" required /><span>kg</span></label>
-            <label><input type="radio" asp-for="Unit" id="unit-lb" value="lb" required /><span>lb</span></label>
+            <label><input type="radio" asp-for="Unit" id="unit-kg" value="@CalculatorConstants.Kilograms" required /><span>kg</span></label>
+            <label><input type="radio" asp-for="Unit" id="unit-lb" value="@CalculatorConstants.Pounds" required /><span>lb</span></label>
         </fieldset>
     </div>
     <noscript>
@@ -28,7 +28,8 @@
             <label for="lift-age">Age</label>
             <div class="with-unit">
                 <input asp-for="Age" id="lift-age" type="number" inputmode="numeric" required
-                       min="8" max="100" step="1" placeholder="e.g. 24" aria-describedby="lift-age-error" />
+                       min="@CalculatorConstants.MinAge" max="@CalculatorConstants.MaxAge" step="1"
+                       placeholder="e.g. 24" aria-describedby="lift-age-error" />
                 <span>years</span>
             </div>
             <span asp-validation-for="Age" id="lift-age-error"></span>
@@ -52,7 +53,8 @@
         <div>
             <label for="Bodyweight">Bodyweight</label>
             <div class="with-unit">
-                <input asp-for="Bodyweight" type="number" inputmode="decimal" required min="30" max="700" step="any"
+                <input asp-for="Bodyweight" type="number" inputmode="decimal" required
+                       min="@CalculatorConstants.MinBodyweight" max="@CalculatorConstants.MaxBodyweight" step="any"
                        placeholder="e.g. 85" aria-describedby="bw-unit bw-error" />
                 <span id="bw-unit" data-unit>@Model.Unit</span>
             </div>
@@ -61,7 +63,8 @@
         <div class="@(Model.FixedLiftLabel is null ? "full-row" : null)">
             <label for="LiftValue">@(Model.FixedLiftLabel ?? "Weight lifted")</label>
             <div class="with-unit">
-                <input asp-for="LiftValue" type="number" inputmode="decimal" required min="20" max="1200" step="any"
+                <input asp-for="LiftValue" type="number" inputmode="decimal" required
+                       min="@CalculatorConstants.MinLift" max="@CalculatorConstants.MaxLift" step="any"
                        placeholder="e.g. 112.5" aria-describedby="lift-unit weight-error" />
                 <span id="lift-unit" data-unit>@Model.Unit</span>
             </div>

@@ -11,7 +11,7 @@
     public decimal? GlobalValue { get; set; }
 
     // Specific
-    public string? Unit { get; set; } = "kg";
+    public string? Unit { get; set; } = GymRanker.BLL.CalculatorConstants.Kilograms;
     public decimal? Bodyweight { get; set; }
     public string? Lift { get; set; }
     public string? FixedLiftLabel { get; init; }

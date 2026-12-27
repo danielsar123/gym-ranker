@@ -1,5 +1,5 @@
+using GymRanker.BLL;
 using GymRanker.BLL.Models;
-using GymRanker.BLL.Utils;
 
 namespace GymCalculator.BLL.Services;
 
@@ -7,14 +7,15 @@ public static class LiftTargetCalculator
 {
     public static LiftTarget[]? BuildTargets(PercentileSeriesResult series, decimal currentLift, string unit)
     {
-        if (!series.HasReliableData || currentLift <= 0 || unit is not ("kg" or "lb"))
+        if (!series.HasReliableData || currentLift <= 0 ||
+            unit is not (CalculatorConstants.Kilograms or CalculatorConstants.Pounds))
             return null;
 
         var values = series.Values!;
         var pcts = series.Pcts!;
-        var unitsPerKg = unit == "lb" ? WeightClassHelper.LbPerKg : 1m;
-        var increment = unit == "lb" ? 5m : 2.5m;
-        var targets = new LiftTarget[100];
+        var unitsPerKg = CalculatorConstants.UnitsPerKg(unit);
+        var increment = CalculatorConstants.TargetStep(unit);
+        var targets = new LiftTarget[CalculatorConstants.MaxPercentile];
         int index = 0;
 
         // Higher goals can reuse the previous load or require a heavier one.
@@ -34,7 +35,7 @@ public static class LiftTargetCalculator
             while (index + 1 < values.Length && values[index + 1] <= weightKg)
                 index++;
 
-            if (!double.IsFinite(pcts[index]) || pcts[index] < goal || pcts[index] > 100)
+            if (!double.IsFinite(pcts[index]) || pcts[index] < goal || pcts[index] > CalculatorConstants.MaxPercentile)
                 return null;
 
             var increase = series.Percentile >= goal ? 0m : weight - currentLift;

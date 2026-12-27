@@ -1,4 +1,5 @@
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,10 +8,10 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class GripController(GripReference grip) : Controller
 {
-    [AcceptVerbs("GET", "HEAD", Route = "/grip-strength", Name = "Grip")]
-    public IActionResult Index() => View(new GripForm { Unit = "kg" });
+    [AcceptVerbs("GET", "HEAD", Route = CalculatorConstants.GripPath, Name = "Grip")]
+    public IActionResult Index() => View(new GripForm { Unit = CalculatorConstants.Kilograms });
 
-    [HttpPost("/grip-strength")]
+    [HttpPost(CalculatorConstants.GripPath)]
     [ValidateAntiForgeryToken]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Compare([FromForm] GripForm form)

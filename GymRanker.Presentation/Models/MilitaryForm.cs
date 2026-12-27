@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.BLL.Models.Military;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
@@ -8,7 +9,7 @@ namespace GymRanker.Presentation.Models;
 public sealed class MilitaryForm
 {
     [Required(ErrorMessage = "Select a standards table.")]
-    [RegularExpression("M|F", ErrorMessage = "Choose male or female standards.")]
+    [RegularExpression(CalculatorConstants.SexPattern, ErrorMessage = "Choose male or female standards.")]
     public string? Table { get; set; }
 
     public Dictionary<string, string?> Stats { get; set; } = new();

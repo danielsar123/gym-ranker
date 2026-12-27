@@ -1,5 +1,6 @@
 using System.Globalization;
 using GymCalculator.BLL.Services;
+using static GymRanker.BLL.CalculatorConstants;
 using GymRanker.Presentation.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,12 +9,10 @@ namespace GymRanker.Presentation.Controllers;
 [ExpiredForm]
 public class RepMaxController : Controller
 {
-    private const string RoutePath = "/one-rep-max-calculator";
+    [AcceptVerbs("GET", "HEAD", Route = RepMaxPath, Name = "RepMax")]
+    public IActionResult Index() => View(new RepMaxForm { Unit = Kilograms });
 
-    [AcceptVerbs("GET", "HEAD", Route = RoutePath, Name = "RepMax")]
-    public IActionResult Index() => View(new RepMaxForm { Unit = "kg" });
-
-    [HttpPost(RoutePath)]
+    [HttpPost(RepMaxPath)]
     [ValidateAntiForgeryToken]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public IActionResult Calculate([FromForm] RepMaxForm form)
@@ -30,12 +29,13 @@ public class RepMaxController : Controller
     private decimal? ReadLoad(string? raw, string field)
     {
         if (raw is null) return null;
-        if (raw.Length <= 7 && decimal.TryParse(raw, NumberStyles.AllowDecimalPoint,
+        if (raw.Length <= SetWeightMaxLength && decimal.TryParse(raw, NumberStyles.AllowDecimalPoint,
                 CultureInfo.InvariantCulture, out var value) &&
-            value is >= 0.01m and <= RepMaxEstimate.MaxWeight && value.Scale <= 2)
+            value is >= MinSetWeight and <= MaxSetWeight && value.Scale <= SetWeightDecimals)
             return value;
 
-        ModelState.AddModelError(field, "Enter 0.01 to 2500 with up to two decimal places, like 82.5.");
+        ModelState.AddModelError(field, FormattableString.Invariant(
+            $"Enter {MinSetWeight} to {MaxSetWeight} with up to {SetWeightDecimals} decimal places, like 82.5."));
         return null;
     }
 }

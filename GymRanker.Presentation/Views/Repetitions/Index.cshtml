@@ -8,7 +8,7 @@
     var result = Model.Pft != null || Model.Recruit != null;
     var title = study ? "Push-Up and Pull-Up Percentiles for Norwegian Recruits" : "USMC PFT Push-Up and Pull-Up Calculator by Age and Sex";
     ViewData["ApplicationName"] = title;
-    ViewData["CanonicalUrl"] = "https://rankmylift.com/push-up-pull-up-calculator" + (study ? "/recruits" : "");
+    ViewData["CanonicalUrl"] = CalculatorConstants.SiteOrigin + (study ? CalculatorConstants.RecruitsPath : CalculatorConstants.RepetitionsPath);
     ViewData["Title"] = (result ? "Your rep comparison" : ViewData.ModelState.IsValid ? title : "Check your rep counts") + " | RankMyLift";
     ViewData["Description"] = study
         ? "Compare continuous push-ups and overhand pull-ups with the 25th, 50th and 75th percentiles for young Norwegian recruits. Check the test rules and study years."
@@ -70,12 +70,12 @@
                     }
                     <div>
                         <label asp-for="Push"></label>
-                        <input type="number" asp-for="Push" min="0" max="999" step="1" inputmode="numeric" placeholder="e.g. 40" aria-describedby="push-error" />
+                        <input type="number" asp-for="Push" min="@CalculatorConstants.MinEventReps" max="@CalculatorConstants.MaxEventReps" step="1" inputmode="numeric" placeholder="e.g. 40" aria-describedby="push-error" />
                         <span asp-validation-for="Push" id="push-error"></span>
                     </div>
                     <div>
                         <label asp-for="Pull"></label>
-                        <input type="number" asp-for="Pull" min="0" max="999" step="1" inputmode="numeric" placeholder="e.g. 8" aria-describedby="pull-error" />
+                        <input type="number" asp-for="Pull" min="@CalculatorConstants.MinEventReps" max="@CalculatorConstants.MaxEventReps" step="1" inputmode="numeric" placeholder="e.g. 8" aria-describedby="pull-error" />
                         <span asp-validation-for="Pull" id="pull-error"></span>
                     </div>
                 </div>

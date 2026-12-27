@@ -2,7 +2,7 @@ namespace GymRanker.BLL.Models;
 
 public sealed class DatasetManifest
 {
-    public const string FileName = "dataset-manifest.json";
+    public static string FileName => CalculatorConstants.ManifestFileName;
 
     public int ManifestVersion { get; init; }
     public int MethodologyVersion { get; init; }

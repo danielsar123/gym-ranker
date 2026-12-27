@@ -1,3 +1,5 @@
+using static GymRanker.BLL.CalculatorConstants;
+
 namespace GymCalculator.BLL.Services;
 
 public record GripGroup(string Sex, int Age, int Count, decimal P25, decimal Median, decimal P75);
@@ -12,10 +14,9 @@ public sealed class GripReference
 
     public GripReference(string root)
     {
-        const string file = "grip-v1.json";
-        var dataset = new ReferenceDataset(root, "GripStrength", file);
+        var dataset = new ReferenceDataset(root, "GripStrength", GripFile);
         SurveyAdultCount = dataset.SurveyAdultCount ?? throw new InvalidDataException("Missing grip survey denominator.");
-        var snapshot = dataset.Read<Snapshot>(file);
+        var snapshot = dataset.Read<Snapshot>(GripFile);
         if (snapshot.Version != "nhanes-grip-2011-14-v1" || snapshot.Groups.Length != 12 ||
             !snapshot.Sources.Keys.ToHashSet().SetEquals(["DEMO_G", "DEMO_H", "MGX_G", "MGX_H"]) ||
             snapshot.Sources.Values.Any(hash => hash is not { Length: 64 } || !hash.All(Uri.IsHexDigit)) ||
@@ -31,9 +32,10 @@ public sealed class GripReference
     public GripResult? Compare(string sex, int ageBand, decimal left, decimal right, string unit)
     {
         var group = Groups.SingleOrDefault(g => g.Sex == sex && g.Age == ageBand);
-        if (group is null || unit is not ("kg" or "lb") || left is < 0.1m or > 999 || right is < 0.1m or > 999)
+        if (group is null || unit is not (Kilograms or Pounds) ||
+            left < MinGripValue || left > MaxGripValue || right < MinGripValue || right > MaxGripValue)
             return null;
-        var kg = Math.Round((left + right) * (unit == "lb" ? .45359237m : 1m), 1, MidpointRounding.AwayFromZero);
+        var kg = Math.Round((left + right) * (unit == Pounds ? GripKgPerLb : 1m), 1, MidpointRounding.AwayFromZero);
         int quartile = kg >= group.P75 ? 4 : kg >= group.Median ? 3 : kg >= group.P25 ? 2 : 1;
         return new(group, kg, quartile);
     }

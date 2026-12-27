@@ -4,28 +4,27 @@
     const figure = document.getElementById("distribution");
     const data = document.getElementById("ecdf-data");
     if (!figure || !data) return;
-    const { values, pcts, userX, pct, lbPerKg, xUnit } = JSON.parse(data.textContent);
+    const { values, pcts, userX, pct, unitsPerKg, xUnit, targetStep, maxPercentile } = JSON.parse(data.textContent);
     if (!values.length || values.length !== pcts.length) return;
 
     const plot = figure.querySelector(".chart-wrap");
     const svg = plot.querySelector("svg");
     const tooltip = plot.querySelector("output");
     const target = document.getElementById("lift-target");
-    const factor = xUnit === "lb" ? lbPerKg : 1;
-    const xs = values.map(v => v * factor);
+    const xs = values.map(v => v * unitsPerKg);
     const last = xs.length - 1;
-    const user = userX * factor;
+    const user = userX * unitsPerKg;
     const precision = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
     const describe = (x, y) => precision.format(x) + " " + (xUnit || "pts") + " · " + precision.format(y) + "%";
     const lower = Math.min(xs[0], user);
     // Include up to one load increment beyond the final observed lift.
-    const upper = Math.max(xs[last] + (target ? (factor === 1 ? 2.5 : 5) : 0), user);
+    const upper = Math.max(xs[last] + targetStep, user);
     const padding = Math.max(1, (upper - lower) * .04);
     const min = Math.max(0, lower - padding);
     const max = upper + padding;
     let left, right, bottom, index;
     const px = x => left + (x - min) * (right - left) / (max - min);
-    const py = y => bottom - y / 100 * (bottom - 14);
+    const py = y => bottom - y / maxPercentile * (bottom - 14);
 
     function draw(parent, type, attrs, text) {
         const node = document.createElementNS("http://www.w3.org/2000/svg", type);
@@ -56,7 +55,7 @@
         right = plot.clientWidth - 18;
         bottom = plot.clientHeight - 30;
         axes.replaceChildren();
-        for (let y = 0; y <= 100; y += 20) {
+        for (let y = 0; y <= maxPercentile; y += 20) {
             draw(axes, "line", { x1: left, x2: right, y1: py(y), y2: py(y), stroke: "#dfe3e9" });
             draw(axes, "text", { x: left - 8, y: py(y) + 4, "text-anchor": "end" }, y + "%");
         }

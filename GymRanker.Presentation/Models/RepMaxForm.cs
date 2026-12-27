@@ -1,12 +1,13 @@
 using System.ComponentModel.DataAnnotations;
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace GymRanker.Presentation.Models;
 
 public class RepMaxForm
 {
-    [Required(ErrorMessage = "Choose kg or lb."), RegularExpression("kg|lb", ErrorMessage = "Choose kg or lb.")]
+    [Required(ErrorMessage = "Choose kg or lb."), RegularExpression(CalculatorConstants.UnitPattern, ErrorMessage = "Choose kg or lb.")]
     public string? Unit { get; set; }
 
     // Bind the raw load so a grouping separator cannot silently change its magnitude.
@@ -14,7 +15,7 @@ public class RepMaxForm
     public string? Weight { get; set; }
 
     [Required(ErrorMessage = "Enter the reps you completed.")]
-    [Range(1, RepMaxEstimate.MaxReps, ErrorMessage = "Enter 1 to 10 completed reps.")]
+    [Range(CalculatorConstants.MinSetReps, CalculatorConstants.MaxSetReps, ErrorMessage = "Enter {1} to {2} completed reps.")]
     public int? Reps { get; set; }
 
     public string? TargetWeight { get; set; }

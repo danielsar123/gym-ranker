@@ -2,6 +2,8 @@
 
 ## Powerlifting request flow
 
+Shared calculator settings live in [CalculatorConstants.cs](../GymRanker.BLL/CalculatorConstants.cs). This class defines input bounds, conversion factors, formula coefficients, rounding increments, reference filenames and public paths. The server passes the selected conversion and target settings to the chart and slider in the rendered result. Keep the static sitemap in sync when changing paths. Test expectations stay independent of the constants so changes to published behavior are visible.
+
 The root route uses `LiftStatsController.Create` with defaults for global calculation. The two lift forms post to `GlobalPercentile` and `SpecificPercentile`. Their POST actions bind only form fields and share calculation logic with the GET actions for existing result links. MVC model validation runs before lookup. Invalid requests reconstruct the form to retain input state.
 
 The specific-lift action converts pounds using `2.20462 lb/kg`, maps the user's age and bodyweight to bucket keys, and resolves the selected tested group, equipment and lift. The global action uses age, sex, metric and supplied Wilks/DOTS value. Both call `LiftAnalysisService`, which delegates to `PrecomputedStats` and returns `PercentileSeriesResult` containing the percentile, arrays and metric sample count. The controller produces `PercentileResultViewModel` and checks for nonempty arrays and a sample count of at least 30. `Result.cshtml` and `ecdf-chart.js` render the result.

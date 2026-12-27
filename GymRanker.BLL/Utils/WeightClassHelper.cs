@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Globalization;
+using static GymRanker.BLL.CalculatorConstants;
 
 namespace GymRanker.BLL.Utils
 {
@@ -8,7 +9,6 @@ namespace GymRanker.BLL.Utils
     {
         private static readonly decimal[] MaleLimits = { 59, 66, 74, 83, 93, 105, 120 };
         private static readonly decimal[] FemaleLimits = { 47, 52, 57, 63, 69, 76, 84 };
-        public const decimal LbPerKg = 2.20462m;
 
         // Use the same boundaries as the interactive calculator, including the open-ended class.
         public static IEnumerable<(string Key, string Label)> Classes(string sex)
@@ -19,7 +19,7 @@ namespace GymRanker.BLL.Utils
         }
 
         // Existing (unchanged) — still returns "93kg" / "120+kg" for lookups
-        public static string Bucket(decimal bodyweightKg, string? sex = null, string unit = "kg")
+        public static string Bucket(decimal bodyweightKg, string? sex = null, string unit = Kilograms)
         {
             var isFemale = string.Equals(sex, "F", StringComparison.OrdinalIgnoreCase);
             var limits = isFemale ? FemaleLimits : MaleLimits;
@@ -31,7 +31,7 @@ namespace GymRanker.BLL.Utils
         }
 
         // Display the comparison band, including the strict lower bound of the plus class.
-        public static string RangeLabel(decimal bodyweightKg, string? sex = null, string unit = "kg")
+        public static string RangeLabel(decimal bodyweightKg, string? sex = null, string unit = Kilograms)
         {
             var isFemale = string.Equals(sex, "F", StringComparison.OrdinalIgnoreCase);
             var limits = isFemale ? FemaleLimits : MaleLimits;
@@ -42,13 +42,13 @@ namespace GymRanker.BLL.Utils
 
             // First class: ≤ first
             if (idx == 0)
-                return unit.Equals("lb", StringComparison.OrdinalIgnoreCase)
+                return unit.Equals(Pounds, StringComparison.OrdinalIgnoreCase)
                     ? $"≤{Math.Round(limits[0] * LbPerKg)} lb"
                     : $"≤{limits[0]} kg";
 
             // Plus class: strictly above the last upper-inclusive boundary.
             if (idx >= limits.Length)
-                return unit.Equals("lb", StringComparison.OrdinalIgnoreCase)
+                return unit.Equals(Pounds, StringComparison.OrdinalIgnoreCase)
                     ? $">{(limits[^1] * LbPerKg).ToString("0.#####", CultureInfo.InvariantCulture)} lb"
                     : $">{limits[^1]} kg";
 
@@ -56,7 +56,7 @@ namespace GymRanker.BLL.Utils
             var lowKg = limits[idx - 1];
             var highKg = limits[idx];
 
-            if (unit.Equals("lb", StringComparison.OrdinalIgnoreCase))
+            if (unit.Equals(Pounds, StringComparison.OrdinalIgnoreCase))
             {
                 var lowLb = Math.Round(lowKg * LbPerKg);
                 var highLb = Math.Round(highKg * LbPerKg);
@@ -70,7 +70,7 @@ namespace GymRanker.BLL.Utils
 
         private static string Format(decimal limitKg, string unit, bool plus = false)
         {
-            if (unit.Equals("lb", StringComparison.OrdinalIgnoreCase))
+            if (unit.Equals(Pounds, StringComparison.OrdinalIgnoreCase))
             {
                 var limitLb = Math.Round(limitKg * LbPerKg);
                 return plus ? $"{limitLb}+lb" : $"{limitLb}lb";

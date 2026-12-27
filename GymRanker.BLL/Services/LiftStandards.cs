@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using GymRanker.BLL;
 using GymRanker.BLL.Utils;
 
 namespace GymCalculator.BLL.Services;
@@ -30,15 +31,15 @@ public sealed class LiftStandards(PrecomputedStats stats)
         {
             int bodyweight = sex == "M" ? 85 : 65;
             int milestone = sex == "M" ? men : women;
-            decimal kg = milestone / WeightClassHelper.LbPerKg;
+            decimal kg = milestone / CalculatorConstants.LbPerKg;
             foreach (var (key, label) in WeightClassHelper.Classes(sex))
             {
                 var series = stats.ComputeLift(AgeClassHelper.ToAgeClass(32), sex, key, "Tested", "Raw", lift, (double)kg);
                 if (!series.HasReliableData) continue;
 
                 // Independent rounding: the lightest qualifying 5 lb load may not equal the converted kg target.
-                var metric = LiftTargetCalculator.BuildTargets(series, kg, "kg");
-                var pounds = LiftTargetCalculator.BuildTargets(series, milestone, "lb");
+                var metric = LiftTargetCalculator.BuildTargets(series, kg, CalculatorConstants.Kilograms);
+                var pounds = LiftTargetCalculator.BuildTargets(series, milestone, CalculatorConstants.Pounds);
                 if (metric is null || pounds is null) continue;
                 TargetLoad At(int rank) => new(metric[rank - 1].Weight, pounds[rank - 1].Weight);
                 rows.Add(new(sex, label, series.SampleCount, At(50), At(75), At(90)));

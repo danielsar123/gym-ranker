@@ -1,4 +1,5 @@
 using GymCalculator.BLL.Services;
+using GymRanker.BLL;
 using GymRanker.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,7 +21,7 @@ var baseDir = pre["BaseDir"] ?? Path.Combine(
     "Data",
     "Percentiles");
 
-var filePattern = pre["FilePattern"] ?? "precomputed_{ageClass}.json";
+var filePattern = pre["FilePattern"] ?? CalculatorConstants.DefaultPercentilePattern;
 
 // DI
 builder.Services.AddSingleton(new PrecomputedStats(baseDir, filePattern));
@@ -67,7 +68,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=LiftStats}/{action=Create}/{id?}");
 
-app.MapHealthChecks("/health");
+app.MapHealthChecks(CalculatorConstants.HealthPath);
 
 // IMPORTANT: keeps the process running and starts Kestrel
 app.Run();

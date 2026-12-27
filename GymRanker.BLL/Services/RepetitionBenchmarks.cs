@@ -1,3 +1,5 @@
+using GymRanker.BLL;
+
 namespace GymCalculator.BLL.Services;
 
 // MCO 6100.13A, Admin Change 5, table 2-2. Only one event contributes to the PFT.
@@ -59,11 +61,9 @@ public sealed class RepetitionBenchmarks
 
     public RepetitionBenchmarks(string root)
     {
-        const string pftFile = "usmc-v1.json";
-        const string studyFile = "norwegian-recruits-v1.json";
-        var dataset = new ReferenceDataset(root, "Repetitions", pftFile, studyFile);
-        var pft = dataset.Read<Snapshot<PftGroup>>(pftFile);
-        var study = dataset.Read<Snapshot<RecruitGroup>>(studyFile);
+        var dataset = new ReferenceDataset(root, "Repetitions", CalculatorConstants.MarineFile, CalculatorConstants.RecruitFile);
+        var pft = dataset.Read<Snapshot<PftGroup>>(CalculatorConstants.MarineFile);
+        var study = dataset.Read<Snapshot<RecruitGroup>>(CalculatorConstants.RecruitFile);
         if (pft.Version != "usmc-pft-v1" || study.Version != "norwegian-recruits-v1" ||
             !ReferenceDataset.IsSource(pft.Source) || !ReferenceDataset.IsSource(study.Source) ||
             string.IsNullOrWhiteSpace(pft.Credit) || string.IsNullOrWhiteSpace(study.Credit))
@@ -83,10 +83,11 @@ public sealed class RepetitionBenchmarks
     }
 
     private static bool ValidQuartiles(RepQuartiles q) =>
-        q.Lower >= 0 && q.Lower <= q.Median && q.Median <= q.Upper && q.Upper <= 999;
+        q.Lower >= CalculatorConstants.MinEventReps && q.Lower <= q.Median &&
+        q.Median <= q.Upper && q.Upper <= CalculatorConstants.MaxEventReps;
 
     private static bool ValidScale(EventScale scale) =>
-        scale.Minimum > 0 && scale.Minimum < scale.Maximum && scale.Maximum <= 999 &&
+        scale.Minimum > 0 && scale.Minimum < scale.Maximum && scale.Maximum <= CalculatorConstants.MaxEventReps &&
         scale.Floor > 0 && scale.Floor < scale.Cap && scale.Cap <= 100;
 
     private static void ValidateTables(PftGroup[] rows)
