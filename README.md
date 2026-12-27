@@ -1,62 +1,277 @@
-# Gym Ranker | RankMyLift
+# RankMyLift
 
-[RankMyLift](https://rankmylift.com/) is a free, noncommercial fitness benchmarking application and personal software engineering project. It compares users' individual lifts or strength scores against observed powerlifting competition results and visualizes their position in the corresponding empirical distribution.
+RankMyLift is a fitness benchmarking web application that compares individual powerlifting results and strength scores against empirical distributions of competition performances. The project combines statistical data processing, an ASP.NET Core MVC application and reproducible dataset releases in a two-repository architecture.
 
-## Current features
+[Live application](https://rankmylift.com/) · [Calculation methodology](https://rankmylift.com/methodology) · [Gym Calculator data pipeline](https://github.com/danielsar123/gym-calculator)
 
-- Bench press, squat and deadlift percentile comparisons by age, sex, weight class, drug-tested status and equipment category.
-- Global DOTS and Wilks percentile comparisons within age and sex cohorts.
-- Kilogram and pound inputs, sample counts, ECDF charts and feedback for insufficient data.
-- No account requirement. The application provides a privacy notice and a `/health` endpoint.
+![RankMyLift single-lift calculator with example bench press inputs](docs/images/calculator.png)
 
-## Architecture
+## Project at a glance
+
+| Audited OpenPowerlifting snapshot | Scale |
+| --- | ---: |
+| Source competition records | 4,109,267 |
+| Eligible competition records | 2,489,142 |
+| Raw CSV | 838.30 MB |
+| Serialized percentile snapshot, including manifest | 86.34 MB |
+| Age-specific percentile artifacts | 15 |
+| Cached percentile lookup | O(log U) |
+
+Snapshot exported December 26, 2026, revision [`a3d94123`](https://gitlab.com/openpowerlifting/opl-data/-/commit/a3d94123). `U` is the number of distinct observed values in the selected metric distribution. The serialized snapshot is approximately 89.7% smaller than the source CSV by file size because it stores aggregated cumulative distributions and metadata.
+
+### Features
+
+- Bench press, squat and deadlift percentiles by age, sex, normalized bodyweight band, drug-tested category and equipment.
+- Global Wilks and DOTS percentiles across bodyweight bands within age and sex groups.
+- Kilogram and pound inputs, interactive ECDF charts and metric-specific sample counts.
+- Minimum sample-size handling, input validation and transparent comparison methodology.
+- Dataset release attribution, checksum verification, responsive server-rendered pages and a public methodology endpoint.
+- Account-free access, a privacy notice and an application health endpoint.
+
+## High-level system design
+
+The system separates offline statistical processing from online request handling. **Gym Calculator** ingests the full OpenPowerlifting dataset, constructs comparison populations and materializes their empirical distributions. **Gym Ranker** consumes the resulting versioned artifacts as a read-only data layer, loads the required age partition into memory and answers percentile queries with binary search.
+
+```mermaid
+flowchart TB
+    subgraph OFFLINE["Offline data pipeline · Gym Calculator"]
+        direction LR
+        CSV["OpenPowerlifting CSV"] --> GEN[".NET data generator"]
+        GEN --> SNAP["Versioned JSON snapshot"]
+        SNAP --> VALID["Schema and integrity validation"]
+    end
+    BROWSER["Browser · HTML and Chart.js"] <-->|HTTPS| EDGE["Cloudflare · CDN and security"]
+    subgraph ONLINE["Online application · Azure App Service"]
+        direction TB
+        MVC["ASP.NET Core MVC and Razor"] --> BLL["Business logic and percentile engine"]
+        BLL --> CACHE["In-process age-partition cache"]
+        BLL --> FILES["Private JSON artifacts and manifest"]
+    end
+    EDGE <--> MVC
+    VALID -->|"Validated snapshot release"| FILES
+    MVC -. Server telemetry .-> MONITOR["Azure Application Insights"]
+```
+
+| Repository | Responsibility |
+| --- | --- |
+| [Gym Calculator](https://github.com/danielsar123/gym-calculator) | Source ingestion, record eligibility, cohort normalization, ECDF construction, artifact generation and validation. |
+| Gym Ranker | MVC request handling, query validation, artifact integrity checks, lazy caching, percentile lookup, visualization and public pages. |
+
+The artifact boundary acts as the interface between data engineering and the application. A dataset refresh can be generated and validated independently of the web application, then transferred as a complete snapshot.
+
+## Offline precomputation flow
 
 ```mermaid
 flowchart TD
-    A[OpenPowerlifting CSV] --> B[Gym Calculator offline generator]
-    B --> C[Precomputed percentile JSON]
-    C --> D[PrecomputedStats singleton cache]
-    D --> E[LiftAnalysisService]
-    E --> F[LiftStatsController]
-    F --> G[Razor views and Chart.js]
+    INPUT["Versioned source CSV"] --> SHA["Hash source and stream records"]
+    SHA --> FILTER{"Eligible competition record?"}
+    FILTER -->|"No"| REJECT["Count exclusion reason"]
+    FILTER -->|"Yes"| BUCKET["Normalize age, sex and measured bodyweight"]
+    BUCKET --> LIFT["Individual lifts · age, sex, weight, tested, equipment"]
+    BUCKET --> SCORE["Wilks and DOTS · age and sex"]
+    LIFT --> ECDF["Filter positive metrics, group ties and compute cumulative percentages"]
+    SCORE --> ECDF
+    ECDF --> JSON["Serialize one percentile file per age group"]
+    JSON --> MANIFEST["Write manifest with source metadata and artifact SHA-256"]
+    REJECT --> MANIFEST
+    MANIFEST --> TEST["Validate curves, counts, file hashes and deserialization budget"]
+    TEST --> RELEASE["Release complete snapshot to Gym Ranker"]
 ```
 
-| Project | Role |
-| --- | --- |
-| `GymRanker.Presentation` | ASP.NET Core MVC, Razor, JavaScript and CSS (.NET 10). |
-| `GymRanker.BLL` | Precomputed data loading, caching, percentile queries and cohort helpers (.NET 10). |
-| `GymRanker.Domain` | Legacy lift-stat entity and repository abstraction (.NET 9). |
-| `GymRanker.DAL` | Legacy EF Core persistence and migrations (.NET 9). |
+Measured bodyweight and upper-inclusive weight bands align the generator's competition cohorts with the web application's user-input classification. Individual metrics have independent eligibility rules and sample counts. Global score distributions require three successful lifts and a positive published Wilks or DOTS value.
 
-The active calculator depends on the BLL and precomputed files. `Program.cs` does not register the legacy database repository. The companion [Gym Calculator](https://github.com/danielsar123/gym-calculator) repository generates the artifacts offline, supporting efficient binary-search queries without a request-time database or raw CSV scan.
+The [Gym Calculator pipeline documentation](https://github.com/danielsar123/gym-calculator) covers the generator's component design, data transformations and artifact validation in depth.
+
+## Low-level system design
+
+### Application components
+
+| Component | Responsibility |
+| --- | --- |
+| `LiftStatsController` | Handles specific-lift and global-score requests, validates inputs, normalizes units and cohorts, and builds result view models. |
+| `LiftAnalysisService` | Scoped business service that delegates statistical queries to the shared percentile engine. |
+| `PrecomputedStats` | Singleton snapshot reader, concurrent in-memory cache, cohort resolution and ECDF lookup. |
+| `AgeClassHelper` and `WeightClassHelper` | Convert age and measured bodyweight into the canonical artifact keys. |
+| `PercentileSeriesResult` | Returns the percentile, observed values, cumulative percentages and metric sample count. |
+| `PercentileResultViewModel` | Carries the result, comparison metadata, chart data and sufficient-data status to the Razor view. |
+| `MethodologyController` | Serves methodology and dataset provenance using the configured snapshot manifest. |
+
+### Percentile request sequence
+
+```mermaid
+sequenceDiagram
+    actor Browser
+    participant Controller as LiftStatsController
+    participant Service as LiftAnalysisService
+    participant Stats as PrecomputedStats
+    participant Cache as Age partition cache
+    participant Disk as Private snapshot files
+    Browser->>Controller: GET percentile query
+    Controller->>Controller: Validate DTO and normalize inputs
+    alt Invalid input
+        Controller-->>Browser: Form with validation feedback
+    else Valid input
+        Controller->>Service: ComputeLift or ComputeGlobal
+        Service->>Stats: Query selected cohort and metric
+        Stats->>Cache: GetOrAdd age partition
+        alt Cache miss
+            Stats->>Disk: Read age-specific JSON
+            Disk-->>Stats: Serialized artifact bytes
+            Stats->>Stats: Verify SHA-256 and deserialize
+            Stats->>Cache: Add age partition
+        else Cache hit
+            Cache-->>Stats: Existing age partition
+        end
+        Stats->>Stats: Resolve metric and binary search values
+        Stats-->>Service: PercentileSeriesResult
+        Service-->>Controller: Percentile, sample count and curve
+        Controller->>Controller: Check curve and minimum sample count
+        Controller-->>Browser: Razor result or insufficient-data response
+    end
+```
+
+The in-memory cache uses `ConcurrentDictionary<string, PrecomputedAgeClass>`. Each process warms age partitions as they are requested and retains the deserialized data for its lifetime. The manifest is loaded from the configured snapshot directory when the singleton is constructed. Its artifact hashes are checked during each initial age-file load.
+
+### Storage model
+
+The data layer contains one `PrecomputedAgeClass` JSON document per age group, with separate global and specific-lift trees.
+
+```text
+PrecomputedAgeClass
+├── Global[sex]
+│   ├── Count
+│   ├── Dots → MetricCurve
+│   └── Wilks → MetricCurve
+└── Sex[sex].WeightClasses[weightClass]
+    ├── Tested.Equipment[equipment] → EquipmentMetrics
+    └── Untested.Equipment[equipment] → EquipmentMetrics
+
+EquipmentMetrics = { Count, Bench, Squat, Deadlift }
+MetricCurve = { Count, Values[], Pcts[] }
+```
+
+`Count` includes every valid observation in the corresponding metric, including ties. `Values` contains ascending, distinct observed values, and `Pcts` contains the corresponding inclusive cumulative percentages. The artifact file names and model types are shared through the [data contract](https://github.com/danielsar123/gym-calculator/blob/main/docs/DATA-CONTRACT.md).
+
+### Query algorithm
+
+For a submitted value `x` and `N` eligible observations, the inclusive ECDF percentile is
+
+```text
+percentile(x) = 100 × count(observations ≤ x) / N
+```
+
+For a sample of four bench presses `[100, 100, 150, 200]`, the artifact stores the following curve data.
+
+```json
+{
+  "Count": 4,
+  "Values": [100, 150, 200],
+  "Pcts": [50, 75, 100]
+}
+```
+
+A query of 125 kg uses the rightmost observed value less than or equal to 125. Its percentile is 50% because two of the four results are at or below it. Ties share one breakpoint, and a result below the observed minimum returns 0%.
+
+The application resolves the cohort, uses `Array.BinarySearch` on the sorted values and returns the matching cumulative percentage. The result page requires at least 30 metric observations and supplies the chart with the selected distribution. The headline rounds the percentile to a whole number while the chart receives the unrounded percentage.
+
+The example below shows a 120 kg bench press compared with 33,298 eligible competition results in the selected comparison group. The step chart displays the complete empirical distribution and the submitted lift's position within it.
+
+![RankMyLift example result showing the 20th percentile, comparison group, sample size and ECDF chart](docs/images/percentile-result.png)
+
+## Architectural decisions and trade-offs
+
+| Design decision | Benefit | Trade-off |
+| --- | --- | --- |
+| Offline statistical aggregation | Moves CSV parsing, cleaning, grouping and sorting out of the online request path. | New source data and methodology changes require regeneration. |
+| Age-partitioned JSON | Serves multiple metrics and cohorts from a single age-specific load. | A cold request incurs disk access, checksum verification and deserialization. |
+| Lazy, process-local cache | Reuses deserialized partitions for subsequent queries. | Each application instance warms independently, and memory grows as partitions are accessed. |
+| Distinct ECDF breakpoints | Preserves ties and permits O(log U) percentile lookup. | Returning the complete curve for visualization requires O(U) serialization and client-side rendering. |
+| Versioned snapshots with SHA-256 | Identifies the exact source and generated artifacts and detects mixed or modified age files. | Refreshes require coordinated snapshot transfer and a process restart. |
+| Server-rendered MVC | Provides a straightforward request lifecycle, accessible forms and indexable public pages. | Each calculation produces a server-rendered response. |
+
+The cached binary search is O(log U). Cold loads scale with the size of the selected JSON artifact, and chart serialization scales with the number of plotted breakpoints. End-to-end latency also depends on deployment resources and network conditions.
+
+## Reliability and operations
+
+- **Provenance.** `dataset-manifest.json` records the original export date and revision, source and artifact SHA-256 hashes, methodology version, generation time and exclusion counts. The public methodology page and dataset attribution use the active manifest.
+- **Data quality.** The paired generator's 31 automated test cases cover cohort boundaries, invalid bodyweight, ties, sparse distributions, manifest integrity, schema invariants and artifact deserialization performance. The December 2026 snapshot was validated against the suite and independently audited against its source records.
+- **Runtime verification.** Local integration checks cover representative global and individual lift requests, exact weight-band boundaries, dataset attribution, checksum rejection and the methodology route. A dedicated Ranker regression suite is a planned addition.
+- **Observability.** ASP.NET Core logs request method, path and response status. Azure Application Insights provides server-side monitoring, and `/health` exposes application availability.
+- **Hosting and privacy.** Cloudflare provides edge security and CDN services, and Azure hosts the application. Artifacts are stored outside `wwwroot`; the [privacy notice](https://rankmylift.com/privacy) describes calculator inputs and diagnostic telemetry.
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Application | C#, .NET 10, ASP.NET Core MVC, Razor |
+| Frontend | HTML, CSS, JavaScript, Chart.js |
+| Data layer | Versioned JSON, `System.Text.Json`, `ConcurrentDictionary`, SHA-256 |
+| Hosting and monitoring | Azure App Service, Azure Application Insights, Cloudflare |
+| Offline processing and tests | .NET 10, CsvHelper, xUnit, FluentAssertions |
+
+### Repository structure
+
+```text
+GymRanker.Presentation/
+├── Controllers/        MVC request handlers
+├── Models/             Input DTOs and view models
+├── Views/              Calculator, results, methodology and privacy
+├── wwwroot/            Styles, scripts and static assets
+└── Data/Percentiles/   Locally supplied versioned artifacts
+
+GymRanker.BLL/
+├── Services/           Query engine and business services
+├── Models/             Artifact contract and query result types
+└── Utils/              Cohort normalization
+
+GymRanker.Domain/       Earlier persistence entity and repository abstraction
+GymRanker.DAL/          Earlier EF Core persistence and migrations
+docs/                  Architecture, methodology and roadmap
+```
+
+The active .NET 10 solution builds `GymRanker.Presentation` and `GymRanker.BLL`. The earlier persistence projects are retained separately in the repository.
 
 ## Running locally
 
-Install a .NET SDK supporting the solution's target frameworks and run from the repository root.
+Prerequisites are a .NET SDK capable of targeting `net10.0` and a generated dataset snapshot from [Gym Calculator](https://github.com/danielsar123/gym-calculator).
 
 ```powershell
 dotnet restore GymRanker.sln
 dotnet build GymRanker.sln
-dotnet run --project GymRanker.Presentation/GymRanker.Presentation.csproj
 ```
 
-For working percentile calculations, generate the JSON files using Gym Calculator and place them under `GymRanker.Presentation/Data/Percentiles` or configure an existing directory:
+Place the age-specific JSON files and `dataset-manifest.json` under `GymRanker.Presentation/Data/Percentiles`, or configure an external snapshot directory.
 
 ```powershell
-$env:Precomputed__BaseDir = 'C:\data\percentiles'
+$env:Precomputed__BaseDir = 'C:\data\percentiles\2026-12-26-a3d94123'
 dotnet run --project GymRanker.Presentation/GymRanker.Presentation.csproj
 ```
 
-The default file pattern is `precomputed_{ageClass}.json`, with age keys normalized to underscores. Include the generator's `dataset-manifest.json` alongside those files. The application verifies declared artifact hashes before caching each age file and displays the source export date and revision in the data attribution panel. Local and published data artifacts must be supplied separately from the Git checkout.
+The default artifact pattern is `precomputed_{ageClass}.json`. The reader substitutes the normalized age key, for example `precomputed_24_29.json`. Local and published datasets are supplied separately from the Git checkout.
 
-## Methodology
+| Route | Function |
+| --- | --- |
+| `GET /` | Strength percentile calculator |
+| `GET /LiftStats/SpecificPercentile` | Individual lift calculation |
+| `GET /LiftStats/GlobalPercentile` | Wilks or DOTS calculation |
+| `GET /methodology` | Calculation methodology and active dataset provenance |
+| `GET /privacy` | Privacy notice |
+| `GET /health` | Application health endpoint |
 
-The public [calculation methodology](https://rankmylift.com/methodology) explains record cleaning, comparison groups, percentile calculations, sample-size requirements and data provenance.
+### Dataset release workflow
 
-RankMyLift uses inclusive empirical cumulative distributions. A displayed 75th percentile means 75% of eligible observations had a value less than or equal to the input. The sample consists of competition records and can include repeat appearances by the same athlete. For individual lifts comparison groups are filtered by age, sex, weight class, tested status and equipment. Global score curves group by age and sex and require eligible complete lifts. The public result requires at least 30 metric observations and a populated curve.
+1. Generate a complete dated snapshot from an official OpenPowerlifting export using Gym Calculator.
+2. Validate its schema, metric counts, manifest hashes and deserialization performance.
+3. Supply the complete snapshot to the application and publish it with its matching manifest.
+4. Restart the application to load the new version, then verify representative percentile results, the `/methodology` figures and `/health`.
 
-Read [architecture and operations](docs/ARCHITECTURE.md) for the request flow, data contract and verification steps, the [calculation methodology](docs/METHODOLOGY.md) for the comparison populations and statistical definitions, and the [roadmap](docs/ROADMAP.md) for planned development. The producer's [data contract](https://github.com/danielsar123/gym-calculator/blob/main/docs/DATA-CONTRACT.md) documents cohort and serialization semantics.
+## Documentation
+
+- [Architecture and operations](docs/ARCHITECTURE.md)
+- [Statistical methodology](docs/METHODOLOGY.md)
+- [Product and engineering roadmap](docs/ROADMAP.md)
+- [Offline data pipeline and artifact contract](https://github.com/danielsar123/gym-calculator)
 
 ## Attribution
 
-Powerlifting data originates from the [OpenPowerlifting project](https://www.openpowerlifting.org/). See the [official dataset page](https://www.openpowerlifting.org/data) for releases and data attribution requirements.
+RankMyLift uses publicly available powerlifting competition data from the [OpenPowerlifting project](https://www.openpowerlifting.org/). The [OpenPowerlifting Data Service](https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html) provides the source exports and documentation.
