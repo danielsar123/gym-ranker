@@ -23,6 +23,7 @@ Snapshot exported December 26, 2026, revision [`a3d94123`](https://gitlab.com/op
 - Global Wilks and DOTS percentiles across bodyweight bands within age and sex groups.
 - Kilogram and pound inputs, interactive ECDF charts and metric-specific sample counts.
 - Target percentile calculator showing the weight needed for a chosen percentile and the difference from the submitted lift.
+- [One-rep max calculator](docs/METHODOLOGY.md#one-rep-max-and-rep-chart) with a 1–10 rep chart and an optional estimate of reps at a second weight.
 - Minimum sample-size handling, input validation and transparent comparison methodology.
 - Dataset release attribution, checksum verification, responsive server-rendered pages and a public methodology endpoint.
 - Combined grip strength with age and sex tables for U.S. adults aged 20+.

@@ -4,9 +4,10 @@
     var military = ViewData["Military"] is true;
     var grip = ViewData["Grip"] is true;
     var reps = ViewData["Repetitions"] is true;
+    var repMax = Model is RepMaxForm;
 
     var power = ViewContext.RouteData.Values["controller"]?.ToString() == "LiftStats";
-    var hasMeasurements = grip || reps || military || Model is PercentileFormViewModel or LiftPage;
+    var hasMeasurements = grip || reps || military || repMax || Model is PercentileFormViewModel or LiftPage;
     var home = Url.Content("~/");
     var dataset = DatasetStats.Manifest;
 }
@@ -16,7 +17,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="~/favicon.svg" />
-    @if ((power || grip || reps) && ViewData["CanonicalUrl"] is string && ViewData["NoIndex"] is not true)
+    @if ((power || grip || reps || repMax) && ViewData["CanonicalUrl"] is string && ViewData["NoIndex"] is not true)
     {
         <link rel="preload" as="image" href="~/images/gympic.webp" fetchpriority="high" />
     }
@@ -111,6 +112,7 @@
             </button>
             <nav id="main-links" aria-label="Main navigation">
                 <a href="@home" aria-current="@(power ? (ViewData["Breadcrumb"] is null ? "page" : "location") : null)">Powerlifting</a>
+                <a href="@Url.RouteUrl("RepMax")" aria-current="@(repMax ? "page" : null)">One-rep max</a>
                 <a href="@Url.RouteUrl("Grip")" aria-current="@(grip ? "page" : null)">Grip strength</a>
                 <a href="@Url.RouteUrl("Repetitions")" aria-current="@(reps ? "page" : null)">Push-ups &amp; pull-ups</a>
                 <a href="@Url.RouteUrl("Military")" aria-current="@(military ? "page" : null)">Military fitness</a>
@@ -138,7 +140,11 @@
             <a class="footer-link" href="@Url.RouteUrl("Methodology")" aria-current="@(ViewData["Methodology"] is true ? "page" : null)">Methodology</a>
             <a class="footer-link" href="@Url.RouteUrl("PrivacyNotice")" aria-current="@(ViewData["Privacy"] is true ? "page" : null)">Privacy</a>
         </div>
-        @if (military || grip || reps)
+        @if (repMax)
+        {
+            <a class="footer-link" href="#formula">Formula and sources</a>
+        }
+        else if (military || grip || reps)
         {
             <a class="footer-link" href="@(military ? "#sources" : "#source")">Sources and test rules</a>
         }

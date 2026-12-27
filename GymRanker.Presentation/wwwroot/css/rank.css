@@ -636,13 +636,15 @@ select:focus, input[type="number"]:focus {
     .tool-strip .icon { transition: transform .2s; }
     .tool-strip a:hover .icon { transform: translateX(.25rem); }
 }
-@media (max-width: 68rem) {
+@media (max-width: 75rem) {
     #main-links { gap: 1.3rem; }
     #main-links a { font-size: .875rem; }
+}
+@media (max-width: 68rem) {
     .tool-strip a { gap: .65rem; }
     .tool-mark { width: 2rem; height: 2rem; }
 }
-@media (max-width: 59rem) {
+@media (max-width: 66rem) {
     .masthead-inner { flex-wrap: wrap; gap: 0; }
     .menu-toggle {
         display: inline-flex;
@@ -660,6 +662,8 @@ select:focus, input[type="number"]:focus {
     #main-links a[aria-current]::after { inset: 0 auto 0 0; width: 3px; height: auto; }
     .methods-link::before { display: none; }
     .masthead .brand { min-height: 3.9375rem; }
+}
+@media (max-width: 59rem) {
     .tool-strip { grid-template-columns: 1fr; }
     .tool-strip a { padding: 1rem 0; gap: 1rem; align-items: center; }
     .tool-strip a + a { border: 0; border-top: 1px solid #ffffff24; }

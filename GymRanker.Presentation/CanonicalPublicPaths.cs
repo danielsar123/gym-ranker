@@ -9,6 +9,7 @@ public static class CanonicalPublicPaths
         "/bench-press-percentile-calculator",
         "/squat-percentile-calculator",
         "/deadlift-percentile-calculator",
+        "/one-rep-max-calculator",
         "/grip-strength",
         "/military-fitness-calculator",
         "/push-up-pull-up-calculator",

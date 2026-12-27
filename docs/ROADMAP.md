@@ -22,6 +22,8 @@ The five highest-ranked concepts from the original review are shown below. Actua
 
 The current platform connects lifting targets, adult grip, repetition comparisons and five military tests. Gym Calculator generates the [external references](ARCHITECTURE.md#external-fitness-references) for each tool. Changes to reference values can be reviewed separately from changes to the scoring algorithms. The [push-up and pull-up tools](PUSH-PULL.md) compare event scores under Marine Corps standards and observed quartiles from a Norwegian conscript study. Broader age-specific population rankings require further evidence.
 
+The [one-rep max calculator](METHODOLOGY.md#one-rep-max-and-rep-chart) estimates the maximum for a set of 1–10 reps and offers the reverse lookup for another weight. Check whether lifters understand the difference between an estimated lift and a competition result when moving between these tools.
+
 ### 1. Target percentile calculator
 
 Implemented on the single-lift result page. Lifters choose a percentile from 1 to 100 to see a target weight and how much more they need to lift. Targets round up automatically to a multiple of 2.5 kg or 5 lb. The chart marks that weight in the same comparison group as the original lift.

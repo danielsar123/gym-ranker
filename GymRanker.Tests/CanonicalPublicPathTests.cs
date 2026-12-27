@@ -10,6 +10,7 @@ public sealed class CanonicalPublicPathTests(PlatformTests.Site site) : IClassFi
     [InlineData("/BENCH-press-percentile-calculator/", "/bench-press-percentile-calculator")]
     [InlineData("/squat-percentile-calculator/", "/squat-percentile-calculator")]
     [InlineData("/DEADLIFT-percentile-calculator", "/deadlift-percentile-calculator")]
+    [InlineData("/ONE-rep-max-calculator/", "/one-rep-max-calculator")]
     [InlineData("/GRIP-STRENGTH/", "/grip-strength")]
     [InlineData("/military-fitness-calculator/", "/military-fitness-calculator")]
     [InlineData("/PUSH-UP-PULL-UP-CALCULATOR/", "/push-up-pull-up-calculator")]
@@ -40,6 +41,7 @@ public sealed class CanonicalPublicPathTests(PlatformTests.Site site) : IClassFi
     [InlineData("/", "/")]
     [InlineData("/LiftStats/Create/", "/")]
     [InlineData("/Grip-Strength/", "/grip-strength")]
+    [InlineData("/One-Rep-Max-Calculator/", "/one-rep-max-calculator")]
     [InlineData("/bench-press-percentile-calculator", "/bench-press-percentile-calculator")]
     public async Task WwwAndPathAliasesConsolidateInOneRedirect(string alias, string target)
     {
@@ -74,10 +76,12 @@ public sealed class CanonicalPublicPathTests(PlatformTests.Site site) : IClassFi
         Assert.Null(response.Headers.Location);
     }
 
-    [Fact]
-    public async Task FormPostRetainsAntiforgeryValidationEvenOnMixedCasePath()
+    [Theory]
+    [InlineData("/GRIP-strength/")]
+    [InlineData("/ONE-rep-max-calculator/")]
+    public async Task FormPostRetainsAntiforgeryValidationEvenOnMixedCasePath(string path)
     {
-        using var response = await site.Client.PostAsync("/GRIP-strength/", null, TestContext.Current.CancellationToken);
+        using var response = await site.Client.PostAsync(path, null, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Null(response.Headers.Location);
         Assert.True(response.Headers.CacheControl?.NoStore);

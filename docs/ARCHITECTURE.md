@@ -73,6 +73,14 @@ The [repetition calculators](PUSH-PULL.md) read published scoring rules and sele
 - `_ResultNote.cshtml` exposes a selectable summary. `rank-shell.js` handles the navigation menu and writes the text to the clipboard only on request. No score is saved to a profile, sent to another service or encoded into a new share link.
 - `MethodologyController` supplies the active competition manifest and cleaning counts to `/methodology`. The same page links to survey protocols, scoring rules and the limitations of the five test comparisons.
 
+### One-rep max calculator
+
+`RepMaxController` serves `/one-rep-max-calculator`. The public GET and HEAD route includes an example chart. The antiforgery-protected POST binds only form fields, keeps submitted weights out of links and returns a non-indexable, non-cacheable page. The controller reads decimal loads without grouping separators. Both weights use the selected unit. The form accepts 0.01 to 2,500 with up to two decimal places as input limits, independent of human performance.
+
+`RepMaxEstimate` in the BLL uses the [Brzycki equation](METHODOLOGY.md#one-rep-max-and-rep-chart). It requires no reference file, generator step or remote call. The public example and personal results use the same calculation. The server renders the form, chart, explanation and optional training note. The shared keypad enhances the native fields.
+
+For local verification, try 80 kg for 5 reps and a second weight of 85 kg. Expect 90.01 kg and 3 reps. Check a single in pounds, omitted and out-of-range second weights, and rejection of 11 reps. Confirm the initial page shows an example and the result has no canonical URL.
+
 ### Response privacy
 
 All calculator forms use POST and antiforgery tokens. New submissions keep inputs out of the URL. Older lift result GET links can expose measurements in browser history and upstream diagnostics. Use the selectable training note to share a new result. Keep request bodies, query strings and cookies out of logs. Verify edge cache rules respect `no-store` on forms and results. The app sets `Referrer-Policy: no-referrer`.

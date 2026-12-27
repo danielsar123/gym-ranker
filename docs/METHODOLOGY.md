@@ -16,6 +16,16 @@ For example, if the 75th percentile starts at 150 kg, the target in kilograms is
 
 Your unrounded percentile determines whether you have already reached the goal. Otherwise, the calculator shows the difference between your lift and the target weight.
 
+## One-rep max and rep chart
+
+The one-rep max calculator uses [Matt Brzycki’s 1993 equation](https://brzycki.scholar.princeton.edu/publications/strength-testing-%E2%80%93-predicting-one-rep-max-reps-fatigue) with the [published decimal coefficients](https://pmc.ncbi.nlm.nih.gov/articles/PMC9778339/). Enter the total weight and the number of clean repetitions in one hard set of the same exercise. The estimate assumes no additional clean reps were available. Stopping early can underestimate a maximum. With one rep the calculator simply reports the entered single.
+
+For a set of weight `w` and rep count `r`, define `f(r) = 1.0278 − 0.0278 × r`. The estimated maximum is `w / f(r)`. The weight at another count `n` is `w × f(n) / f(r)`. This calculation works in kg or lb as long as both weights use the same unit. Each row rounds once to the nearest hundredth, with midpoint ties rounded up, so the displayed values can be entered as a second weight. This precision describes the calculation only.
+
+For a second weight inside the chart, the calculator returns the largest whole rep count whose displayed load meets or exceeds that weight. Entering the original weight returns the recorded rep count. Loads above the one-rep estimate or below the ten-rep estimate receive an explanation without extrapolation. For example, 80 kg for five reps gives about 90 kg for a single and an estimated three reps at 85 kg. These projections never enter competition distributions or percentile calculations.
+
+**Evidence and scope.** [Mayhew and colleagues](https://pubmed.ncbi.nlm.nih.gov/7500624/) compared prediction equations for bench press in men of different training backgrounds. The Brzycki equation performed well for sets up to ten reps. [Reynolds and colleagues](https://pubmed.ncbi.nlm.nih.gov/16937972/) found that five-rep sets predicted bench and leg press strength better than ten- or twenty-rep sets in 70 adults. We apply a conservative 1–10 range across the tool. [Nuzzo and colleagues](https://pmc.ncbi.nlm.nih.gov/articles/PMC10933212/) found variation between individuals and exercises across 269 studies. The rep chart and second-weight estimate follow algebraically from the same equation. Their accuracy for any particular lifter or movement is unknown.
+
 ## The competition data
 
 Our December 26, 2026 OpenPowerlifting snapshot (revision `a3d94123`) contains 4,109,267 competition results. After our initial cleaning, 2,489,142 results are eligible for further metric-specific comparisons. These include entries by the same lifter at different meets or in different divisions.

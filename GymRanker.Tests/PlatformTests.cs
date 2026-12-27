@@ -68,6 +68,8 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     }
 
     private const string Grip = "/grip-strength";
+    private const string OneRepMax = "/one-rep-max-calculator";
+    private const string MaxResult = "id=\"max-result\"";
     private const string Reps = "/push-up-pull-up-calculator";
     private const string Recruits = Reps + "/recruits";
     private const string Military = "/military-fitness-calculator";
@@ -92,6 +94,7 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     [InlineData("/bench-press-percentile-calculator")]
     [InlineData("/squat-percentile-calculator")]
     [InlineData("/deadlift-percentile-calculator")]
+    [InlineData(OneRepMax)]
     [InlineData(Grip)]
     [InlineData(Reps)]
     [InlineData(Recruits)]
@@ -107,7 +110,7 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         Assert.DoesNotMatch(@"(?i)<style\b|\sstyle\s*=|\son(?:click|load|error)\s*=", html);
         if (path == "/privacy") Assert.Contains("free, noncommercial personal project", html);
         var nav = Regex.Match(html, @"(?s)<nav\b.*?</nav>").Value;
-        foreach (var href in new[] { "/", Grip, Reps, Military, "/methodology" })
+        foreach (var href in new[] { "/", OneRepMax, Grip, Reps, Military, "/methodology" })
             Assert.Contains($"href=\"{href}\"", nav);
         if (path == Reps) Assert.Contains($"href=\"{Recruits}\"", html);
 
@@ -176,6 +179,12 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
     }
 
     [Theory]
+    [InlineData(OneRepMax, "Unit=kg&Weight=80&Reps=5&TargetWeight=85", MaxResult, "TargetWeight=85.555")]
+    [InlineData(OneRepMax, "Unit=lb&Weight=135.25&Reps=1", MaxResult, "Weight=82,5")]
+    [InlineData(OneRepMax, "Unit=lb&Weight=225&Reps=7&TargetWeight=230.25", MaxResult, "TargetWeight=2500.01")]
+    [InlineData(OneRepMax, "Unit=kg&Weight=100&Reps=3&TargetWeight=100", MaxResult, "Weight=1e2")]
+    [InlineData(OneRepMax, "Unit=kg&Weight=0.01&Reps=10&TargetWeight=", MaxResult, "Reps=11")]
+    [InlineData(OneRepMax, "Unit=lb&Weight=2500&Reps=1&TargetWeight=2500", MaxResult, "Unit=oz")]
     [InlineData(Grip, "Sex=M&AgeBand=70&Left=78&Right=78&Unit=lb", "156 lb before conversion", "AgeBand=19")]
     [InlineData(Reps, "Group=M&Age=21&Push=87&Pull=15", "73 / 100 points", "Age=22")]
     [InlineData(Recruits, "Group=F&Pull=0", "Matches both", "Pull=-1")]
@@ -230,7 +239,36 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         }
     }
 
+    [Fact]
+    public async Task OneRepMaxDisplaysOnlyEstimatesCalculatedFromThePostedSet()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        const string url = OneRepMax + "?Unit=lb&Weight=137.53&Reps=8&TargetWeight=142.91";
+        var landing = await site.Client.GetStringAsync(url, cancellation);
+        Assert.DoesNotContain(MaxResult, landing);
+        Assert.DoesNotContain("137.53", landing);
+        Assert.DoesNotContain("142.91", landing);
+        var token = Regex.Match(landing, """name="__RequestVerificationToken"[^>]*value="([^"]+)"[^>]*>""");
+        Assert.True(token.Success);
+        var fields = new Dictionary<string, string>
+        {
+            [TokenName] = token.Groups[1].Value, ["Unit"] = "kg", ["Weight"] = "80",
+            ["Reps"] = "5", ["TargetWeight"] = "85"
+        };
+        using var response = await site.Client.PostAsync(url, new FormUrlEncodedContent(fields), cancellation);
+        response.EnsureSuccessStatusCode();
+        var html = await response.Content.ReadAsStringAsync(cancellation);
+        AssertPrivate(html);
+        Assert.Contains(MaxResult, html);
+        var result = html[html.IndexOf(MaxResult, StringComparison.Ordinal)..];
+        var text = WebUtility.HtmlDecode(Regex.Replace(result, "<[^>]+>", " "));
+        Assert.Matches(@"\b90\.01\s*kg\b", text);
+        Assert.Matches(@"\b85\s*kg\b", text);
+        Assert.Matches(@"\b3\s*(?:reps|repetitions)\b", text);
+    }
+
     [Theory]
+    [InlineData(OneRepMax, "Unit=kg&Weight=80&Reps=5&TargetWeight=85")]
     [InlineData("/LiftStats/GlobalPercentile", "Sex=M&Age=25&GlobalMetric=Dots&GlobalValue=300")]
     [InlineData("/LiftStats/SpecificPercentile", "Sex=M&Age=25&Bodyweight=80&Unit=kg&Lift=Bench&LiftValue=100&Tested=Tested&Equipment=All")]
     public async Task LiftPostsIgnoreMeasurementsInTheQueryString(string path, string inputs)
@@ -246,6 +284,7 @@ public sealed class PlatformTests(PlatformTests.Site site) : IClassFixture<Platf
         AssertPrivate(html);
         Assert.Contains("field-validation-error", html);
         Assert.DoesNotContain("id=\"ecdf-data\"", html);
+        Assert.DoesNotContain(MaxResult, html);
     }
 
     [Theory]
