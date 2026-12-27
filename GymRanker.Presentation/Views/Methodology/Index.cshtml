@@ -1,0 +1,165 @@
+@using System.Globalization
+@model GymRanker.BLL.Models.DatasetManifest?
+@{
+    Layout = "~/Views/Shared/_RankLayout.cshtml";
+    ViewData["Title"] = "Strength Percentile Methodology | RankMyLift";
+    ViewData["Description"] = "How RankMyLift calculates strength percentiles using OpenPowerlifting competition results, record cleaning, comparison groups and empirical percentile distributions.";
+    ViewData["CanonicalUrl"] = "https://rankmylift.com/methodology";
+    ViewData["Methodology"] = true;
+
+    var dataset = Model;
+    var showCleaningCounts = dataset?.MethodologyVersion == 1;
+    var cleaningRules = new[]
+    {
+        (Key: "Place", Title: "Finishing place", Description: "A positive numerical placement. Excludes disqualifications, doping disqualifications, no-shows and guest entries."),
+        (Key: "Age", Title: "Age", Description: "A recorded numeric age is required."),
+        (Key: "Sex", Title: "Sex", Description: "A supported male or female competition category is required."),
+        (Key: "Bodyweight", Title: "Bodyweight", Description: "A valid, positive measured bodyweight in kilograms is required.")
+    };
+}
+
+<div class="methodology-stage">
+    <article class="wrap methodology-article">
+        <header class="methodology-heading">
+            <a class="methodology-back" href="@Url.Content("~/")">← Back to calculator</a>
+            <h1>How RankMyLift calculates your percentile</h1>
+            <p>Our strength percentiles are based on real powerlifting competition results. We clean the data, organize it into comparison groups and calculate the proportion of results at or below your performance.</p>
+        </header>
+
+        <section aria-labelledby="data-heading">
+            <h2 id="data-heading">Competition data</h2>
+            <p>RankMyLift uses publicly available results from <a href="https://www.openpowerlifting.org/" target="_blank" rel="noopener noreferrer">OpenPowerlifting</a>, covering competition results from multiple federations, countries and years.</p>
+            @if (dataset != null)
+            {
+                <div class="methodology-snapshot">
+                    <p class="snapshot-meta">
+                        @if (dataset.SourceExportDate is DateOnly exportDate)
+                        {
+                            <span>Dataset export <strong><time datetime="@exportDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@exportDate.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</time></strong></span>
+                        }
+                        else
+                        {
+                            <span>Dataset export date unavailable</span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(dataset.SourceRevision))
+                        {
+                            <span>Revision <a href="https://gitlab.com/openpowerlifting/opl-data/-/commit/@(Uri.EscapeDataString(dataset.SourceRevision))" target="_blank" rel="noopener noreferrer"><code>@dataset.SourceRevision</code></a></span>
+                        }
+                    </p>
+                    <dl class="snapshot-counts">
+                        <div><dt>Source records</dt><dd>@dataset.RecordsRead.ToString("N0", CultureInfo.InvariantCulture)</dd></div>
+                        <div><dt>Excluded records</dt><dd>@((dataset.RecordsRead - dataset.RecordsUsed).ToString("N0", CultureInfo.InvariantCulture))</dd></div>
+                        <div><dt>Eligible records</dt><dd>@dataset.RecordsUsed.ToString("N0", CultureInfo.InvariantCulture)</dd></div>
+                    </dl>
+                    <p class="snapshot-version">Methodology version @dataset.MethodologyVersion</p>
+                </div>
+            }
+            @if (!showCleaningCounts)
+            {
+                <p class="methodology-note">@(dataset == null ? "Dataset version and record counts are unavailable for the current snapshot." : "The current dataset uses a different methodology version.") The calculation process described here is methodology version 1.</p>
+            }
+            <p>Each eligible competition result carries equal weight. A lifter who enters multiple meets or divisions can contribute multiple observations. The eligibility rules cover both sanctioned and unsanctioned competitions.</p>
+        </section>
+
+        <section aria-labelledby="cleaning-heading">
+            <h2 id="cleaning-heading">How we clean the records</h2>
+            <p>We apply the following eligibility checks in order before creating any comparison groups. Each excluded record is counted against the first check it fails.</p>
+            <table class="methodology-table cleaning-table">
+                <caption class="visually-hidden">Base record eligibility checks</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Eligibility rule</th>
+                        @if (showCleaningCounts)
+                        {
+                            <th scope="col" class="numeric">Records excluded</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rule in cleaningRules)
+                    {
+                        <tr>
+                            <th scope="row"><strong>@rule.Title</strong><span>@rule.Description</span></th>
+                            @if (showCleaningCounts)
+                            {
+                                <td class="numeric">@(dataset!.ExcludedRecords.TryGetValue(rule.Key, out var excluded) ? excluded.ToString("N0", CultureInfo.InvariantCulture) : "Unavailable")</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+                @if (showCleaningCounts)
+                {
+                    <tfoot>
+                        <tr><th scope="row">Total excluded</th><td class="numeric">@((dataset!.RecordsRead - dataset.RecordsUsed).ToString("N0", CultureInfo.InvariantCulture))</td></tr>
+                    </tfoot>
+                }
+            </table>
+            <h3>Individual lifts</h3>
+            <p>Bench press, squat and deadlift each use the best successful result among the first three competition attempts. Each distribution includes positive values for that lift. A single-lift competition result can contribute to the corresponding lift distribution.</p>
+            <h3>Wilks and DOTS</h3>
+            <p>The global score distributions require a positive squat, bench press and deadlift in the same competition record, together with a positive value for the relevant Wilks or DOTS score published by OpenPowerlifting.</p>
+        </section>
+
+        <section aria-labelledby="groups-heading">
+            <h2 id="groups-heading">How we choose your comparison group</h2>
+            <p>Individual lift percentiles account for your age group, sex category, measured bodyweight band, drug-tested category and equipment. Wilks and DOTS compare results within the same age and sex group across bodyweight bands, testing categories and equipment.</p>
+            <h3>Age groups</h3>
+            <p>We use the age on the competition date and round approximate ages down to the lower whole year. Comparison groups are 5–13, 14–18, 19–23, 24–29, 30–34, 35–39, 40–44, 45–49, 50–54, 55–59, 60–64, 65–69, 70–74, 75–79 and 80+. The youngest group includes retained ages up to 13, and the calculator accepts input ages from 8 to 100.</p>
+            <h3>Bodyweight bands</h3>
+            <p>Measured competition bodyweight and your entered bodyweight are grouped using the same standardized boundaries. Each upper limit is inclusive. This aligns comparisons across different federations and historical competition weight classes.</p>
+            <table class="methodology-table weight-table">
+                <caption class="visually-hidden">Standardized bodyweight bands in kilograms</caption>
+                <thead><tr><th scope="col">Male bodyweight (kg)</th><th scope="col">Female bodyweight (kg)</th></tr></thead>
+                <tbody>
+                    <tr><td>59 or less</td><td>47 or less</td></tr>
+                    <tr><td>Over 59 to 66</td><td>Over 47 to 52</td></tr>
+                    <tr><td>Over 66 to 74</td><td>Over 52 to 57</td></tr>
+                    <tr><td>Over 74 to 83</td><td>Over 57 to 63</td></tr>
+                    <tr><td>Over 83 to 93</td><td>Over 63 to 69</td></tr>
+                    <tr><td>Over 93 to 105</td><td>Over 69 to 76</td></tr>
+                    <tr><td>Over 105 to 120</td><td>Over 76 to 84</td></tr>
+                    <tr><td>Over 120</td><td>Over 84</td></tr>
+                </tbody>
+            </table>
+            <h3>Drug testing and equipment</h3>
+            <p>Drug-tested status reflects the competition result's classification in OpenPowerlifting. The remaining results enter the untested group. Actual testing of individual athletes and individual doping status are unknown.</p>
+            <p>Equipment categories describe what the competition rules permit. The All equipment option combines every available equipment category within the selected tested or untested group, including wraps, multi-ply, unlimited and straps where applicable.</p>
+        </section>
+
+        <section aria-labelledby="calculation-heading">
+            <h2 id="calculation-heading">How we calculate a percentile</h2>
+            <p>We use an inclusive empirical cumulative distribution function (ECDF) to measure the share of eligible results that are equal to or below a given performance.</p>
+            <div class="methodology-formula" role="group" aria-label="Percentile calculation formula">
+                <span>Percentile =</span>
+                <span class="formula-fraction"><span>Results at or below your value</span><span>All eligible results in your group</span></span>
+                <span>× 100</span>
+            </div>
+            <p>For example, consider a group of four bench press results: 100, 100, 150 and 200 kg. A 125 kg bench exceeds or equals two of those four results, placing it at the 50th percentile.</p>
+            <table class="methodology-table example-table">
+                <caption class="visually-hidden">Percentile calculation example using four bench press results</caption>
+                <thead><tr><th scope="col">Submitted bench press</th><th scope="col" class="numeric">Results at or below</th><th scope="col" class="numeric">Percentile</th></tr></thead>
+                <tbody>
+                    <tr><th scope="row">90 kg</th><td class="numeric">0 of 4</td><td class="numeric">0%</td></tr>
+                    <tr><th scope="row">100 kg</th><td class="numeric">2 of 4</td><td class="numeric">50%</td></tr>
+                    <tr><th scope="row">125 kg</th><td class="numeric">2 of 4</td><td class="numeric">50%</td></tr>
+                    <tr><th scope="row">150 kg</th><td class="numeric">3 of 4</td><td class="numeric">75%</td></tr>
+                    <tr><th scope="row">200 kg</th><td class="numeric">4 of 4</td><td class="numeric">100%</td></tr>
+                </tbody>
+            </table>
+            <p>Equal values receive equal percentiles, and the percentile increases in steps at observed results. A result below the observed minimum receives 0%, and a result at or above the observed maximum receives 100%.</p>
+            <p>We calculate and store the distributions in advance. Lift and score values from the dataset are rounded to two decimal places for the distributions. If you enter pounds, we convert the value to kilograms before looking up your percentile. The displayed percentile is rounded to a whole number.</p>
+        </section>
+
+        <section aria-labelledby="limitations-heading">
+            <h2 id="limitations-heading">Sample size and limitations</h2>
+            <p>For every calculation we display the number of eligible competition results in your selected comparison group. At least 30 eligible results are required to display a percentile. Group size, repeat participation and the distribution of observed values affect how precisely a percentile distinguishes different performances.</p>
+            <p>The dataset represents powerlifting competition results. Differences in competition rules, missing information, historical coverage and selection into competitive powerlifting influence the recorded distribution. A gym lift may be performed under different conditions from a competition lift.</p>
+        </section>
+
+        <section aria-labelledby="source-heading">
+            <h2 id="source-heading">Data source and updates</h2>
+            <p>Each versioned dataset records its source export version and SHA-256 checksums of the original dataset and generated percentile files. RankMyLift verifies the generated files against those checksums before loading their distributions.</p>
+            <p>Access the original data from the <a href="https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html" target="_blank" rel="noopener noreferrer">OpenPowerlifting Data Service</a> and read the <a href="https://gitlab.com/openpowerlifting/opl-data/blob/main/docs/data-readme.md" target="_blank" rel="noopener noreferrer">OpenPowerlifting data documentation</a> for the source field definitions and scoring methods.</p>
+        </section>
+    </article>
+</div>

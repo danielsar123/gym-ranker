@@ -338,6 +338,15 @@ select:focus, input[type="number"]:focus {
 .help::backdrop { background: #040508c9; }
 .help h3 { font-size: 1rem; margin-block: 1.375rem .25rem; }
 .help p { color: var(--secondary); }
+.help-methodology {
+    display: inline-block;
+    margin-top: 1rem;
+    color: #b3231a;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.help-methodology:hover { color: #871c16; }
 .close-button { width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #eff1f4; }
 .close-button:hover { background: #e1e4ea; }
 
@@ -428,7 +437,7 @@ select:focus, input[type="number"]:focus {
     .primary, .switch input:checked + span { border: 2px solid ButtonText; }
 }
 
-/* Shared footer and privacy notice */
+/* Shared footer and reference pages */
 .foot-meta {
     display: flex;
     flex-wrap: wrap;
@@ -436,7 +445,7 @@ select:focus, input[type="number"]:focus {
     justify-content: center;
     gap: .35rem 1rem;
 }
-.footer-privacy {
+.footer-link {
     display: inline-flex;
     align-items: center;
     min-height: 2rem;
@@ -444,24 +453,25 @@ select:focus, input[type="number"]:focus {
     text-decoration: underline;
     text-underline-offset: .2em;
 }
-.footer-privacy:hover, .footer-privacy[aria-current] { color: #fff; }
-.privacy-stage {
+.footer-link:hover, .footer-link[aria-current] { color: #fff; }
+.privacy-stage, .methodology-stage {
     flex: 1;
     background: #0d0e10;
     border-bottom: 1px solid #ffffff18;
     padding-block: clamp(2rem, 5vw, 4.5rem);
 }
-.privacy-notice {
+.privacy-notice, .methodology-article {
     max-width: 48rem;
     color: #e3e4e7;
     line-height: 1.75;
     overflow-wrap: anywhere;
 }
-.privacy-heading {
+.methodology-article { max-width: 52rem; }
+.privacy-heading, .methodology-heading {
     padding-bottom: clamp(1.5rem, 3vw, 2.25rem);
     border-bottom: 1px solid #ffffff29;
 }
-.privacy-back {
+.privacy-back, .methodology-back {
     display: inline-block;
     margin-bottom: 1.125rem;
     font-size: .875rem;
@@ -469,7 +479,7 @@ select:focus, input[type="number"]:focus {
     text-decoration: underline;
     text-underline-offset: .2em;
 }
-.privacy-heading h1 {
+.privacy-heading h1, .methodology-heading h1 {
     font: italic 700 clamp(2.75rem, 6vw, 4.25rem)/1 var(--display);
     text-transform: uppercase;
     letter-spacing: -.015em;
@@ -480,17 +490,110 @@ select:focus, input[type="number"]:focus {
     color: #b0b2ba;
     font-size: .875rem;
 }
-.privacy-notice section { margin-top: 2rem; }
-.privacy-notice h2 {
+.privacy-notice section, .methodology-article section { margin-top: 2rem; }
+.privacy-notice h2, .methodology-article h2 {
     margin-bottom: .45rem;
     font-size: 1.25rem;
     line-height: 1.35;
     color: #fff;
 }
-.privacy-notice p + p, .privacy-providers + p { margin-top: .8rem; }
+.privacy-notice p + p, .privacy-providers + p,
+.methodology-article p + p, .methodology-table + p { margin-top: .8rem; }
 .privacy-providers { margin: .55rem 0 0; padding-inline-start: 1.3rem; }
 .privacy-providers li + li { margin-top: .8rem; }
-.privacy-notice a { color: #ff9b94; text-decoration: underline; text-underline-offset: .2em; }
-.privacy-notice a:hover { color: white; }
-.privacy-notice a:focus-visible { outline-color: #ff766f; }
-.privacy-notice code { color: #fff; font-size: .95em; }
+.privacy-notice a, .methodology-article a { color: #ff9b94; text-decoration: underline; text-underline-offset: .2em; }
+.privacy-notice a:hover, .methodology-article a:hover { color: white; }
+.privacy-notice a:focus-visible, .methodology-article a:focus-visible { outline-color: #ff766f; }
+.privacy-notice code, .methodology-article code { font-size: .95em; }
+.privacy-notice code { color: #fff; }
+
+.methodology-heading p {
+    margin-top: 1rem;
+    max-width: 43rem;
+    color: #d3d4d7;
+}
+.methodology-article h3 {
+    margin-block: 1.25rem .35rem;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: #fff;
+}
+.methodology-snapshot {
+    margin-block: 1.1rem;
+    padding: clamp(.9rem, 2.5vw, 1.4rem);
+    border: 1px solid #ffffff29;
+    border-radius: .875rem;
+    background: #15171b;
+}
+.snapshot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    font-size: .875rem;
+    color: #b0b2ba;
+}
+.snapshot-meta strong { color: #fff; }
+.snapshot-counts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .75rem;
+    margin: 1rem 0 .8rem;
+}
+.snapshot-counts div + div { border-inline-start: 1px solid #ffffff24; padding-inline-start: .75rem; }
+.snapshot-counts dt, .snapshot-version, .methodology-note { color: #b0b2ba; font-size: .875rem; }
+.snapshot-counts dd {
+    margin: 0;
+    font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    line-height: 1.4;
+}
+.methodology-table {
+    width: 100%;
+    margin-block: 1rem;
+    border-collapse: collapse;
+    font-size: .9375rem;
+    line-height: 1.5;
+    text-align: left;
+}
+.methodology-table th, .methodology-table td {
+    padding: .7rem .75rem;
+    border-bottom: 1px solid #ffffff23;
+    vertical-align: top;
+}
+.methodology-table thead { background: #1a1c21; color: #fff; }
+.methodology-table tbody th { font-weight: 400; }
+.methodology-table tbody th strong { display: block; color: #fff; }
+.methodology-table tbody th span { display: block; margin-top: .15rem; color: #c4c6cc; }
+.methodology-table tfoot { color: #fff; font-weight: 700; }
+.methodology-table .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.methodology-table td.numeric { white-space: nowrap; }
+.weight-table th, .weight-table td { width: 50%; }
+.methodology-formula {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: .5rem;
+    margin-block: 1.1rem;
+    padding: 1.1rem .65rem;
+    border: 1px solid #ffffff29;
+    border-radius: .75rem;
+    background: #15171b;
+    color: #fff;
+    font-weight: 700;
+    font-size: .9375rem;
+    text-align: center;
+    line-height: 1.4;
+}
+.formula-fraction { display: grid; gap: .35rem; }
+.formula-fraction span:first-child { border-bottom: 1px solid #d3d4d7; padding-bottom: .35rem; }
+@media (max-width: 36rem) {
+    .snapshot-counts { grid-template-columns: 1fr; gap: .55rem; }
+    .snapshot-counts div { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+    .snapshot-counts div + div { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid #ffffff24; padding-top: .55rem; }
+    .methodology-table { font-size: .875rem; }
+    .methodology-table th, .methodology-table td { padding: .55rem .4rem; }
+    .methodology-formula { font-size: .875rem; }
+}

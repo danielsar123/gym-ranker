@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Linq;
+using System.Globalization;
 
 namespace GymRanker.BLL.Utils
 {
@@ -21,7 +22,7 @@ namespace GymRanker.BLL.Utils
             return Format(limits.Last(), unit, plus: true);
         }
 
-        // NEW: friendly range label for UI, e.g. "66–74 kg", "≤59 kg", "≥120 kg" (or lb)
+        // Display the comparison band, including the strict lower bound of the plus class.
         public static string RangeLabel(decimal bodyweightKg, string? sex = null, string unit = "kg")
         {
             var isFemale = string.Equals(sex, "F", StringComparison.OrdinalIgnoreCase);
@@ -37,11 +38,11 @@ namespace GymRanker.BLL.Utils
                     ? $"≤{Math.Round(limits[0] * LbPerKg)} lb"
                     : $"≤{limits[0]} kg";
 
-            // Plus class: ≥ last
+            // Plus class: strictly above the last upper-inclusive boundary.
             if (idx >= limits.Length)
                 return unit.Equals("lb", StringComparison.OrdinalIgnoreCase)
-                    ? $"≥{Math.Round(limits[^1] * LbPerKg)} lb"
-                    : $"≥{limits[^1]} kg";
+                    ? $">{(limits[^1] * LbPerKg).ToString("0.#####", CultureInfo.InvariantCulture)} lb"
+                    : $">{limits[^1]} kg";
 
             // Middle classes: previous → current (closed on upper bound)
             var lowKg = limits[idx - 1];

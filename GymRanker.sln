@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GymRanker.BLL", "GymRanker.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GymRanker.Presentation", "GymRanker.Presentation\GymRanker.Presentation.csproj", "{26656DCB-9E98-4798-9447-9C8A7F652EEE}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GymRanker.Tests", "GymRanker.Tests\GymRanker.Tests.csproj", "{3F168980-D51A-4385-8E1B-7530479D7820}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{26656DCB-9E98-4798-9447-9C8A7F652EEE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{26656DCB-9E98-4798-9447-9C8A7F652EEE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{26656DCB-9E98-4798-9447-9C8A7F652EEE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3F168980-D51A-4385-8E1B-7530479D7820}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3F168980-D51A-4385-8E1B-7530479D7820}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3F168980-D51A-4385-8E1B-7530479D7820}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3F168980-D51A-4385-8E1B-7530479D7820}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

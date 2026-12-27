@@ -1,5 +1,6 @@
 ﻿using System.Collections.Concurrent;
 using System.Text.Json;
+using System.Security.Cryptography;
 using GymRanker.BLL.Models;
 
 namespace GymCalculator.BLL.Services
@@ -11,11 +12,22 @@ namespace GymCalculator.BLL.Services
         private readonly JsonSerializerOptions _json = new() { PropertyNameCaseInsensitive = true };
 
         private readonly ConcurrentDictionary<string, PrecomputedAgeClass> _cache = new();
+        public DatasetManifest? Manifest { get; }
 
         public PrecomputedStats(string baseDir, string filePattern)
         {
             _baseDir = baseDir;
             _filePattern = filePattern;
+
+            var manifestPath = Path.Combine(_baseDir, DatasetManifest.FileName);
+            if (File.Exists(manifestPath))
+            {
+                Manifest = JsonSerializer.Deserialize<DatasetManifest>(File.ReadAllBytes(manifestPath), _json)
+                    ?? throw new InvalidDataException("Dataset manifest is empty.");
+
+                if (Manifest.ManifestVersion != 1 || Manifest.ArtifactSha256.Count == 0)
+                    throw new InvalidDataException("Dataset manifest version or artifact list is invalid.");
+            }
         }
 
         // ============================
@@ -194,6 +206,13 @@ namespace GymCalculator.BLL.Services
                     throw new FileNotFoundException($"Precomputed file not found: {path}");
 
                 var bytes = File.ReadAllBytes(path);
+                if (Manifest != null &&
+                    (!Manifest.ArtifactSha256.TryGetValue(Path.GetFileName(path), out var expectedHash) ||
+                     !string.Equals(Convert.ToHexString(SHA256.HashData(bytes)), expectedHash, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidDataException($"Precomputed file does not match dataset manifest: {fileName}");
+                }
+
                 var model = JsonSerializer.Deserialize<PrecomputedAgeClass>(bytes, _json);
 
                 if (model == null)

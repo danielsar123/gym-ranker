@@ -1,6 +1,9 @@
+@using System.Globalization
+@inject GymCalculator.BLL.Services.PrecomputedStats DatasetStats
 @{
     var calculator = ViewData["Calculator"] is true;
     var home = Url.Content("~/");
+    var dataset = DatasetStats.Manifest;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -96,7 +99,8 @@
     <footer class="wrap foot">
         <div class="foot-meta">
             <small>© @DateTime.UtcNow.Year RankMyLift</small>
-            <a class="footer-privacy" href="@Url.RouteUrl("PrivacyNotice")" aria-current="@(ViewData["Privacy"] is true ? "page" : null)">Privacy</a>
+            <a class="footer-link" href="@Url.RouteUrl("Methodology")" aria-current="@(ViewData["Methodology"] is true ? "page" : null)">Methodology</a>
+            <a class="footer-link" href="@Url.RouteUrl("PrivacyNotice")" aria-current="@(ViewData["Privacy"] is true ? "page" : null)">Privacy</a>
         </div>
         <details class="data-source" id="competition-data">
             <summary>
@@ -110,7 +114,20 @@
                 <p>RankMyLift uses competition results from
                     <a href="https://www.openpowerlifting.org/" target="_blank" rel="noopener noreferrer">OpenPowerlifting</a>
                     to calculate your percentile within your group.</p>
-                <a class="dataset-link" href="https://gitlab.com/openpowerlifting/opl-data" target="_blank" rel="noopener noreferrer">View dataset</a>
+                @if (dataset?.SourceExportDate is DateOnly exportDate)
+                {
+                    <p>Dataset export <time datetime="@exportDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@exportDate.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)</time><br />
+                        @if (!string.IsNullOrWhiteSpace(dataset.SourceRevision))
+                        {
+                            <span>Revision <a href="https://gitlab.com/openpowerlifting/opl-data/-/commit/@(Uri.EscapeDataString(dataset.SourceRevision))" target="_blank" rel="noopener noreferrer"><code>@dataset.SourceRevision</code></a></span><br />
+                        }
+                        @dataset.RecordsUsed.ToString("N0", CultureInfo.InvariantCulture) eligible competition results</p>
+                }
+                else
+                {
+                    <p>Dataset export date unavailable.</p>
+                }
+                <a class="dataset-link" href="https://openpowerlifting.gitlab.io/opl-csv/bulk-csv.html" target="_blank" rel="noopener noreferrer">View dataset</a>
             </div>
         </details>
     </footer>
@@ -127,6 +144,7 @@
         <p>Know how much you lifted? Choose bench press, squat or deadlift. Enter your bodyweight and the weight lifted in the same unit. Your comparison also accounts for weight class, testing and equipment.</p>
         <h3>Reading your percentile</h3>
         <p>A 75th percentile result means roughly 75% of the competition results in your group are at or below yours. It’s a comparison with competition results, not everyone who goes to the gym.</p>
+        <a class="help-methodology" href="@Url.RouteUrl("Methodology")">Read our calculation methodology</a>
     </dialog>
     <script src="~/js/rank-shell.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
